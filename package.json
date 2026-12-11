@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
+    "test": "vitest run",
     "build:lead-magnet": "node scripts/build-lead-magnet-pdf.mjs"
   },
   "dependencies": {
@@ -27,6 +28,7 @@
     "eslint-config-next": "16.3.6",
     "pdf-lib": "^1.17.1",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^3.2.7"
   }
 }
