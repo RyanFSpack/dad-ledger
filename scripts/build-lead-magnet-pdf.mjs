@@ -2,8 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import fontkit from "@pdf-lib/fontkit";
-import { PDFDocument, rgb } from "pdf-lib";
+import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -12,31 +11,6 @@ const OUTPUT_PATH = path.join(
   "public",
   "downloads",
   "dad-ledger-rate-bill-audit.pdf",
-);
-
-const FONT_REGULAR_PATH = path.join(
-  ROOT,
-  "node_modules",
-  "@fontsource",
-  "source-sans-3",
-  "files",
-  "source-sans-3-latin-400-normal.woff2",
-);
-const FONT_ITALIC_PATH = path.join(
-  ROOT,
-  "node_modules",
-  "@fontsource",
-  "source-sans-3",
-  "files",
-  "source-sans-3-latin-400-italic.woff2",
-);
-const FONT_BOLD_PATH = path.join(
-  ROOT,
-  "node_modules",
-  "@fontsource",
-  "source-sans-3",
-  "files",
-  "source-sans-3-latin-700-normal.woff2",
 );
 
 function hex(value) {
@@ -126,11 +100,10 @@ function wrapSegments(segments, size, maxWidth) {
 
 async function buildPdf() {
   const doc = await PDFDocument.create();
-  doc.registerFontkit(fontkit);
 
-  const fontRegular = await doc.embedFont(fs.readFileSync(FONT_REGULAR_PATH));
-  const fontItalic = await doc.embedFont(fs.readFileSync(FONT_ITALIC_PATH));
-  const fontBold = await doc.embedFont(fs.readFileSync(FONT_BOLD_PATH));
+  const fontRegular = await doc.embedFont(StandardFonts.Helvetica);
+  const fontItalic = await doc.embedFont(StandardFonts.HelveticaOblique);
+  const fontBold = await doc.embedFont(StandardFonts.HelveticaBold);
 
   const page = doc.addPage([PAGE_WIDTH, PAGE_HEIGHT]);
   let y = PAGE_HEIGHT - MARGIN_TOP;
