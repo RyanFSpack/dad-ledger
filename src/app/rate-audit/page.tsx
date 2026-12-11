@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { RateAuditForm } from "@/components/rate-audit-form";
 import { pageMeta } from "@/lib/metadata";
 
 const TITLE = "The 15-Minute Bank of Dad Rate & Bill Audit";
@@ -22,13 +23,7 @@ export default function RateAuditPage() {
       </header>
 
       <div className="mt-8 max-w-xl">
-        <iframe
-          src="/kajabi/rate-audit-form.html"
-          title="Sign up for the free audit"
-          loading="lazy"
-          height={480}
-          className="w-full border-0"
-        />
+        <RateAuditForm />
       </div>
 
       <p className="mt-4 text-base text-ink-soft">
