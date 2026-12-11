@@ -11,13 +11,13 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <div className="mx-auto max-w-5xl px-5 py-20">
+    <div className="mx-auto max-w-6xl px-5 py-20">
       <p className="kicker">404</p>
-      <h1 className="mt-3 font-serif text-5xl tracking-tight">
-        That page is not on the hub.
+      <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">
+        That page is not here.
       </h1>
       <p className="mt-5 max-w-xl text-lg text-ink-soft">
-        The films are on the episodes index, or on YouTube.
+        The films, the podcast, and the writing index are linked below.
       </p>
       <p className="mt-6 flex flex-wrap gap-5 text-sm font-semibold">
         <Link className="text-link" href="/">
@@ -25,6 +25,12 @@ export default function NotFound() {
         </Link>
         <Link className="text-link" href="/episodes">
           Episodes
+        </Link>
+        <Link className="text-link" href="/podcast">
+          Podcast
+        </Link>
+        <Link className="text-link" href="/blog">
+          Blog
         </Link>
         <Link className="text-link" href="/about">
           About

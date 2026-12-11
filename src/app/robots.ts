@@ -1,14 +1,21 @@
 import type { MetadataRoute } from "next";
-import { getSiteUrl } from "@/lib/site-url";
+import { canonicalOrigin, isPreviewDeployment } from "@/lib/site-url";
 
 export default function robots(): MetadataRoute.Robots {
-  const origin = getSiteUrl();
+  if (isPreviewDeployment()) {
+    return {
+      rules: {
+        userAgent: "*",
+        disallow: "/",
+      },
+    };
+  }
 
   return {
     rules: {
       userAgent: "*",
       allow: "/",
     },
-    sitemap: `${origin}/sitemap.xml`,
+    sitemap: `${canonicalOrigin}/sitemap.xml`,
   };
 }

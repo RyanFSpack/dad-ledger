@@ -1,13 +1,20 @@
+import { site } from "@/lib/site";
+
 /**
- * Canonical origin for metadata, sitemap, and robots.
- * No custom domain is attached. Do not set these variables from this repo.
- *
- * Order:
- * 1. NEXT_PUBLIC_SITE_URL, when it is set on purpose after a later cutover.
- * 2. On a production Vercel deployment, VERCEL_PROJECT_PRODUCTION_URL,
- *    so canonicals are not the per-deployment host.
- * 3. VERCEL_URL for any other Vercel deployment, including previews.
- * 4. http://localhost:3000 for a local build.
+ * Origin used for canonical links, the sitemap, and robots.
+ * This is metadata only. It does not attach a domain or change DNS.
+ */
+export const canonicalOrigin = site.canonicalOrigin;
+
+export function canonicalUrl(path: string): string {
+  const normalized = path.startsWith("/") ? path : `/${path}`;
+  return new URL(normalized, canonicalOrigin).toString();
+}
+
+/**
+ * Origin for metadataBase, so generated assets such as the Open Graph
+ * image resolve on the deployment that is actually serving the page.
+ * Canonical tags stay on https://www.dadledger.com.
  */
 function httpsOrigin(host: string): string {
   const bare = host.trim().replace(/\/$/, "").replace(/^https?:\/\//, "");
@@ -33,4 +40,8 @@ export function getSiteUrl(): string {
   }
 
   return "http://localhost:3000";
+}
+
+export function isPreviewDeployment(): boolean {
+  return process.env.VERCEL_ENV === "preview";
 }

@@ -1,10 +1,10 @@
-# Dad Ledger
+# The Dad Ledger
 
-Public hub for [The Dad Ledger](https://www.youtube.com/@TheDadLedger), a YouTube documentary channel on faith, family, fatherhood, and smart wealth. Hosted by Trent, Ryan, and Timo.
+Public site for [The Dad Ledger](https://www.youtube.com/@TheDadLedger): money explained for dads. Faith, family, and fatherhood, in plain language. Hosted by Ryan Fields.
 
-The site is a viewing guide: Home, Episodes, and About, plus a page for each public upload. It is not a membership, a course, or a store. There is nothing to buy, and no API keys or other secrets are required.
+The site lists the latest YouTube uploads and podcast episodes, with a blog ready for essays. It is not a membership, a course, or a store.
 
-The live domain is still elsewhere. Do not attach `dadledger.com` or change DNS from this project.
+Do not attach `dadledger.com` or change DNS from this project. Canonical links point at `https://www.dadledger.com` so the cutover is a later, separate step.
 
 ## Local development
 
@@ -18,39 +18,65 @@ npm run dev
 Open [http://localhost:3000](http://localhost:3000).
 
 ```bash
+npm run typecheck
 npm run lint
 npm run build
-npm start
 ```
 
-## Episodes
+## Pages
 
-Records live in `src/data/episodes.ts`. The current list is the public uploads playlist, taken on October 1, 2026, with `yt-dlp --flat-playlist` and no API key. Titles, dates, and descriptions were read from each video's public watch page. `kind` follows the channel Videos tab (`episode`) and Shorts tab (`short`).
+- `/` home: latest YouTube videos, a few podcast episodes, email signup, and a short link to [dadkitcheck.com](https://dadkitcheck.com)
+- `/episodes` every video in the public YouTube channel feed
+- `/podcast` episodes from the Anchor RSS, with a link to Spotify
+- `/blog` and `/blog/[slug]` essays from `content/blog`
+- `/about` placeholder for Ryan
+- `/privacy`
 
-To add a film, append an object:
+YouTube and podcast feeds are fetched at build time and revalidated every hour (`revalidate: 3600`). YouTube's public channel feed returns the newest uploads (15 at a time), so `/episodes` follows that feed rather than a hand-kept archive.
 
-- `id` — YouTube video id
-- `slug` — stable kebab-case id used in `/episodes/[slug]`
-- `title` — display title
-- `publishedOn` — `YYYY-MM-DD`
-- `kind` — `episode` for long-form, `short` for Shorts
-- `summary` — one or two calm sentences from the public title and description
-- `topics` — any of `faith`, `family`, `fatherhood`, `wealth`
+## Blog
 
-Players use the privacy-enhanced YouTube embed and load only after a visitor presses play.
+Add a Markdown file at `content/blog/your-slug.md`. No posts ship with the site. Front matter:
+
+```md
+---
+title: A calm title
+description: One or two sentences for the index and for search.
+date: 2026-12-11
+---
+
+The essay, in Markdown or MDX.
+```
+
+The slug is the filename. Use lowercase letters, numbers, and hyphens.
+
+## Email signup
+
+Set one of these in the host environment, then redeploy. Neither value is invented in the repo. If both are empty, the home page says to subscribe on YouTube.
+
+- `KAJABI_FORM_URL` — the embed script URL Kajabi gives you (`…/embed.js`), or an https form URL used as the form `action`
+- `KAJABI_EMBED_ID` — the numeric form id, used only when `KAJABI_FORM_URL` is the site origin (`https://example.mykajabi.com`). The page then loads `/forms/<id>/embed.js` on that origin.
+
+See `.env.example`. A form URL posts the email field `form_submission[email]`, which is the field name on Kajabi's form HTML. The embed script is the better match when Kajabi expects its own embed.
+
+## Redirects
+
+Old Kajabi paths redirect with status 301:
+
+- `/crypto`, `/store`, `/library`, and `/login` go to `/`
+- `/contact` goes to `/about`
+- `/blog?tag=…` goes to `/blog` (in `src/proxy.ts`, because a `next.config` redirect keeps the query and would loop)
+- `/blog/<slug>` is left alone. Unknown slugs 404 until a post exists.
 
 ## Deploy on Vercel
 
-1. Import the GitHub repository `RyanFSpack/dad-ledger`.
-2. Framework preset: Next.js. Install command `npm install`. Build command `npm run build`. Leave the output directory on the Next.js default.
-3. No environment variables are required.
-4. Do not add `dadledger.com` as a custom domain, and do not change DNS. The replacement site can be reviewed on the Vercel URL until a later, separate cutover.
-5. Optional, only after that cutover: set `NEXT_PUBLIC_SITE_URL` to the canonical origin (for example `https://www.dadledger.com`). Do not set it from this repository. Until it is set, a production deployment uses `VERCEL_PROJECT_PRODUCTION_URL` when `VERCEL_ENV` is `production`. Other deployments use `VERCEL_URL`. A local build uses `http://localhost:3000`.
+1. The GitHub repository is `RyanFSpack/dad-ledger`. Framework preset: Next.js.
+2. No environment variables are required for the YouTube fallback.
+3. Do not add `dadledger.com` as a custom domain, and do not change DNS.
 
-Production should build from `main` after a pull request is reviewed and merged. Do not force-push.
+## Still for Ryan
 
-## Still out of scope
-
-- Custom domain and DNS
-- Payments, accounts, memberships, and courses
-- A live YouTube Data API integration
+- Replace the About placeholder.
+- Paste the Kajabi form URL or embed id when the list should open.
+- Add blog posts in `content/blog` when there is an essay to publish.
+- Attach the domain only when you are ready to cut over. This repo does not do that.
