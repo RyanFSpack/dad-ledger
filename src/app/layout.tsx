@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Source_Sans_3 } from "next/font/google";
+import localFont from "next/font/local";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { site } from "@/lib/site";
 import { canonicalOrigin, getSiteUrl, isPreviewDeployment } from "@/lib/site-url";
 import "./globals.css";
 
-const sourceSans = Source_Sans_3({
-  subsets: ["latin"],
+const sourceSans = localFont({
+  src: "../fonts/source-sans-3-latin.woff2",
+  weight: "400 700",
   display: "swap",
-  weight: ["400", "600", "700"],
   variable: "--font-source-sans",
 });
 
