@@ -1,0 +1,68 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { PageIntro } from "@/components/page-intro";
+import { getPosts } from "@/lib/blog";
+import { formatPublishedDate } from "@/lib/format";
+import { pageMeta } from "@/lib/metadata";
+import { site } from "@/lib/site";
+
+export const metadata: Metadata = pageMeta({
+  title: "Blog",
+  description:
+    "Writing from The Dad Ledger. Essays will be listed here as they are published.",
+  path: "/blog",
+});
+
+export default function BlogPage() {
+  const posts = getPosts();
+
+  return (
+    <div className="mx-auto max-w-6xl px-5 py-14 sm:py-20">
+      <PageIntro
+        kicker="Writing"
+        title="Blog"
+        lede="Essays from The Dad Ledger will be listed here. The films and the podcast are already up."
+      />
+      {posts.length > 0 ? (
+        <ul className="mt-12 divide-y divide-line border-y border-line">
+          {posts.map((post) => (
+            <li key={post.slug} className="py-6">
+              {post.date ? (
+                <p className="kicker">
+                  <time dateTime={post.date}>{formatPublishedDate(post.date)}</time>
+                </p>
+              ) : null}
+              <h2 className="mt-2 text-2xl font-semibold tracking-tight">
+                <Link className="text-link" href={`/blog/${post.slug}`}>
+                  {post.title}
+                </Link>
+              </h2>
+              {post.description ? (
+                <p className="mt-2 max-w-2xl text-ink-soft">{post.description}</p>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div className="mt-12 max-w-xl rounded-2xl border border-dashed border-line bg-white px-6 py-10">
+          <h2 className="text-2xl font-semibold tracking-tight">No essays yet</h2>
+          <p className="mt-3 text-ink-soft">
+            New writing will show up in this space. Until then, the films are
+            on YouTube.
+          </p>
+          <p className="mt-5">
+            <a
+              className="text-link text-sm font-semibold"
+              href={site.youtubeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Watch on YouTube
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -13,20 +13,24 @@ const MONTHS = [
   "December",
 ] as const;
 
-export function formatPublishedDate(isoDate: string): string {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate);
-  if (!match) {
-    return isoDate;
+export function formatPublishedDate(input: string): string {
+  const parsed = new Date(input);
+  if (Number.isNaN(parsed.getTime())) {
+    return input;
   }
 
-  const year = Number(match[1]);
-  const monthIndex = Number(match[2]) - 1;
-  const day = Number(match[3]);
-  const month = MONTHS[monthIndex];
-
-  if (!month || !Number.isFinite(day)) {
-    return isoDate;
+  const month = MONTHS[parsed.getUTCMonth()];
+  if (!month) {
+    return input;
   }
 
-  return `${month} ${day}, ${year}`;
+  return `${month} ${parsed.getUTCDate()}, ${parsed.getUTCFullYear()}`;
+}
+
+export function isoDate(input: string): string {
+  const parsed = new Date(input);
+  if (Number.isNaN(parsed.getTime())) {
+    return input;
+  }
+  return parsed.toISOString().slice(0, 10);
 }

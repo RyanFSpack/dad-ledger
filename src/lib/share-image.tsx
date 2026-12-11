@@ -1,9 +1,9 @@
 import { ImageResponse } from "next/og";
+import { site } from "@/lib/site";
 
 export const shareImageSize = { width: 1200, height: 630 };
 export const shareImageContentType = "image/png";
-export const shareImageAlt =
-  "Dad Ledger, a YouTube documentary channel on faith, family, fatherhood, and smart wealth.";
+export const shareImageAlt = `${site.name}. ${site.tagline}`;
 
 export function ShareImage() {
   return new ImageResponse(
@@ -15,8 +15,8 @@ export function ShareImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: "#f3efe7",
-          color: "#1b1915",
+          background: "#f7f8f6",
+          color: "#14211c",
           padding: "72px",
         }}
       >
@@ -24,34 +24,34 @@ export function ShareImage() {
           style={{
             display: "flex",
             fontSize: 22,
-            letterSpacing: "0.18em",
+            letterSpacing: "0.16em",
             textTransform: "uppercase",
-            color: "#4a453c",
+            color: "#0c5c45",
+            fontWeight: 700,
           }}
         >
-          YouTube documentary channel
+          {site.motto}
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div
             style={{
               display: "flex",
-              fontSize: 92,
+              fontSize: 84,
               lineHeight: 1,
-              fontFamily: "Georgia, serif",
+              fontWeight: 700,
             }}
           >
-            Dad Ledger
+            {site.name}
           </div>
           <div
             style={{
               display: "flex",
               marginTop: 28,
-              fontSize: 34,
-              lineHeight: 1.35,
-              maxWidth: 860,
+              fontSize: 36,
+              lineHeight: 1.3,
             }}
           >
-            Faith, family, fatherhood, and smart wealth.
+            {site.tagline}
           </div>
         </div>
       </div>

@@ -1,168 +1,193 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChannelActions } from "@/components/channel-actions";
-import { EpisodeCard } from "@/components/episode-card";
-import { PodcastLinks } from "@/components/podcast-links";
-import { episodesByKind, latestEpisode, topicLabels } from "@/lib/episodes";
+import { PodcastList } from "@/components/podcast-list";
+import { SignupForm } from "@/components/signup-form";
+import { VideoCard } from "@/components/video-card";
+import { getPodcastEpisodes, getYouTubeVideos } from "@/lib/feeds";
+import { canonicalUrl } from "@/lib/site-url";
 import { site } from "@/lib/site";
+
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: {
-    absolute: "Dad Ledger — Faith, family, fatherhood, and smart wealth",
+    absolute: `${site.name} — ${site.tagline}`,
   },
   description: site.description,
   alternates: {
-    canonical: "/",
+    canonical: canonicalUrl("/"),
+  },
+  openGraph: {
+    title: `${site.name} — ${site.tagline}`,
+    description: site.description,
+    url: canonicalUrl("/"),
   },
 };
 
-const themes = [
-  {
-    topic: "faith",
-    text: "Some films sit with trust, vocation, and what a person does when the next step is unclear.",
-  },
-  {
-    topic: "family",
-    text: "Household life is part of the subject: marriage, children, and what a father hopes to hand on.",
-  },
-  {
-    topic: "fatherhood",
-    text: "The practical work of raising people, including letting them carry real responsibility.",
-  },
-  {
-    topic: "wealth",
-    text: "Plain-language explanations of markets and digital assets, for providers making decisions with incomplete information.",
-  },
-] as const;
-
-export default function HomePage() {
-  const featured = latestEpisode("episode");
-  const shorts = episodesByKind("short").slice(0, 4);
+export default async function HomePage() {
+  const [videos, episodes] = await Promise.all([
+    getYouTubeVideos(),
+    getPodcastEpisodes(),
+  ]);
+  const latestVideos = videos.slice(0, 6);
+  const latestEpisodes = episodes.slice(0, 3);
 
   return (
     <>
-      <section className="mx-auto max-w-5xl px-5 py-16 sm:py-24">
-        <p className="kicker">YouTube documentary channel</p>
-        <h1 className="mt-4 max-w-3xl font-serif text-5xl leading-[1.05] tracking-tight sm:text-6xl">
-          Dad Ledger
+      <section className="mx-auto max-w-6xl px-5 py-16 sm:py-24">
+        <p className="kicker">{site.motto}</p>
+        <h1 className="mt-4 max-w-3xl text-5xl font-semibold leading-[1.05] tracking-tight sm:text-6xl">
+          {site.name}
         </h1>
-        <p className="mt-5 max-w-2xl font-serif text-2xl leading-snug tracking-tight text-ink italic sm:text-3xl">
-          Faith, family, fatherhood, and smart wealth.
+        <p className="mt-4 max-w-2xl text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+          {site.tagline}
         </p>
-        <p className="mt-6 max-w-2xl border-l border-ink pl-5 text-lg leading-relaxed text-ink-soft">
-          {site.channelName} is hosted by {site.hosts[0]}, {site.hosts[1]}, and{" "}
-          {site.hosts[2]}. The films look at how fathers provide — for a
-          household, a faith, and a future — including how modern markets and
-          digital assets actually work.
+        <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ink-soft">
+          Plain-language money for fathers. Faith, family, and the household,
+          from the YouTube channel and the podcast hosted by {site.host}.
         </p>
-        <ChannelActions className="mt-8" />
-      </section>
-
-      <section className="border-t border-line" aria-labelledby="featured-heading">
-        <div className="mx-auto max-w-5xl px-5 py-14">
-          <h2
-            id="featured-heading"
-            className="font-serif text-3xl tracking-tight sm:text-4xl"
+        <div className="mt-8 flex flex-wrap gap-3">
+          <a
+            className="button button-primary"
+            href={site.youtubeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
           >
-            Latest film
-          </h2>
-          <div className="mt-8">
-            {featured ? (
-              <EpisodeCard episode={featured} />
-            ) : (
-              <EmptyFilms />
-            )}
-          </div>
+            Watch on YouTube
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+          <Link className="button button-secondary" href="/episodes">
+            Latest episodes
+          </Link>
         </div>
       </section>
 
-      <section className="border-t border-line" aria-labelledby="themes-heading">
-        <div className="mx-auto max-w-5xl px-5 py-14">
-          <h2 id="themes-heading" className="font-serif text-3xl tracking-tight">
-            What the channel covers
-          </h2>
-          <ol className="mt-8 grid gap-8 sm:grid-cols-2">
-            {themes.map((theme, index) => (
-              <li key={theme.topic} className="border-t border-line pt-4">
-                <p className="kicker">0{index + 1}</p>
-                <h3 className="mt-2 font-serif text-2xl tracking-tight">
-                  {topicLabels[theme.topic]}
-                </h3>
-                <p className="mt-2 text-ink-soft">{theme.text}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <section className="border-t border-line" aria-labelledby="shorts-heading">
-        <div className="mx-auto max-w-5xl px-5 py-14">
+      <section className="border-t border-line" aria-labelledby="videos-heading">
+        <div className="mx-auto max-w-6xl px-5 py-14">
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <h2 id="shorts-heading" className="font-serif text-3xl tracking-tight">
-              Recent shorts
+            <h2
+              id="videos-heading"
+              className="text-3xl font-semibold tracking-tight"
+            >
+              Latest on YouTube
             </h2>
             <Link className="text-link text-sm font-semibold" href="/episodes">
-              All episodes
+              All in the feed
             </Link>
           </div>
-          {shorts.length > 0 ? (
-            <ul className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-              {shorts.map((episode) => (
-                <li key={episode.id}>
-                  <EpisodeCard episode={episode} layout="compact" />
+          {latestVideos.length > 0 ? (
+            <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {latestVideos.map((video) => (
+                <li key={video.id}>
+                  <VideoCard video={video} />
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="mt-6 text-ink-soft">
-              Shorts will be listed here as they are published.
-            </p>
+            <FeedEmpty
+              message="Videos from the channel feed will show here."
+              href={site.youtubeUrl}
+              label="Watch on YouTube"
+            />
           )}
         </div>
       </section>
 
-      {site.podcastLinks.length > 0 ? (
-        <section className="border-t border-line" aria-labelledby="podcast-heading">
-          <div className="mx-auto max-w-5xl px-5 py-14">
-            <PodcastLinks />
+      <section className="border-t border-line" aria-labelledby="podcast-heading">
+        <div className="mx-auto max-w-6xl px-5 py-14">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2
+                id="podcast-heading"
+                className="text-3xl font-semibold tracking-tight"
+              >
+                Podcast
+              </h2>
+              <p className="mt-3 max-w-xl text-ink-soft">
+                Longer conversations from the same show. Listen here, or open
+                the show on Spotify.
+              </p>
+            </div>
+            <a
+              className="button button-secondary"
+              href={site.spotifyUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Listen on Spotify
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
           </div>
-        </section>
-      ) : null}
+          {latestEpisodes.length > 0 ? (
+            <div className="mt-8">
+              <PodcastList episodes={latestEpisodes} />
+              <p className="mt-6">
+                <Link className="text-link text-sm font-semibold" href="/podcast">
+                  All podcast episodes
+                </Link>
+              </p>
+            </div>
+          ) : (
+            <FeedEmpty
+              message="Podcast episodes from the show feed will show here."
+              href={site.spotifyUrl}
+              label="Listen on Spotify"
+            />
+          )}
+        </div>
+      </section>
 
-      <section className="border-t border-line" aria-labelledby="watch-heading">
-        <div className="mx-auto max-w-5xl px-5 py-14">
-          <h2 id="watch-heading" className="font-serif text-3xl tracking-tight">
-            Watch on YouTube
+      <section className="border-t border-line" aria-labelledby="signup-heading">
+        <div className="mx-auto max-w-6xl px-5 py-14">
+          <SignupForm />
+        </div>
+      </section>
+
+      <section className="border-t border-line" aria-labelledby="kit-heading">
+        <div className="mx-auto max-w-6xl px-5 py-10">
+          <h2 id="kit-heading" className="text-sm font-semibold text-ink">
+            Dad Kit Check
           </h2>
-          <p className="mt-4 max-w-xl text-ink-soft">
-            New films are published on the channel. This site is a guide to
-            what is already there.
+          <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink-soft">
+            Household gear and checklists live at{" "}
+            <a
+              className="text-link font-semibold"
+              href={site.dadKitCheckUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              dadkitcheck.com
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+            .
           </p>
-          <ChannelActions className="mt-6" />
         </div>
       </section>
     </>
   );
 }
 
-function EmptyFilms() {
+function FeedEmpty({
+  message,
+  href,
+  label,
+}: {
+  message: string;
+  href: string;
+  label: string;
+}) {
   return (
-    <div className="border border-dashed border-line bg-paper-raised px-6 py-10">
-      <h3 className="font-serif text-2xl tracking-tight">
-        Films will be listed here
-      </h3>
-      <p className="mt-3 max-w-xl text-ink-soft">
-        Long-form episodes from the channel will appear in this space, with a
-        player once a public video id is known.
-      </p>
+    <div className="mt-8 rounded-2xl border border-dashed border-line bg-white px-6 py-10">
+      <p className="max-w-xl text-ink-soft">{message}</p>
       <p className="mt-5">
         <a
           className="text-link text-sm font-semibold"
-          href={site.youtubeUrl}
+          href={href}
           target="_blank"
           rel="noopener noreferrer"
         >
-          Watch on YouTube
+          {label}
+          <span className="sr-only"> (opens in a new tab)</span>
         </a>
       </p>
     </div>

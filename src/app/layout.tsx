@@ -1,22 +1,17 @@
 import type { Metadata } from "next";
-import { Newsreader, Source_Sans_3 } from "next/font/google";
+import type { ReactNode } from "react";
+import { Source_Sans_3 } from "next/font/google";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { site } from "@/lib/site";
-import { getSiteUrl } from "@/lib/site-url";
+import { canonicalOrigin, getSiteUrl, isPreviewDeployment } from "@/lib/site-url";
 import "./globals.css";
 
 const sourceSans = Source_Sans_3({
   subsets: ["latin"],
   display: "swap",
+  weight: ["400", "600", "700"],
   variable: "--font-source-sans",
-});
-
-const newsreader = Newsreader({
-  subsets: ["latin"],
-  display: "swap",
-  style: ["normal", "italic"],
-  variable: "--font-newsreader",
 });
 
 const siteUrl = getSiteUrl();
@@ -24,45 +19,49 @@ const siteUrl = getSiteUrl();
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Dad Ledger",
-    template: "%s · Dad Ledger",
+    default: site.name,
+    template: `%s · ${site.name}`,
   },
   description: site.description,
   applicationName: site.name,
-  authors: site.hosts.map((name) => ({ name })),
+  authors: [{ name: site.host }],
+  alternates: {
+    canonical: canonicalOrigin,
+  },
   openGraph: {
     type: "website",
     locale: "en_US",
     siteName: site.name,
+    url: canonicalOrigin,
   },
   twitter: {
     card: "summary_large_image",
   },
-  robots: {
-    index: true,
-    follow: true,
-  },
+  robots: isPreviewDeployment()
+    ? { index: false, follow: false }
+    : { index: true, follow: true },
 };
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "WebSite",
   name: site.name,
-  url: siteUrl,
+  url: canonicalOrigin,
   description: site.description,
   publisher: {
     "@type": "Organization",
     name: site.name,
-    sameAs: [site.youtubeUrl],
+    sameAs: [site.youtubeUrl, site.spotifyUrl],
   },
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
   return (
-    <html
-      lang="en"
-      className={`${sourceSans.variable} ${newsreader.variable} h-full antialiased`}
-    >
+    <html lang="en" className={`${sourceSans.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <a className="skip-link" href="#content">
           Skip to content

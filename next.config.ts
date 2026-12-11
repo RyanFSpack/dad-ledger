@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  transpilePackages: ["next-mdx-remote"],
   images: {
     remotePatterns: [
       {
@@ -9,6 +10,17 @@ const nextConfig: NextConfig = {
         pathname: "/vi/**",
       },
     ],
+  },
+  async redirects() {
+    return [
+      // /blog?tag=* is a 301 in src/proxy.ts. A next.config redirect
+      // keeps the original query, so /blog?tag=faith would redirect to itself.
+      { source: "/crypto", destination: "/", statusCode: 301 },
+      { source: "/store", destination: "/", statusCode: 301 },
+      { source: "/contact", destination: "/about", statusCode: 301 },
+      { source: "/library", destination: "/", statusCode: 301 },
+      { source: "/login", destination: "/", statusCode: 301 },
+    ];
   },
 };
 

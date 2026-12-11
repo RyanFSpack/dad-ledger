@@ -1,49 +1,57 @@
 import Link from "next/link";
 import { site } from "@/lib/site";
 
+const links = [
+  { href: "/episodes", label: "Episodes" },
+  { href: "/podcast", label: "Podcast" },
+  { href: "/blog", label: "Blog" },
+  { href: "/about", label: "About" },
+  { href: "/privacy", label: "Privacy" },
+] as const;
+
 export function SiteFooter() {
   const year = new Date().getFullYear();
 
   return (
     <footer className="mt-auto border-t border-line">
-      <div className="mx-auto grid max-w-5xl gap-8 px-5 py-12 sm:grid-cols-[1.4fr_1fr]">
+      <div className="mx-auto grid max-w-6xl gap-8 px-5 py-12 sm:grid-cols-[1.4fr_1fr]">
         <div>
-          <p className="font-serif text-2xl tracking-tight">Dad Ledger</p>
+          <p className="text-lg font-semibold tracking-tight">{site.name}</p>
           <p className="mt-3 max-w-md text-sm leading-relaxed text-ink-soft">
-            A YouTube documentary channel on faith, family, fatherhood, and
-            smart wealth. Hosted by {site.hosts[0]}, {site.hosts[1]}, and{" "}
-            {site.hosts[2]}.
+            {site.tagline} {site.motto} Hosted by {site.host} on YouTube{" "}
+            {site.handle}.
           </p>
         </div>
         <nav aria-label="Footer" className="flex flex-col gap-2 text-sm sm:items-end">
-          <Link className="text-link w-fit" href="/episodes">
-            Episodes
-          </Link>
-          <Link className="text-link w-fit" href="/about">
-            About
-          </Link>
-          <a
-            className="text-link w-fit"
-            href={site.subscribeUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Subscribe on YouTube
-          </a>
+          {links.map((link) => (
+            <Link key={link.href} className="text-link w-fit" href={link.href}>
+              {link.label}
+            </Link>
+          ))}
           <a
             className="text-link w-fit"
             href={site.youtubeUrl}
             target="_blank"
             rel="noopener noreferrer"
           >
-            Watch on YouTube
+            YouTube
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+          <a
+            className="text-link w-fit"
+            href={site.spotifyUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Spotify
+            <span className="sr-only"> (opens in a new tab)</span>
           </a>
         </nav>
       </div>
       <div className="border-t border-line">
-        <p className="mx-auto max-w-5xl px-5 py-4 text-xs leading-relaxed text-ink-soft">
+        <p className="mx-auto max-w-6xl px-5 py-4 text-xs leading-relaxed text-ink-soft">
           Conversations about markets and money are for education. They are not
-          financial, tax, or investment advice. © {year} Dad Ledger.
+          financial, tax, or investment advice. © {year} {site.name}.
         </p>
       </div>
     </footer>
