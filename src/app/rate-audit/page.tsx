@@ -32,18 +32,8 @@ export default function RateAuditPage() {
       </div>
 
       <p className="mt-4 text-base text-ink-soft">
-        Sign up and we&apos;ll also email you a copy.
+        Sign up and we&apos;ll email you a copy.
       </p>
-
-      <div className="mt-6">
-        <a
-          className="button button-primary"
-          href="/downloads/dad-ledger-rate-bill-audit.pdf"
-          download
-        >
-          Download the PDF
-        </a>
-      </div>
 
       <p className="mt-6 text-sm text-ink-soft">
         Educational only, not financial advice.
