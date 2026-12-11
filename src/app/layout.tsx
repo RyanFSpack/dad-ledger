@@ -40,6 +40,9 @@ export const metadata: Metadata = {
   robots: isPreviewDeployment()
     ? { index: false, follow: false }
     : { index: true, follow: true },
+  verification: {
+    google: "uH3BdjRMRXOnyn9D63tSofTn-XnNHzqvdk5yvazbm-E",
+  },
 };
 
 const jsonLd = {

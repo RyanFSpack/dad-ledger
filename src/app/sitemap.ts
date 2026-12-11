@@ -1,9 +1,24 @@
 import type { MetadataRoute } from "next";
 import { getPosts } from "@/lib/blog";
+import { getYouTubeVideos } from "@/lib/feeds";
 import { canonicalUrl } from "@/lib/site-url";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+function parsePublishedDate(value: string): Date | undefined {
+  if (!value) {
+    return undefined;
+  }
+  const timestamp = Date.parse(value);
+  return Number.isNaN(timestamp) ? undefined : new Date(timestamp);
+}
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const posts = getPosts();
+  let videos: Awaited<ReturnType<typeof getYouTubeVideos>> = [];
+  try {
+    videos = await getYouTubeVideos();
+  } catch {
+    videos = [];
+  }
 
   return [
     { url: canonicalUrl("/"), changeFrequency: "daily", priority: 1 },
@@ -17,6 +32,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: post.date || undefined,
       changeFrequency: "yearly" as const,
       priority: 0.5,
+    })),
+    ...videos.map((video) => ({
+      url: canonicalUrl(`/episodes/${video.id}`),
+      lastModified: parsePublishedDate(video.publishedAt),
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
     })),
   ];
 }
