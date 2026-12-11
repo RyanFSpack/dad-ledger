@@ -9,20 +9,22 @@
       html,
       body {
         margin: 0;
-        background: #f7f8f6;
-        color: #14211c;
+        background: #1c1c1c;
+        color: #f5f1e6;
       }
       #kajabi-form,
       #kajabi-form.kajabi-form--inline,
       .kajabi-form__content {
-        background: #f7f8f6 !important;
-        color: #14211c !important;
+        background: #1c1c1c !important;
+        color: #f5f1e6 !important;
         box-shadow: none !important;
       }
       #kajabi-form .kajabi-form__title,
       #kajabi-form .kajabi-form__subtitle,
-      #kajabi-form .kajabi-form__subtitle p {
-        color: #14211c !important;
+      #kajabi-form .kajabi-form__subtitle p,
+      #kajabi-form label,
+      #kajabi-form .kajabi-form__label {
+        color: #f5f1e6 !important;
       }
       #kajabi-form .kajabi-form__title,
       #kajabi-form .kajabi-form__subtitle {
@@ -31,8 +33,8 @@
       #kajabi-form input[type="text"],
       #kajabi-form input[type="email"] {
         background: #fff !important;
-        color: #14211c !important;
-        border: 1px solid #e3e7e2 !important;
+        color: #1c1c1c !important;
+        border: 1px solid #444 !important;
         border-radius: 12px !important;
         min-height: 48px !important;
         padding: 0 12px !important;
@@ -40,17 +42,79 @@
         box-sizing: border-box !important;
         font-size: 16px !important;
       }
+      #kajabi-form input[type="text"]::placeholder,
+      #kajabi-form input[type="email"]::placeholder {
+        color: #666 !important;
+        opacity: 1 !important;
+      }
       #kajabi-form .kajabi-form__btn {
         width: 100% !important;
         min-height: 48px !important;
         box-sizing: border-box !important;
-        background: #0c5c45 !important;
-        color: #fff !important;
-        border-color: #0c5c45 !important;
+        background: #c8a656 !important;
+        color: #1c1c1c !important;
+        border-color: #c8a656 !important;
+      }
+      #kajabi-form .kajabi-form__btn:hover {
+        background: #d4b66a !important;
+        border-color: #d4b66a !important;
+        color: #1c1c1c !important;
       }
     </style>
   </head>
   <body>
     <script src="https://www.ryanfieldsspack.com/forms/2149810710/embed.js"></script>
+    <script>
+      (function () {
+        function wire() {
+          try {
+            var form =
+              document.querySelector("#kajabi-form form") ||
+              document.querySelector("form");
+            if (!form) return false;
+            if (form.getAttribute("data-ledger-wired") === "1") return true;
+            form.setAttribute("data-ledger-wired", "1");
+            form.addEventListener("submit", function (event) {
+              // Run after other submit listeners so blocked invalid submits do not trigger redirect.
+              queueMicrotask(function () {
+                if (event.defaultPrevented) return;
+                parent.postMessage(
+                  { type: "ledger-rate-audit-form-pending" },
+                  location.origin
+                );
+              });
+            });
+            return true;
+          } catch (error) {
+            return false;
+          }
+        }
+        function sendHeight() {
+          parent.postMessage(
+            {
+              type: "ledger-rate-audit-form-height",
+              height: document.body.scrollHeight,
+            },
+            location.origin
+          );
+        }
+        if (!wire()) document.addEventListener("DOMContentLoaded", wire);
+        if (window.MutationObserver) {
+          new MutationObserver(function () {
+            wire();
+            sendHeight();
+          }).observe(document.body, {
+            childList: true,
+            subtree: true,
+            characterData: true,
+          });
+        }
+        sendHeight();
+        window.addEventListener("load", sendHeight);
+        if (window.ResizeObserver) {
+          new ResizeObserver(sendHeight).observe(document.body);
+        }
+      })();
+    </script>
   </body>
 </html>
