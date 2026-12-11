@@ -9,6 +9,7 @@ const links = [
   { href: "/podcast", label: "Podcast" },
   { href: "/blog", label: "Blog" },
   { href: "/about", label: "About" },
+  { href: "/rate-audit", label: "Free audit" },
 ] as const;
 
 export function SiteHeader() {
