@@ -1,6 +1,7 @@
 "use client";
 
-import { formatUsdRange } from "@/lib/rate-audit/math";
+import type { Ref } from "react";
+import { CountUp } from "@/components/rate-audit/CountUp";
 import type { NumericRange } from "@/lib/rate-audit/types";
 
 interface StickyProgressHeaderProps {
@@ -10,6 +11,7 @@ interface StickyProgressHeaderProps {
   showLeakPill: boolean;
   estimatedRange: NumericRange;
   onEraseData: () => void;
+  headerRef?: Ref<HTMLElement>;
 }
 
 export function StickyProgressHeader({
@@ -19,6 +21,7 @@ export function StickyProgressHeader({
   showLeakPill,
   estimatedRange,
   onEraseData,
+  headerRef,
 }: StickyProgressHeaderProps) {
   const progressPercent = Math.min(
     100,
@@ -26,7 +29,10 @@ export function StickyProgressHeader({
   );
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[#333333] bg-[#1c1c1c]/95 backdrop-blur print:hidden">
+    <header
+      ref={headerRef}
+      className="sticky top-0 z-30 border-b border-[#333333] bg-[#1c1c1c]/95 backdrop-blur print:hidden"
+    >
       <div className="mx-auto max-w-2xl px-4 py-3">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
@@ -58,7 +64,7 @@ export function StickyProgressHeader({
           className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[#262626]"
         >
           <div
-            className="h-full rounded-full bg-[#c8a656] transition-all duration-200"
+            className="progress-bar-fill h-full rounded-full bg-[#c8a656]"
             style={{ width: `${progressPercent}%` }}
           />
         </div>
@@ -69,7 +75,12 @@ export function StickyProgressHeader({
               Est. Leaks Found So Far:
             </span>
             <span className="font-bold text-[#c8a656]">
-              {formatUsdRange(estimatedRange.low, estimatedRange.high)} / yr
+              <CountUp
+                low={estimatedRange.low}
+                high={estimatedRange.high}
+                suffix=" / yr"
+                active
+              />
             </span>
           </div>
         )}

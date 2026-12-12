@@ -1,5 +1,9 @@
 "use client";
 
+import type { CSSProperties } from "react";
+import { getLockedDoorDelayMs, getStaggerDelaySec } from "@/lib/rate-audit/motion";
+import { useInView } from "@/lib/rate-audit/useInView";
+import { useReducedMotion } from "@/lib/rate-audit/useReducedMotion";
 import type { LeakModuleId, ShieldStatus } from "@/lib/rate-audit/types";
 
 const MODULE_NAMES: Record<LeakModuleId, string> = {
@@ -25,6 +29,12 @@ export function LockedDoorBadges({
   lockedDoors,
   openWindows,
 }: LockedDoorBadgesProps) {
+  const reducedMotion = useReducedMotion();
+  const { ref, inView } = useInView<HTMLElement>({
+    threshold: 0.15,
+    once: true,
+  });
+
   if (
     shieldStatus === "neutral" &&
     lockedDoors.length === 0 &&
@@ -33,12 +43,20 @@ export function LockedDoorBadges({
     return null;
   }
 
+  const isVisible = inView || reducedMotion;
+
   return (
     <section
+      ref={ref}
       aria-label="Fixed vs. Variable Shield"
-      className="rounded-xl border border-[#333333] bg-[#262626] p-4"
+      className={`reveal-section rounded-xl border border-[#333333] bg-[#262626] p-4 ${
+        isVisible ? "in" : ""
+      }`}
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div
+        className="flex flex-wrap items-center justify-between gap-2"
+        style={{ "--reveal-delay": `${getStaggerDelaySec(0)}s` } as CSSProperties}
+      >
         <h2 className="font-serif text-lg font-bold text-[#c8a656]">
           Fixed vs. Variable Shield
         </h2>
@@ -50,20 +68,63 @@ export function LockedDoorBadges({
         </span>
       </div>
 
-      <div className="mt-3 flex flex-wrap gap-2">
-        {lockedDoors.map((id) => (
+      <div
+        className="mt-3 flex flex-wrap gap-2"
+        style={{ "--reveal-delay": `${getStaggerDelaySec(1)}s` } as CSSProperties}
+      >
+        {lockedDoors.map((id, index) => (
           <span
             key={`locked-${id}`}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-700/60 bg-emerald-950/60 px-3 py-1.5 text-xs font-semibold text-emerald-200"
+            className={`badge-pop inline-flex items-center gap-1.5 rounded-lg border border-emerald-700/60 bg-emerald-950/60 px-3 py-1.5 text-xs font-semibold text-emerald-200 ${
+              isVisible ? "in" : ""
+            }`}
+            style={
+              {
+                "--badge-delay": `${getLockedDoorDelayMs(index)}ms`,
+              } as CSSProperties
+            }
           >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 16 16"
+              className="h-3.5 w-3.5 shrink-0"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <rect x="3" y="7" width="10" height="7" rx="1.5" />
+              <path d="M5 7V5a3 3 0 0 1 6 0v2" />
+            </svg>
             {MODULE_NAMES[id]}: Locked Door Verified — Keep It
           </span>
         ))}
-        {openWindows.map((id) => (
+        {openWindows.map((id, index) => (
           <span
             key={`open-${id}`}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#c8a656]/60 bg-[#c8a656]/15 px-3 py-1.5 text-xs font-semibold text-[#f3d999]"
+            className={`badge-pop inline-flex items-center gap-1.5 rounded-lg border border-[#c8a656]/60 bg-[#c8a656]/15 px-3 py-1.5 text-xs font-semibold text-[#f3d999] ${
+              isVisible ? "in" : ""
+            }`}
+            style={
+              {
+                "--badge-delay": `${getLockedDoorDelayMs(lockedDoors.length + index)}ms`,
+              } as CSSProperties
+            }
           >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 16 16"
+              className="h-3.5 w-3.5 shrink-0"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <rect x="2.5" y="2.5" width="11" height="11" rx="1.5" />
+              <path d="M8 2.5v11M2.5 8h11" />
+            </svg>
             {MODULE_NAMES[id]}: Open Window
           </span>
         ))}

@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { CountUp } from "@/components/rate-audit/CountUp";
 import { ACTION_PLANS } from "@/data/actionPlans";
 import { BENCHMARKS } from "@/data/benchmarks";
-import { formatUsdRange } from "@/lib/rate-audit/math";
 import type { LeakModuleId, LeakResult } from "@/lib/rate-audit/types";
 
 const MODULE_TITLES: Record<LeakModuleId, string> = {
@@ -78,7 +78,12 @@ export function LeakCard({ result, rank }: LeakCardProps) {
             </p>
           ) : (
             <p className="font-serif text-xl font-bold text-[#c8a656]">
-              {formatUsdRange(result.low, result.high)} / yr
+              <CountUp
+                low={result.low}
+                high={result.high}
+                suffix=" / yr"
+                unverified={isUnverified}
+              />
             </p>
           )}
         </div>

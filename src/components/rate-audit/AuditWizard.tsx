@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useReducer } from "react";
+import { useEffect, useMemo, useReducer, useRef } from "react";
 import { PrintPlanView } from "@/components/rate-audit/PrintPlanView";
 import { ResultsDashboard } from "@/components/rate-audit/ResultsDashboard";
 import { StepBigLoans } from "@/components/rate-audit/StepBigLoans";
@@ -14,6 +14,7 @@ import {
   loadAuditState,
   saveAuditState,
 } from "@/lib/rate-audit/storage";
+import { useReducedMotion } from "@/lib/rate-audit/useReducedMotion";
 import type {
   AutoLoanInput,
   CreditCardInput,
@@ -169,6 +170,10 @@ const STEP_TITLES: Record<WizardStep, string> = {
 
 export function AuditWizard() {
   const [state, dispatch] = useReducer(wizardReducer, INITIAL_STATE);
+  const reducedMotion = useReducedMotion();
+  const headerRef = useRef<HTMLElement | null>(null);
+  const mainRef = useRef<HTMLElement | null>(null);
+  const prevStepRef = useRef<WizardStep>(state.step);
 
   useEffect(() => {
     const stored = loadAuditState();
@@ -182,6 +187,32 @@ export function AuditWizard() {
       saveAuditState(state.input);
     }
   }, [state.saveEnabled, state.input]);
+
+  useEffect(() => {
+    if (prevStepRef.current === state.step) {
+      return;
+    }
+    prevStepRef.current = state.step;
+
+    const rafId = window.requestAnimationFrame(() => {
+      const mainEl = mainRef.current;
+      if (!mainEl) {
+        return;
+      }
+      const headerHeight =
+        headerRef.current?.getBoundingClientRect().height ?? 0;
+      const targetTop = Math.max(
+        0,
+        mainEl.getBoundingClientRect().top + window.scrollY - headerHeight - 8
+      );
+      window.scrollTo({
+        top: targetTop,
+        behavior: reducedMotion ? "auto" : "smooth",
+      });
+    });
+
+    return () => window.cancelAnimationFrame(rafId);
+  }, [state.step, reducedMotion]);
 
   const triage = state.input.triage;
   const hasCashOrCards =
@@ -325,6 +356,7 @@ export function AuditWizard() {
     <>
       {state.step > 0 && (
         <StickyProgressHeader
+          headerRef={headerRef}
           currentStep={state.step}
           totalSteps={4}
           stepTitle={STEP_TITLES[state.step]}
@@ -334,7 +366,7 @@ export function AuditWizard() {
         />
       )}
 
-      <main className="mx-auto max-w-2xl px-4 py-6 sm:py-10">
+      <main ref={mainRef} className="mx-auto max-w-2xl px-4 py-6 sm:py-10">
         {state.step === 0 && (
           <StepTriage
             selected={state.input.triage}

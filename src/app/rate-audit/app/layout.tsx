@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import "./motion.css";
 
 export const metadata: Metadata = {
   title: "The Bank of Dad Rate & Bill Check",

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 interface UseInViewOptions {
   threshold?: number;
@@ -9,17 +9,20 @@ interface UseInViewOptions {
 }
 
 /**
- * SSR-safe IntersectionObserver hook for triggering one-shot reveals.
+ * SSR-safe IntersectionObserver hook using a callback ref for one-shot reveals.
  */
 export function useInView<T extends HTMLElement = HTMLDivElement>(
   options: UseInViewOptions = {}
 ) {
   const { threshold = 0.15, rootMargin = "0px", once = true } = options;
-  const ref = useRef<T | null>(null);
+  const [node, setNode] = useState<T | null>(null);
   const [inView, setInView] = useState(false);
 
+  const ref = useCallback((el: T | null) => {
+    setNode(el);
+  }, []);
+
   useEffect(() => {
-    const node = ref.current;
     if (!node) {
       return;
     }
@@ -53,7 +56,7 @@ export function useInView<T extends HTMLElement = HTMLDivElement>(
     return () => {
       observer.disconnect();
     };
-  }, [threshold, rootMargin, once]);
+  }, [node, threshold, rootMargin, once]);
 
   return { ref, inView };
 }
