@@ -3,11 +3,15 @@ import {
   applyGateMessage,
   completeGateLoad,
   createInitialGateState,
+  decideFormLoadAction,
+  decideGateLoadAction,
   GATE_FORM_CONTEXT_APP,
+  inspectIframeOrigin,
   parseGateFormMessage,
   RATE_AUDIT_FORM_HEIGHT_TYPE,
   RATE_AUDIT_FORM_PENDING_TYPE,
   resetGateState,
+  type IframeLike,
 } from "@/lib/rate-audit/gate";
 import {
   RATE_AUDIT_UNLOCKED_KEY,
@@ -183,5 +187,169 @@ describe("rate-audit email gate", () => {
       pendingSubmit: false,
     });
     expect(() => resetGateState(throwing)).not.toThrow();
+  });
+});
+
+describe("iframe cross-origin submit detection", () => {
+  const sameOriginIframe: IframeLike = {
+    contentDocument: { title: "Free audit form" },
+    contentWindow: {
+      location: {
+        href: "https://www.dadledger.com/kajabi/rate-audit-form.html?ctx=app",
+      },
+    },
+  };
+
+  const nullDocIframe: IframeLike = {
+    contentDocument: null,
+    contentWindow: {
+      location: {
+        href: "https://www.dadledger.com/kajabi/rate-audit-form.html?ctx=app",
+      },
+    },
+  };
+
+  const throwingHrefIframe: IframeLike = {
+    contentDocument: { title: "Blocked" },
+    contentWindow: {
+      location: {
+        get href() {
+          throw new Error("Blocked a frame with origin from accessing a cross-origin frame.");
+        },
+      },
+    },
+  };
+
+  it("treats contentDocument === null as cross-origin", () => {
+    expect(inspectIframeOrigin(nullDocIframe)).toBe("cross-origin");
+  });
+
+  it("treats a throwing location.href read as cross-origin", () => {
+    expect(inspectIframeOrigin(throwingHrefIframe)).toBe("cross-origin");
+  });
+
+  it("treats a readable same-origin iframe as same-origin", () => {
+    expect(inspectIframeOrigin(sameOriginIframe)).toBe("same-origin");
+  });
+
+  it("does not unlock on first load", () => {
+    expect(
+      decideGateLoadAction({
+        hasLoadedBefore: false,
+        iframe: sameOriginIframe,
+      })
+    ).toBe("ignore");
+
+    expect(
+      decideGateLoadAction({
+        hasLoadedBefore: false,
+        iframe: nullDocIframe,
+        pendingSubmit: true,
+      })
+    ).toBe("ignore");
+  });
+
+  it("unlocks on cross-origin load after the first load, even without pending message", () => {
+    expect(
+      decideGateLoadAction({
+        hasLoadedBefore: true,
+        iframe: nullDocIframe,
+        pendingSubmit: false,
+      })
+    ).toBe("unlock");
+
+    expect(
+      decideGateLoadAction({
+        hasLoadedBefore: true,
+        iframe: throwingHrefIframe,
+        pendingSubmit: false,
+      })
+    ).toBe("unlock");
+  });
+
+  it("does not unlock on same-origin reload with no submit", () => {
+    expect(
+      decideGateLoadAction({
+        hasLoadedBefore: true,
+        iframe: sameOriginIframe,
+        pendingSubmit: false,
+      })
+    ).toBe("ignore");
+  });
+
+  it("does not unlock on validation-error same-origin load even if pending was sent", () => {
+    expect(
+      decideGateLoadAction({
+        hasLoadedBefore: true,
+        iframe: sameOriginIframe,
+        pendingSubmit: true,
+      })
+    ).toBe("ignore");
+  });
+
+  it("does not unlock again if already handled", () => {
+    expect(
+      decideGateLoadAction({
+        hasLoadedBefore: true,
+        iframe: nullDocIframe,
+        alreadyHandled: true,
+      })
+    ).toBe("ignore");
+  });
+
+  it("returns redirect for /rate-audit form only on cross-origin load after first load", () => {
+    expect(
+      decideFormLoadAction({
+        hasLoadedBefore: false,
+        iframe: sameOriginIframe,
+      })
+    ).toBe("ignore");
+
+    expect(
+      decideFormLoadAction({
+        hasLoadedBefore: false,
+        iframe: nullDocIframe,
+      })
+    ).toBe("ignore");
+
+    expect(
+      decideFormLoadAction({
+        hasLoadedBefore: true,
+        iframe: sameOriginIframe,
+        pendingSubmit: false,
+      })
+    ).toBe("ignore");
+
+    expect(
+      decideFormLoadAction({
+        hasLoadedBefore: true,
+        iframe: sameOriginIframe,
+        pendingSubmit: true,
+      })
+    ).toBe("ignore");
+
+    expect(
+      decideFormLoadAction({
+        hasLoadedBefore: true,
+        iframe: nullDocIframe,
+        pendingSubmit: false,
+      })
+    ).toBe("redirect");
+
+    expect(
+      decideFormLoadAction({
+        hasLoadedBefore: true,
+        iframe: throwingHrefIframe,
+        pendingSubmit: true,
+      })
+    ).toBe("redirect");
+
+    expect(
+      decideFormLoadAction({
+        hasLoadedBefore: true,
+        iframe: nullDocIframe,
+        alreadyHandled: true,
+      })
+    ).toBe("ignore");
   });
 });
