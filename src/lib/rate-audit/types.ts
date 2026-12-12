@@ -211,9 +211,23 @@ export interface HouseholdAuditInput {
   subscriptions: SubscriptionsInput;
 }
 
+export interface WizardDraftInput {
+  triage: TriageItemId[];
+  savings?: Partial<SavingsInput>;
+  creditCards?: Partial<CreditCardInput>;
+  mortgage?: Partial<MortgageInput>;
+  auto?: Partial<AutoLoanInput>;
+  heloc?: Partial<HelocInput>;
+  studentLoans?: Partial<StudentLoanInput>;
+  insurance?: Partial<InsuranceInput>;
+  wirelessInternet?: Partial<WirelessInternetInput>;
+  subscriptions?: Partial<SubscriptionsInput>;
+}
+
 export interface LeakFlags {
   locked_door?: boolean;
   open_window?: boolean;
+  worthALook?: boolean;
   priority_risk_alert?: boolean;
   federalProtectionWarning?: boolean;
   unverifiedBenchmark?: boolean;

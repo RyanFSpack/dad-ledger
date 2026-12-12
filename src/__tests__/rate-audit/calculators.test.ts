@@ -155,13 +155,23 @@ describe("calculators", () => {
     expect(arm.usedFallback).toBe(true);
     expect(arm.flags.priority_risk_alert).toBe(true);
 
-    // At 7.23% PMMS, 7.75% r_low is < 7.98% threshold -> locked_door
+    // At 7.23% PMMS (threshold 7.98%), 7.0-7.75% midpoint (7.375%) is locked
     const belowThreshold = calculateMortgageLeak({
       balanceBucket: "300k_500k",
-      rateBucket: "7_75_plus",
+      rateBucket: "7_0_7_75",
     });
     expect(belowThreshold.flags.locked_door).toBe(true);
     expect(belowThreshold.low).toBe(0);
+
+    // 7.75%+ straddles 7.98% and is capped top bucket (high 8.75% >= 7.98%) -> Worth a look open window, NOT locked
+    const straddlingTopBucket = calculateMortgageLeak({
+      balanceBucket: "300k_500k",
+      rateBucket: "7_75_plus",
+    });
+    expect(straddlingTopBucket.flags.locked_door).toBeUndefined();
+    expect(straddlingTopBucket.flags.open_window).toBe(true);
+    expect(straddlingTopBucket.flags.worthALook).toBe(true);
+    expect(straddlingTopBucket.high).toBeGreaterThan(0);
 
     // When PMMS is 6.00%, 7.75%+ exceeds PMMS + 0.75% -> open_window + positive savings
     const lowerPmmsBenchmarks: BenchmarkSet = {
@@ -216,64 +226,124 @@ describe("calculators", () => {
     expect(fedLoans.low).toBe(Math.round(35_000 * 0.0025));
     expect(fedLoans.high).toBe(Math.round(75_000 * 0.0025));
 
-    // Default BENCHMARKS has student_loan_private_refi unverified -> $0 + excluded
-    const privateDefault = calculateStudentLoanLeak({
+    // Verified private student loan at 9%+ shows a leak vs 6.74% benchmark
+    const privateLeak = calculateStudentLoanLeak({
       balanceBucket: "35k_75k",
       loanType: "private",
       aprBucket: "9_plus",
     });
-    expect(privateDefault.low).toBe(0);
-    expect(privateDefault.high).toBe(0);
-    expect(privateDefault.flags.unverifiedBenchmark).toBe(true);
-    expect(privateDefault.flags.excludedFromTotals).toBe(true);
+    expect(privateLeak.flags.open_window).toBe(true);
+    expect(privateLeak.low).toBe(Math.round(35_000 * (0.105 - 0.0674)));
+    expect(privateLeak.high).toBe(Math.round(75_000 * (0.105 - 0.0674)));
+
+    // Private student loan <= 7.74% (e.g. 5-7% bucket) is locked
+    const privateLocked = calculateStudentLoanLeak({
+      balanceBucket: "35k_75k",
+      loanType: "private",
+      aprBucket: "5_7",
+    });
+    expect(privateLocked.flags.locked_door).toBe(true);
+    expect(privateLocked.low).toBe(0);
+
+    // Unverified private student loan benchmark still returns $0 + excluded
+    const unverifiedPrivate = calculateStudentLoanLeak(
+      {
+        balanceBucket: "35k_75k",
+        loanType: "private",
+        aprBucket: "9_plus",
+      },
+      {
+        ...BENCHMARKS,
+        student_loan_private_refi: {
+          ...BENCHMARKS.student_loan_private_refi,
+          value: null,
+          verified: false,
+        },
+      }
+    );
+    expect(unverifiedPrivate.low).toBe(0);
+    expect(unverifiedPrivate.high).toBe(0);
+    expect(unverifiedPrivate.flags.unverifiedBenchmark).toBe(true);
+    expect(unverifiedPrivate.flags.excludedFromTotals).toBe(true);
   });
 
-  it("returns $0 + unverifiedBenchmark for unverified spend-gap modules by default, and computes when verified", () => {
-    const insDefault = calculateInsuranceLeak({
-      yearsSinceShopped: "3_4",
+  it("computes verified spend-gap modules and returns $0 + unverifiedBenchmark when forced unverified", () => {
+    const insFivePlus = calculateInsuranceLeak({
+      yearsSinceShopped: "5_plus",
       monthlySpendBucket: "not_sure",
     });
-    expect(insDefault.low).toBe(0);
-    expect(insDefault.high).toBe(0);
-    expect(insDefault.usedFallback).toBe(true);
-    expect(insDefault.flags.unverifiedBenchmark).toBe(true);
+    expect(insFivePlus.low).toBe(100);
+    expect(insFivePlus.high).toBe(461);
+    expect(insFivePlus.usedFallback).toBe(true);
+    expect(insFivePlus.flags.open_window).toBe(true);
+
+    const insRecent = calculateInsuranceLeak({
+      yearsSinceShopped: "1_2",
+      monthlySpendBucket: "250_400",
+    });
+    expect(insRecent.low).toBe(0);
+    expect(insRecent.high).toBe(0);
+    expect(insRecent.flags.locked_door).toBe(true);
 
     const wirelessDefault = calculateWirelessInternetLeak({
       lines: "2",
       cellMonthlyBucket: "160_220",
       internetMonthlyBucket: "80_110",
     });
-    expect(wirelessDefault.low).toBe(0);
-    expect(wirelessDefault.flags.unverifiedBenchmark).toBe(true);
+    expect(wirelessDefault.low).toBe(
+      12 * (160 - 2 * 44) + 12 * (80 - 55)
+    );
+    expect(wirelessDefault.high).toBe(
+      12 * (220 - 2 * 44) + 12 * (110 - 40)
+    );
 
     const subsDefault = calculateSubscriptionsLeak({ countBucket: "8_12" });
-    expect(subsDefault.low).toBe(0);
-    expect(subsDefault.flags.unverifiedBenchmark).toBe(true);
+    expect(subsDefault.low).toBe(12 * 2 * 16);
+    expect(subsDefault.high).toBe(12 * 3 * 16);
 
-    const verifiedSet = createFullyVerifiedTestBenchmarks();
-    const insVerified = calculateInsuranceLeak(
+    const unverifiedBenchmarks: BenchmarkSet = {
+      ...BENCHMARKS,
+      insurance_switch_range: {
+        ...BENCHMARKS.insurance_switch_range,
+        value: null,
+        verified: false,
+      },
+      wireless_plan_benchmark: {
+        ...BENCHMARKS.wireless_plan_benchmark,
+        value: null,
+        verified: false,
+      },
+      subscription_unit_cost: {
+        ...BENCHMARKS.subscription_unit_cost,
+        value: null,
+        verified: false,
+      },
+    };
+
+    const insUnverified = calculateInsuranceLeak(
       { yearsSinceShopped: "3_4", monthlySpendBucket: "250_400" },
-      verifiedSet
+      unverifiedBenchmarks
     );
-    expect(insVerified.low).toBeGreaterThan(0);
-    expect(insVerified.flags.unverifiedBenchmark).toBeUndefined();
+    expect(insUnverified.low).toBe(0);
+    expect(insUnverified.flags.unverifiedBenchmark).toBe(true);
 
-    const wirelessVerified = calculateWirelessInternetLeak(
+    const wirelessUnverified = calculateWirelessInternetLeak(
       {
         lines: "2",
         cellMonthlyBucket: "160_220",
         internetMonthlyBucket: "80_110",
       },
-      verifiedSet
+      unverifiedBenchmarks
     );
-    expect(wirelessVerified.low).toBeGreaterThan(0);
+    expect(wirelessUnverified.low).toBe(0);
+    expect(wirelessUnverified.flags.unverifiedBenchmark).toBe(true);
 
-    const subsVerified = calculateSubscriptionsLeak(
+    const subsUnverified = calculateSubscriptionsLeak(
       { countBucket: "8_12" },
-      verifiedSet
+      unverifiedBenchmarks
     );
-    expect(subsVerified.low).toBe(12 * 2 * 12);
-    expect(subsVerified.high).toBe(12 * 3 * 18);
+    expect(subsUnverified.low).toBe(0);
+    expect(subsUnverified.flags.unverifiedBenchmark).toBe(true);
   });
 
   it("maintains 0 <= low <= high invariant across all buckets and valid benchmarkIds", () => {

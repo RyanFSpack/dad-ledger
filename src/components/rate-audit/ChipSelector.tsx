@@ -10,7 +10,7 @@ interface SingleChipSelectorProps<T extends string> {
   label: string;
   eyebrow?: string;
   options: readonly ChipOption<T>[];
-  value: T;
+  value: T | undefined;
   onChange: (value: T) => void;
 }
 

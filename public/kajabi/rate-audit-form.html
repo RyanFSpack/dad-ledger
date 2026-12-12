@@ -66,6 +66,13 @@
     <script src="https://www.ryanfieldsspack.com/forms/2149810710/embed.js"></script>
     <script>
       (function () {
+        var isAppCtx = false;
+        try {
+          isAppCtx =
+            new URLSearchParams(window.location.search).get("ctx") === "app";
+        } catch (error) {
+          isAppCtx = false;
+        }
         function wire() {
           try {
             var form =
@@ -79,7 +86,9 @@
               queueMicrotask(function () {
                 if (event.defaultPrevented) return;
                 parent.postMessage(
-                  { type: "ledger-rate-audit-form-pending" },
+                  isAppCtx
+                    ? { type: "ledger-rate-audit-form-pending", ctx: "app" }
+                    : { type: "ledger-rate-audit-form-pending" },
                   location.origin
                 );
               });

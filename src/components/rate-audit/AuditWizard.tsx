@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useReducer, useRef } from "react";
 import { PrintPlanView } from "@/components/rate-audit/PrintPlanView";
+import { RateAuditEmailGate } from "@/components/rate-audit/RateAuditEmailGate";
 import { ResultsDashboard } from "@/components/rate-audit/ResultsDashboard";
 import { StepBigLoans } from "@/components/rate-audit/StepBigLoans";
 import { StepCashAndCards } from "@/components/rate-audit/StepCashAndCards";
@@ -10,17 +11,23 @@ import { StepTriage } from "@/components/rate-audit/StepTriage";
 import { StickyProgressHeader } from "@/components/rate-audit/StickyProgressHeader";
 import { rankHouseholdAudit } from "@/lib/rate-audit/ranker";
 import {
+  clearUnlockedFlag,
   eraseAuditState,
   loadAuditState,
+  loadUnlockedFlag,
   saveAuditState,
+  saveUnlockedFlag,
 } from "@/lib/rate-audit/storage";
 import { useReducedMotion } from "@/lib/rate-audit/useReducedMotion";
 import {
   AUTO_ADVANCE_DELAY_MS,
+  getActiveQuizSteps,
   getStepLabelForWizardStep,
+  getUnansweredCount,
   hasBigLoansTriage,
   hasCashOrCardsTriage,
   shouldAutoAdvanceStep,
+  toHouseholdAuditInput,
   type WizardStep,
 } from "@/lib/rate-audit/wizard";
 import type {
@@ -35,87 +42,54 @@ import type {
   SubscriptionsInput,
   TriageItemId,
   WirelessInternetInput,
+  WizardDraftInput,
 } from "@/lib/rate-audit/types";
 
 interface WizardState {
   step: WizardStep;
   saveEnabled: boolean;
-  input: HouseholdAuditInput;
+  unlocked: boolean;
+  input: WizardDraftInput;
 }
 
-const DEFAULT_SAVINGS: SavingsInput = {
-  balanceBucket: "5k_15k",
-  location: "big_bank",
-};
-
-const DEFAULT_CREDIT_CARDS: CreditCardInput = {
-  balanceBucket: "0",
-  aprBucket: "not_sure",
-};
-
-const DEFAULT_MORTGAGE: MortgageInput = {
-  balanceBucket: "300k_500k",
-  rateBucket: "4_5_5_9",
-};
-
-const DEFAULT_AUTO: AutoLoanInput = {
-  balanceBucket: "10k_20k",
-  aprBucket: "5_7_5",
-};
-
-const DEFAULT_HELOC: HelocInput = {
-  balanceBucket: "15k_35k",
-  rateBucket: "8_9_5",
-};
-
-const DEFAULT_STUDENT_LOANS: StudentLoanInput = {
-  balanceBucket: "15k_35k",
-  loanType: "federal",
-  aprBucket: "5_7",
-};
-
-const INITIAL_INPUT: HouseholdAuditInput = {
+const INITIAL_INPUT: WizardDraftInput = {
   triage: [],
-  savings: DEFAULT_SAVINGS,
-  creditCards: DEFAULT_CREDIT_CARDS,
-  mortgage: DEFAULT_MORTGAGE,
-  auto: DEFAULT_AUTO,
-  heloc: DEFAULT_HELOC,
-  studentLoans: DEFAULT_STUDENT_LOANS,
-  insurance: {
-    yearsSinceShopped: "1_2",
-    monthlySpendBucket: "150_250",
-  },
-  wirelessInternet: {
-    lines: "2",
-    cellMonthlyBucket: "110_160",
-    internetMonthlyBucket: "55_80",
-  },
-  subscriptions: {
-    countBucket: "4_7",
-  },
+  savings: {},
+  creditCards: {},
+  mortgage: {},
+  auto: {},
+  heloc: {},
+  studentLoans: {},
+  insurance: {},
+  wirelessInternet: {},
+  subscriptions: {},
 };
 
 const INITIAL_STATE: WizardState = {
   step: 0,
   saveEnabled: false,
+  unlocked: false,
   input: INITIAL_INPUT,
 };
 
 type WizardAction =
   | { type: "SET_STEP"; step: WizardStep }
   | { type: "SET_TRIAGE"; triage: TriageItemId[] }
-  | { type: "SET_SAVINGS"; savings: SavingsInput }
-  | { type: "SET_CREDIT_CARDS"; creditCards: CreditCardInput }
-  | { type: "SET_MORTGAGE"; mortgage: MortgageInput }
-  | { type: "SET_AUTO"; auto: AutoLoanInput }
-  | { type: "SET_HELOC"; heloc: HelocInput }
-  | { type: "SET_STUDENT_LOANS"; studentLoans: StudentLoanInput }
-  | { type: "SET_INSURANCE"; insurance: InsuranceInput }
-  | { type: "SET_WIRELESS_INTERNET"; wirelessInternet: WirelessInternetInput }
-  | { type: "SET_SUBSCRIPTIONS"; subscriptions: SubscriptionsInput }
+  | { type: "SET_SAVINGS"; savings: Partial<SavingsInput> }
+  | { type: "SET_CREDIT_CARDS"; creditCards: Partial<CreditCardInput> }
+  | { type: "SET_MORTGAGE"; mortgage: Partial<MortgageInput> }
+  | { type: "SET_AUTO"; auto: Partial<AutoLoanInput> }
+  | { type: "SET_HELOC"; heloc: Partial<HelocInput> }
+  | { type: "SET_STUDENT_LOANS"; studentLoans: Partial<StudentLoanInput> }
+  | { type: "SET_INSURANCE"; insurance: Partial<InsuranceInput> }
+  | {
+      type: "SET_WIRELESS_INTERNET";
+      wirelessInternet: Partial<WirelessInternetInput>;
+    }
+  | { type: "SET_SUBSCRIPTIONS"; subscriptions: Partial<SubscriptionsInput> }
   | { type: "SET_SAVE_ENABLED"; enabled: boolean }
-  | { type: "HYDRATE"; input: HouseholdAuditInput }
+  | { type: "HYDRATE"; input?: HouseholdAuditInput; unlocked: boolean }
+  | { type: "UNLOCK" }
   | { type: "RESET" };
 
 function wizardReducer(state: WizardState, action: WizardAction): WizardState {
@@ -160,7 +134,14 @@ function wizardReducer(state: WizardState, action: WizardAction): WizardState {
     case "SET_SAVE_ENABLED":
       return { ...state, saveEnabled: action.enabled };
     case "HYDRATE":
-      return { ...state, saveEnabled: true, input: action.input };
+      return {
+        ...state,
+        saveEnabled: action.input ? true : state.saveEnabled,
+        unlocked: action.unlocked,
+        input: action.input ?? state.input,
+      };
+    case "UNLOCK":
+      return { ...state, unlocked: true };
     case "RESET":
       return INITIAL_STATE;
   }
@@ -180,6 +161,7 @@ export function AuditWizard() {
   const headerRef = useRef<HTMLElement | null>(null);
   const mainRef = useRef<HTMLElement | null>(null);
   const prevStepRef = useRef<WizardStep>(state.step);
+  const prevUnlockedRef = useRef<boolean>(state.unlocked);
   const autoAdvanceTimerRef = useRef<number | null>(null);
   const touchedQuestionsRef = useRef<Set<string>>(new Set());
   const isAdvancingRef = useRef(false);
@@ -198,26 +180,67 @@ export function AuditWizard() {
   }, [clearAutoAdvance]);
 
   useEffect(() => {
+    if (typeof window !== "undefined") {
+      if ("scrollRestoration" in window.history) {
+        window.history.scrollRestoration = "manual";
+      }
+      if (window.scrollY > 0) {
+        window.scrollTo({ top: 0, behavior: "auto" });
+      }
+    }
     const stored = loadAuditState();
-    if (stored?.input) {
-      dispatch({ type: "HYDRATE", input: stored.input });
+    const unlocked = loadUnlockedFlag();
+    if (stored?.input || unlocked) {
+      dispatch({ type: "HYDRATE", input: stored?.input, unlocked });
     }
   }, []);
 
-  useEffect(() => {
-    if (state.saveEnabled) {
-      saveAuditState(state.input);
-    }
-  }, [state.saveEnabled, state.input]);
+  const triage = state.input.triage;
+  const hasCashOrCards = hasCashOrCardsTriage(triage);
+  const hasBigLoans = hasBigLoansTriage(triage);
+  const activeSteps = useMemo(() => getActiveQuizSteps(triage), [triage]);
+  const activeStepIndex = activeSteps.indexOf(state.step);
+  const headerStepNumber =
+    state.step === 4
+      ? activeSteps.length
+      : activeStepIndex >= 0
+        ? activeStepIndex + 1
+        : 1;
+  const stepLabel = getStepLabelForWizardStep(state.step, triage);
+  const unansweredCount = useMemo(
+    () => getUnansweredCount(state.step, state.input),
+    [state.step, state.input]
+  );
+  const isContinueDisabled =
+    state.step > 0 && state.step < 4 && unansweredCount > 0;
+
+  const completeInput = useMemo(
+    () => toHouseholdAuditInput(state.input),
+    [state.input]
+  );
 
   useEffect(() => {
-    if (prevStepRef.current === state.step) {
+    if (state.saveEnabled && completeInput) {
+      saveAuditState(completeInput);
+    }
+  }, [state.saveEnabled, completeInput]);
+
+  useEffect(() => {
+    const stepChanged = prevStepRef.current !== state.step;
+    const unlockedOnResults =
+      !prevUnlockedRef.current && state.unlocked && state.step === 4;
+    prevStepRef.current = state.step;
+    prevUnlockedRef.current = state.unlocked;
+
+    if (!stepChanged && !unlockedOnResults) {
       return;
     }
-    prevStepRef.current = state.step;
-    clearAutoAdvance();
-    touchedQuestionsRef.current = new Set();
-    isAdvancingRef.current = false;
+
+    if (stepChanged) {
+      clearAutoAdvance();
+      touchedQuestionsRef.current = new Set();
+      isAdvancingRef.current = false;
+    }
 
     const rafId = window.requestAnimationFrame(() => {
       const mainEl = mainRef.current;
@@ -245,86 +268,94 @@ export function AuditWizard() {
     });
 
     return () => window.cancelAnimationFrame(rafId);
-  }, [state.step, reducedMotion, clearAutoAdvance]);
-
-  const triage = state.input.triage;
-  const hasCashOrCards = hasCashOrCardsTriage(triage);
-  const hasBigLoans = hasBigLoansTriage(triage);
-  const stepLabel = getStepLabelForWizardStep(state.step, triage);
-
-  const effectiveInput = useMemo<HouseholdAuditInput>(
-    () => ({
-      ...state.input,
-      savings: triage.includes("savings") ? state.input.savings : undefined,
-      creditCards: triage.includes("credit_cards")
-        ? state.input.creditCards
-        : undefined,
-      mortgage: triage.includes("mortgage") ? state.input.mortgage : undefined,
-      auto: triage.includes("auto") ? state.input.auto : undefined,
-      heloc: triage.includes("heloc") ? state.input.heloc : undefined,
-      studentLoans: triage.includes("student_loans")
-        ? state.input.studentLoans
-        : undefined,
-    }),
-    [state.input, triage]
-  );
+  }, [state.step, state.unlocked, reducedMotion, clearAutoAdvance]);
 
   const progressiveInput = useMemo<HouseholdAuditInput>(() => {
-    if (state.step <= 1) {
-      return {
-        ...effectiveInput,
-        mortgage: undefined,
-        auto: undefined,
-        heloc: undefined,
-        studentLoans: undefined,
-        insurance: { yearsSinceShopped: "under_1", monthlySpendBucket: "under_150" },
-        wirelessInternet: {
-          lines: "1",
-          cellMonthlyBucket: "under_60",
-          internetMonthlyBucket: "under_55",
-        },
-        subscriptions: { countBucket: "0_3" },
-      };
-    }
-    if (state.step === 2) {
-      return {
-        ...effectiveInput,
-        insurance: { yearsSinceShopped: "under_1", monthlySpendBucket: "under_150" },
-        wirelessInternet: {
-          lines: "1",
-          cellMonthlyBucket: "under_60",
-          internetMonthlyBucket: "under_55",
-        },
-        subscriptions: { countBucket: "0_3" },
-      };
-    }
-    if (state.step === 3) {
-      return {
-        ...effectiveInput,
-        insurance: { yearsSinceShopped: "under_1", monthlySpendBucket: "under_150" },
-        wirelessInternet: {
-          lines: "1",
-          cellMonthlyBucket: "under_60",
-          internetMonthlyBucket: "under_55",
-        },
-        subscriptions: { countBucket: "0_3" },
-      };
-    }
-    return effectiveInput;
-  }, [effectiveInput, state.step]);
+    const sav = state.input.savings;
+    const cc = state.input.creditCards;
+    const mort = state.input.mortgage;
+    const auto = state.input.auto;
+    const heloc = state.input.heloc;
+    const student = state.input.studentLoans;
+
+    return {
+      triage,
+      savings:
+        triage.includes("savings") && sav?.balanceBucket && sav?.location
+          ? { balanceBucket: sav.balanceBucket, location: sav.location }
+          : undefined,
+      creditCards:
+        triage.includes("credit_cards") && cc?.balanceBucket
+          ? {
+              balanceBucket: cc.balanceBucket,
+              aprBucket: cc.aprBucket ?? "not_sure",
+            }
+          : undefined,
+      mortgage:
+        state.step >= 2 &&
+        triage.includes("mortgage") &&
+        mort?.balanceBucket &&
+        mort?.rateBucket
+          ? { balanceBucket: mort.balanceBucket, rateBucket: mort.rateBucket }
+          : undefined,
+      auto:
+        state.step >= 2 &&
+        triage.includes("auto") &&
+        auto?.balanceBucket &&
+        auto?.aprBucket
+          ? { balanceBucket: auto.balanceBucket, aprBucket: auto.aprBucket }
+          : undefined,
+      heloc:
+        state.step >= 2 &&
+        triage.includes("heloc") &&
+        heloc?.balanceBucket &&
+        heloc?.rateBucket
+          ? { balanceBucket: heloc.balanceBucket, rateBucket: heloc.rateBucket }
+          : undefined,
+      studentLoans:
+        state.step >= 2 &&
+        triage.includes("student_loans") &&
+        student?.balanceBucket &&
+        student?.loanType &&
+        student?.aprBucket
+          ? {
+              balanceBucket: student.balanceBucket,
+              loanType: student.loanType,
+              aprBucket: student.aprBucket,
+            }
+          : undefined,
+      insurance: { yearsSinceShopped: "under_1", monthlySpendBucket: "under_150" },
+      wirelessInternet: {
+        lines: "1",
+        cellMonthlyBucket: "under_60",
+        internetMonthlyBucket: "under_55",
+      },
+      subscriptions: { countBucket: "0_3" },
+    };
+  }, [state.input, state.step, triage]);
+
+  const showResults = state.step === 4 && state.unlocked;
+  const showStickyLeakPill =
+    state.unlocked && state.step >= 2 && state.step <= 3;
 
   const progressiveSummary = useMemo(
-    () => rankHouseholdAudit(progressiveInput),
-    [progressiveInput]
+    () => (showStickyLeakPill ? rankHouseholdAudit(progressiveInput) : null),
+    [progressiveInput, showStickyLeakPill]
   );
 
   const fullSummary = useMemo(
-    () => rankHouseholdAudit(effectiveInput),
-    [effectiveInput]
+    () => (showResults && completeInput ? rankHouseholdAudit(completeInput) : null),
+    [completeInput, showResults]
   );
+
+  const handleUnlock = useCallback(() => {
+    saveUnlockedFlag();
+    dispatch({ type: "UNLOCK" });
+  }, []);
 
   const handleErase = () => {
     eraseAuditState();
+    clearUnlockedFlag();
     dispatch({ type: "RESET" });
   };
 
@@ -332,8 +363,8 @@ export function AuditWizard() {
     dispatch({ type: "SET_SAVE_ENABLED", enabled });
     if (!enabled) {
       eraseAuditState();
-    } else {
-      saveAuditState(state.input);
+    } else if (completeInput) {
+      saveAuditState(completeInput);
     }
   };
 
@@ -389,8 +420,8 @@ export function AuditWizard() {
       }
       if (triage.includes("credit_cards")) {
         keys.push("cc.balance");
-        const ccBal = state.input.creditCards?.balanceBucket ?? "0";
-        if (ccBal !== "0") {
+        const ccBal = state.input.creditCards?.balanceBucket;
+        if (ccBal && ccBal !== "0") {
           keys.push("cc.apr");
         }
       }
@@ -426,6 +457,9 @@ export function AuditWizard() {
   }, [state.step, triage, state.input.creditCards?.balanceBucket]);
 
   const handleManualNext = () => {
+    if (isContinueDisabled) {
+      return;
+    }
     clearAutoAdvance();
     if (isAdvancingRef.current) {
       return;
@@ -478,11 +512,14 @@ export function AuditWizard() {
       {state.step > 0 && (
         <StickyProgressHeader
           headerRef={headerRef}
-          currentStep={state.step}
-          totalSteps={4}
+          currentStep={headerStepNumber}
+          totalSteps={activeSteps.length}
           stepTitle={STEP_TITLES[state.step]}
-          showLeakPill={state.step >= 2 && state.step <= 3}
-          estimatedRange={progressiveSummary.headlineRange}
+          isComplete={state.step === 4}
+          showLeakPill={showStickyLeakPill}
+          estimatedRange={
+            progressiveSummary?.headlineRange ?? { low: 0, high: 0 }
+          }
           onEraseData={handleErase}
         />
       )}
@@ -501,7 +538,9 @@ export function AuditWizard() {
             <StepTriage
               stepLabel={stepLabel}
               selected={state.input.triage}
-              onChange={(triage) => dispatch({ type: "SET_TRIAGE", triage })}
+              onChange={(nextTriage) =>
+                dispatch({ type: "SET_TRIAGE", triage: nextTriage })
+              }
               onEraseData={handleErase}
             />
           )}
@@ -511,8 +550,8 @@ export function AuditWizard() {
               stepLabel={stepLabel}
               showSavings={triage.includes("savings")}
               showCreditCards={triage.includes("credit_cards")}
-              savings={state.input.savings ?? DEFAULT_SAVINGS}
-              creditCards={state.input.creditCards ?? DEFAULT_CREDIT_CARDS}
+              savings={state.input.savings ?? {}}
+              creditCards={state.input.creditCards ?? {}}
               onChangeSavings={(savings) =>
                 dispatch({ type: "SET_SAVINGS", savings })
               }
@@ -530,10 +569,10 @@ export function AuditWizard() {
               showAuto={triage.includes("auto")}
               showHeloc={triage.includes("heloc")}
               showStudentLoans={triage.includes("student_loans")}
-              mortgage={state.input.mortgage ?? DEFAULT_MORTGAGE}
-              auto={state.input.auto ?? DEFAULT_AUTO}
-              heloc={state.input.heloc ?? DEFAULT_HELOC}
-              studentLoans={state.input.studentLoans ?? DEFAULT_STUDENT_LOANS}
+              mortgage={state.input.mortgage ?? {}}
+              auto={state.input.auto ?? {}}
+              heloc={state.input.heloc ?? {}}
+              studentLoans={state.input.studentLoans ?? {}}
               onChangeMortgage={(mortgage) =>
                 dispatch({ type: "SET_MORTGAGE", mortgage })
               }
@@ -549,9 +588,9 @@ export function AuditWizard() {
           {state.step === 3 && (
             <StepMonthlyBills
               stepLabel={stepLabel}
-              insurance={state.input.insurance}
-              wirelessInternet={state.input.wirelessInternet}
-              subscriptions={state.input.subscriptions}
+              insurance={state.input.insurance ?? {}}
+              wirelessInternet={state.input.wirelessInternet ?? {}}
+              subscriptions={state.input.subscriptions ?? {}}
               onChangeInsurance={(insurance) =>
                 dispatch({ type: "SET_INSURANCE", insurance })
               }
@@ -565,46 +604,63 @@ export function AuditWizard() {
             />
           )}
 
-          {state.step === 4 && (
-            <>
-              <ResultsDashboard
-                summary={fullSummary}
-                saveEnabled={state.saveEnabled}
-                onToggleSave={handleToggleSave}
-                onEditAnswers={() => dispatch({ type: "SET_STEP", step: 0 })}
-                onEraseAnswers={handleErase}
+          {state.step === 4 &&
+            (state.unlocked && fullSummary ? (
+              <>
+                <ResultsDashboard
+                  summary={fullSummary}
+                  saveEnabled={state.saveEnabled}
+                  onToggleSave={handleToggleSave}
+                  onEditAnswers={() => dispatch({ type: "SET_STEP", step: 0 })}
+                  onEraseAnswers={handleErase}
+                />
+                <PrintPlanView summary={fullSummary} />
+              </>
+            ) : (
+              <RateAuditEmailGate
+                onUnlock={handleUnlock}
+                reducedMotion={reducedMotion}
               />
-              <PrintPlanView summary={fullSummary} />
-            </>
-          )}
+            ))}
         </div>
       </main>
 
       {state.step < 4 && (
-        <div className="wizard-action-bar fixed inset-x-0 bottom-0 z-40 border-t border-[#333333] bg-[#1c1c1c]/95 pt-3 backdrop-blur print:hidden">
-          <div className="mx-auto flex max-w-2xl gap-3 px-4">
-            {state.step > 0 && (
+        <div className="wizard-action-bar fixed inset-x-0 bottom-0 z-40 border-t border-[#333333] bg-[#1c1c1c]/95 pt-2 backdrop-blur print:hidden">
+          <div className="mx-auto max-w-2xl px-4">
+            {isContinueDisabled && (
+              <p
+                aria-live="polite"
+                className="mb-1.5 text-center text-xs font-medium text-[#d4d4d4]"
+              >
+                Answer {unansweredCount} more
+              </p>
+            )}
+            <div className="flex gap-3">
+              {state.step > 0 && (
+                <button
+                  type="button"
+                  onClick={handleManualBack}
+                  className="min-h-[48px] min-w-[48px] flex-1 cursor-pointer rounded-lg border border-[#333333] bg-[#262626] px-4 py-2.5 text-sm font-semibold text-[#f5f5f5] hover:border-[#c8a656] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c8a656]"
+                >
+                  Back
+                </button>
+              )}
               <button
                 type="button"
-                onClick={handleManualBack}
-                className="min-h-[56px] min-w-[48px] flex-1 cursor-pointer rounded-lg border border-[#333333] bg-[#262626] px-5 py-3 text-base font-semibold text-[#f5f5f5] hover:border-[#c8a656] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c8a656]"
+                disabled={isContinueDisabled}
+                onClick={handleManualNext}
+                className={`min-h-[48px] min-w-[48px] cursor-pointer rounded-lg bg-[#c8a656] px-5 py-2.5 text-sm font-bold text-[#1c1c1c] transition-colors hover:bg-[#d6b66b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c8a656] disabled:cursor-not-allowed disabled:opacity-45 ${
+                  state.step > 0 ? "flex-[2]" : "w-full"
+                }`}
               >
-                Back
+                {state.step === 0
+                  ? "Start My 3-Min Check →"
+                  : state.step === 3
+                    ? "See Your Bank of Dad Plan →"
+                    : "Continue →"}
               </button>
-            )}
-            <button
-              type="button"
-              onClick={handleManualNext}
-              className={`min-h-[56px] min-w-[48px] cursor-pointer rounded-lg bg-[#c8a656] px-6 py-3 text-base font-bold text-[#1c1c1c] transition-colors hover:bg-[#d6b66b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c8a656] ${
-                state.step > 0 ? "flex-[2]" : "w-full"
-              }`}
-            >
-              {state.step === 0
-                ? "Start My 3-Min Check →"
-                : state.step === 3
-                  ? "See Your Bank of Dad Plan →"
-                  : "Continue →"}
-            </button>
+            </div>
           </div>
         </div>
       )}

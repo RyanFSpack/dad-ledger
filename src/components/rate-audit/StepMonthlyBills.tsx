@@ -61,12 +61,12 @@ const SUBSCRIPTION_OPTIONS: ChipOption<SubscriptionCountBucketId>[] = (
 
 interface StepMonthlyBillsProps {
   stepLabel?: string;
-  insurance: InsuranceInput;
-  wirelessInternet: WirelessInternetInput;
-  subscriptions: SubscriptionsInput;
-  onChangeInsurance: (next: InsuranceInput) => void;
-  onChangeWirelessInternet: (next: WirelessInternetInput) => void;
-  onChangeSubscriptions: (next: SubscriptionsInput) => void;
+  insurance: Partial<InsuranceInput>;
+  wirelessInternet: Partial<WirelessInternetInput>;
+  subscriptions: Partial<SubscriptionsInput>;
+  onChangeInsurance: (next: Partial<InsuranceInput>) => void;
+  onChangeWirelessInternet: (next: Partial<WirelessInternetInput>) => void;
+  onChangeSubscriptions: (next: Partial<SubscriptionsInput>) => void;
   onQuestionSelect?: (questionKey: string) => void;
 }
 
