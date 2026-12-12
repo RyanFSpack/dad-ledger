@@ -151,7 +151,15 @@ export function LeakCard({ result, rank }: LeakCardProps) {
                   const bench = BENCHMARKS[benchId];
                   return (
                     <li key={benchId}>
-                      {bench.label} — as of {bench.asOfDate}, {bench.sourceName}
+                      {bench.label} — as of {bench.asOfDate},{" "}
+                      <a
+                        href={bench.sourceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline decoration-[#c8a656]/60 underline-offset-2 hover:text-[#c8a656]"
+                      >
+                        {bench.sourceName}
+                      </a>
                     </li>
                   );
                 })}

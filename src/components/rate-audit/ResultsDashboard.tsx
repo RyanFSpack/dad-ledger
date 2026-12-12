@@ -31,7 +31,7 @@ export function ResultsDashboard({
   const [copiedShare, setCopiedShare] = useState(false);
 
   const reducedMotion = useReducedMotion();
-  const { ref: headerRef, inView: headerInView } = useInView<HTMLElement>({
+  const { ref: headerRef } = useInView<HTMLElement>({
     threshold: 0.15,
     once: true,
   });
