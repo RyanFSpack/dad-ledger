@@ -40,6 +40,7 @@ export function CountUp({
   const [animated, setAnimated] = useState<{
     key: string;
     range: NumericRange;
+    settled: boolean;
   } | null>(null);
   const animatedKeyRef = useRef<string | null>(null);
 
@@ -72,7 +73,7 @@ export function CountUp({
       const nextRange =
         k >= 1 ? target : interpolateRange(target.low, target.high, k);
 
-      setAnimated({ key: targetKey, range: nextRange });
+      setAnimated({ key: targetKey, range: nextRange, settled: k >= 1 });
 
       if (k < 1) {
         rafId = window.requestAnimationFrame(tick);
@@ -92,12 +93,19 @@ export function CountUp({
     return <span className={className}>Not enough verified data</span>;
   }
 
-  const activeRange =
-    !reducedMotion && animated?.key === targetKey ? animated.range : target;
+  const isCurrentKey = !reducedMotion && animated?.key === targetKey;
+  const activeRange = isCurrentKey ? animated.range : target;
+  const showGlow = isCurrentKey && animated.settled;
   const liveFormatted = `${formatUsdRange(activeRange.low, activeRange.high)}${suffix}`;
 
   return (
-    <span ref={ref} className={className} aria-label={finalFormatted}>
+    <span
+      ref={ref}
+      className={[className, showGlow ? "countup-glow" : ""]
+        .filter(Boolean)
+        .join(" ")}
+      aria-label={finalFormatted}
+    >
       <span aria-hidden="true" className="countup-live">
         {liveFormatted}
       </span>

@@ -175,6 +175,7 @@ export function ResultsDashboard({
             {summary.top3.map((result, index) => (
               <div
                 key={result.id}
+                className="reveal-item"
                 style={
                   {
                     "--reveal-delay": `${getStaggerDelaySec(index + 1)}s`,

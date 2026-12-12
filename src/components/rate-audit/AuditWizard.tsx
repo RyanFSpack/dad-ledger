@@ -367,86 +367,91 @@ export function AuditWizard() {
       )}
 
       <main ref={mainRef} className="mx-auto max-w-2xl px-4 py-6 sm:py-10">
-        {state.step === 0 && (
-          <StepTriage
-            selected={state.input.triage}
-            onChange={(triage) => dispatch({ type: "SET_TRIAGE", triage })}
-            onStart={() => goNextFrom(0)}
-            onEraseData={handleErase}
-          />
-        )}
-
-        {state.step === 1 && (
-          <StepCashAndCards
-            showSavings={triage.includes("savings")}
-            showCreditCards={triage.includes("credit_cards")}
-            savings={state.input.savings ?? DEFAULT_SAVINGS}
-            creditCards={state.input.creditCards ?? DEFAULT_CREDIT_CARDS}
-            onChangeSavings={(savings) =>
-              dispatch({ type: "SET_SAVINGS", savings })
-            }
-            onChangeCreditCards={(creditCards) =>
-              dispatch({ type: "SET_CREDIT_CARDS", creditCards })
-            }
-            onBack={() => goBackFrom(1)}
-            onNext={() => goNextFrom(1)}
-          />
-        )}
-
-        {state.step === 2 && (
-          <StepBigLoans
-            showMortgage={triage.includes("mortgage")}
-            showAuto={triage.includes("auto")}
-            showHeloc={triage.includes("heloc")}
-            showStudentLoans={triage.includes("student_loans")}
-            mortgage={state.input.mortgage ?? DEFAULT_MORTGAGE}
-            auto={state.input.auto ?? DEFAULT_AUTO}
-            heloc={state.input.heloc ?? DEFAULT_HELOC}
-            studentLoans={state.input.studentLoans ?? DEFAULT_STUDENT_LOANS}
-            onChangeMortgage={(mortgage) =>
-              dispatch({ type: "SET_MORTGAGE", mortgage })
-            }
-            onChangeAuto={(auto) => dispatch({ type: "SET_AUTO", auto })}
-            onChangeHeloc={(heloc) => dispatch({ type: "SET_HELOC", heloc })}
-            onChangeStudentLoans={(studentLoans) =>
-              dispatch({ type: "SET_STUDENT_LOANS", studentLoans })
-            }
-            onBack={() => goBackFrom(2)}
-            onNext={() => goNextFrom(2)}
-          />
-        )}
-
-        {state.step === 3 && (
-          <StepMonthlyBills
-            insurance={state.input.insurance}
-            wirelessInternet={state.input.wirelessInternet}
-            subscriptions={state.input.subscriptions}
-            onChangeInsurance={(insurance) =>
-              dispatch({ type: "SET_INSURANCE", insurance })
-            }
-            onChangeWirelessInternet={(wirelessInternet) =>
-              dispatch({ type: "SET_WIRELESS_INTERNET", wirelessInternet })
-            }
-            onChangeSubscriptions={(subscriptions) =>
-              dispatch({ type: "SET_SUBSCRIPTIONS", subscriptions })
-            }
-            onBack={() => goBackFrom(3)}
-            onNext={() => goNextFrom(3)}
-          />
-        )}
-
-        {state.step === 4 && (
-          <>
-            <ResultsDashboard
-              summary={fullSummary}
-              saveEnabled={state.saveEnabled}
-              onToggleSave={handleToggleSave}
-              onEditAnswers={() => dispatch({ type: "SET_STEP", step: 0 })}
-              onEraseAnswers={handleErase}
+        <div
+          key={state.step}
+          className={reducedMotion || state.step === 4 ? undefined : "step-enter"}
+        >
+          {state.step === 0 && (
+            <StepTriage
+              selected={state.input.triage}
+              onChange={(triage) => dispatch({ type: "SET_TRIAGE", triage })}
+              onStart={() => goNextFrom(0)}
+              onEraseData={handleErase}
             />
-            <PrintPlanView summary={fullSummary} />
-          </>
-        )}
+          )}
+
+          {state.step === 1 && (
+            <StepCashAndCards
+              showSavings={triage.includes("savings")}
+              showCreditCards={triage.includes("credit_cards")}
+              savings={state.input.savings ?? DEFAULT_SAVINGS}
+              creditCards={state.input.creditCards ?? DEFAULT_CREDIT_CARDS}
+              onChangeSavings={(savings) =>
+                dispatch({ type: "SET_SAVINGS", savings })
+              }
+              onChangeCreditCards={(creditCards) =>
+                dispatch({ type: "SET_CREDIT_CARDS", creditCards })
+              }
+              onBack={() => goBackFrom(1)}
+              onNext={() => goNextFrom(1)}
+            />
+          )}
+
+          {state.step === 2 && (
+            <StepBigLoans
+              showMortgage={triage.includes("mortgage")}
+              showAuto={triage.includes("auto")}
+              showHeloc={triage.includes("heloc")}
+              showStudentLoans={triage.includes("student_loans")}
+              mortgage={state.input.mortgage ?? DEFAULT_MORTGAGE}
+              auto={state.input.auto ?? DEFAULT_AUTO}
+              heloc={state.input.heloc ?? DEFAULT_HELOC}
+              studentLoans={state.input.studentLoans ?? DEFAULT_STUDENT_LOANS}
+              onChangeMortgage={(mortgage) =>
+                dispatch({ type: "SET_MORTGAGE", mortgage })
+              }
+              onChangeAuto={(auto) => dispatch({ type: "SET_AUTO", auto })}
+              onChangeHeloc={(heloc) => dispatch({ type: "SET_HELOC", heloc })}
+              onChangeStudentLoans={(studentLoans) =>
+                dispatch({ type: "SET_STUDENT_LOANS", studentLoans })
+              }
+              onBack={() => goBackFrom(2)}
+              onNext={() => goNextFrom(2)}
+            />
+          )}
+
+          {state.step === 3 && (
+            <StepMonthlyBills
+              insurance={state.input.insurance}
+              wirelessInternet={state.input.wirelessInternet}
+              subscriptions={state.input.subscriptions}
+              onChangeInsurance={(insurance) =>
+                dispatch({ type: "SET_INSURANCE", insurance })
+              }
+              onChangeWirelessInternet={(wirelessInternet) =>
+                dispatch({ type: "SET_WIRELESS_INTERNET", wirelessInternet })
+              }
+              onChangeSubscriptions={(subscriptions) =>
+                dispatch({ type: "SET_SUBSCRIPTIONS", subscriptions })
+              }
+              onBack={() => goBackFrom(3)}
+              onNext={() => goNextFrom(3)}
+            />
+          )}
+
+          {state.step === 4 && (
+            <>
+              <ResultsDashboard
+                summary={fullSummary}
+                saveEnabled={state.saveEnabled}
+                onToggleSave={handleToggleSave}
+                onEditAnswers={() => dispatch({ type: "SET_STEP", step: 0 })}
+                onEraseAnswers={handleErase}
+              />
+              <PrintPlanView summary={fullSummary} />
+            </>
+          )}
+        </div>
       </main>
     </>
   );
