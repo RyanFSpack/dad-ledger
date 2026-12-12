@@ -159,12 +159,7 @@ describe("ranker", () => {
     );
 
     expect(auditSummary.excludedUnverified).toContain("savings");
-    expect(auditSummary.top3.map((r) => r.id)).toEqual(["credit_cards"]);
-    expect(auditSummary.headlineRange.low).toBe(
-      auditSummary.top3[0].low
-    );
-    expect(auditSummary.headlineRange.high).toBe(
-      auditSummary.top3[0].high
-    );
+    expect(auditSummary.top3.map((r) => r.id)).not.toContain("savings");
+    expect(auditSummary.top3[0].id).toBe("credit_cards");
   });
 });

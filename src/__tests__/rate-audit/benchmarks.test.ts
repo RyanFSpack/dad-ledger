@@ -92,4 +92,41 @@ describe("benchmarks registry", () => {
     expect(BENCHMARKS.hysa_competitive_range.verified).toBe(true);
     expect(BENCHMARKS.hysa_competitive_range.derived).toBe(true);
   });
+
+  it("verifies the 5 Job E benchmarks with exact values, sources, URLs, and as-of dates", () => {
+    expect(BENCHMARKS.student_loan_private_refi.verified).toBe(true);
+    expect(BENCHMARKS.student_loan_private_refi.value).toBe(0.0674);
+    expect(BENCHMARKS.student_loan_private_refi.asOfDate).toBe("2026-12-10");
+    expect(BENCHMARKS.student_loan_private_refi.sourceName).toBe("Credible");
+    expect(BENCHMARKS.student_loan_private_refi.sourceUrl).toBe(
+      "https://www.credible.com/refinance-student-loans"
+    );
+
+    expect(BENCHMARKS.insurance_switch_range.verified).toBe(true);
+    expect(BENCHMARKS.insurance_switch_range.value).toEqual({
+      low: 100,
+      high: 461,
+    });
+    expect(BENCHMARKS.insurance_switch_range.asOfDate).toBe("2025-09-05");
+    expect(BENCHMARKS.insurance_switch_range.sourceUrl).toBe(
+      "https://www.consumerreports.org/money/car-insurance/why-most-drivers-switch-car-insurance-how-much-they-save-a7899329065/"
+    );
+
+    expect(BENCHMARKS.wireless_plan_benchmark.verified).toBe(true);
+    expect(BENCHMARKS.wireless_plan_benchmark.value).toBe(44);
+    expect(BENCHMARKS.wireless_plan_benchmark.asOfDate).toBe("2026-11-17");
+    expect(BENCHMARKS.wireless_plan_benchmark.sourceName).toBe("WhistleOut");
+    expect(BENCHMARKS.wireless_plan_benchmark.sourceUrl).toBe(
+      "https://www.whistleout.com/CellPhones/Guides/mobile-overspending-report"
+    );
+
+    expect(BENCHMARKS.broadband_benchmark.verified).toBe(true);
+    expect(BENCHMARKS.broadband_benchmark.value).toEqual({ low: 40, high: 55 });
+    expect(BENCHMARKS.broadband_benchmark.asOfDate).toBe("2026-03-25");
+    expect(BENCHMARKS.broadband_benchmark.sourceName).toBe("BroadbandNow");
+
+    expect(BENCHMARKS.subscription_unit_cost.verified).toBe(true);
+    expect(BENCHMARKS.subscription_unit_cost.value).toBe(16);
+    expect(BENCHMARKS.subscription_unit_cost.sourceName).toContain("Deloitte");
+  });
 });
