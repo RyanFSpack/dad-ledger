@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { pageMeta } from "@/lib/metadata";
 import { site } from "@/lib/site";
 
@@ -23,7 +24,10 @@ export default function RateAuditThankYouPage() {
         </h1>
       </header>
 
-      <div className="mt-8">
+      <div className="mt-8 flex flex-wrap gap-3">
+        <Link className="button button-primary" href="/rate-audit/app">
+          Start the Rate &amp; Bill Check
+        </Link>
         <a
           className="button button-primary"
           href="/downloads/dad-ledger-rate-bill-audit.pdf"
