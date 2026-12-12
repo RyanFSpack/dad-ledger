@@ -13,6 +13,7 @@ const TRIAGE_OPTIONS: readonly ChipOption<TriageItemId>[] = [
 ];
 
 interface StepTriageProps {
+  stepLabel?: string;
   selected: TriageItemId[];
   onChange: (next: TriageItemId[]) => void;
   onStart: () => void;
@@ -20,6 +21,7 @@ interface StepTriageProps {
 }
 
 export function StepTriage({
+  stepLabel,
   selected,
   onChange,
   onStart,
@@ -66,6 +68,7 @@ export function StepTriage({
       <div className="rounded-xl border border-[#333333] bg-[#262626] p-5">
         <ChipSelector
           mode="multi"
+          eyebrow={stepLabel}
           label="What's on your household counter right now?"
           options={TRIAGE_OPTIONS}
           value={selected}
@@ -81,7 +84,7 @@ export function StepTriage({
         Start My 3-Min Check →
       </button>
 
-      <p className="text-xs leading-relaxed text-[#a3a3a3]">
+      <p className="text-xs leading-relaxed text-[#b5b5b5]">
         Educational only — not financial, tax, or investment advice.
       </p>
     </div>

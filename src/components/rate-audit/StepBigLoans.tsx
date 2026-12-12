@@ -72,6 +72,7 @@ const STUDENT_APR_OPTIONS: ChipOption<StudentLoanAprBucketId>[] = Object.values(
 ).map((b) => ({ id: b.id, label: b.label }));
 
 interface StepBigLoansProps {
+  stepLabel?: string;
   showMortgage: boolean;
   showAuto: boolean;
   showHeloc: boolean;
@@ -89,6 +90,7 @@ interface StepBigLoansProps {
 }
 
 export function StepBigLoans({
+  stepLabel,
   showMortgage,
   showAuto,
   showHeloc,
@@ -119,6 +121,7 @@ export function StepBigLoans({
           </h2>
           <ChipSelector
             mode="single"
+            eyebrow={stepLabel}
             label="Remaining balance"
             options={MORTGAGE_BALANCE_OPTIONS}
             value={mortgage.balanceBucket}
@@ -128,6 +131,7 @@ export function StepBigLoans({
           />
           <ChipSelector
             mode="single"
+            eyebrow={stepLabel}
             label="Rough rate"
             options={MORTGAGE_RATE_OPTIONS}
             value={mortgage.rateBucket}
@@ -145,6 +149,7 @@ export function StepBigLoans({
           </h2>
           <ChipSelector
             mode="single"
+            eyebrow={stepLabel}
             label="Total financed balance"
             options={AUTO_BALANCE_OPTIONS}
             value={auto.balanceBucket}
@@ -154,6 +159,7 @@ export function StepBigLoans({
           />
           <ChipSelector
             mode="single"
+            eyebrow={stepLabel}
             label="Rough APR"
             options={AUTO_APR_OPTIONS}
             value={auto.aprBucket}
@@ -167,6 +173,7 @@ export function StepBigLoans({
           <h2 className="font-serif text-lg font-bold text-[#f5f5f5]">HELOC</h2>
           <ChipSelector
             mode="single"
+            eyebrow={stepLabel}
             label="Drawn balance"
             options={HELOC_BALANCE_OPTIONS}
             value={heloc.balanceBucket}
@@ -176,6 +183,7 @@ export function StepBigLoans({
           />
           <ChipSelector
             mode="single"
+            eyebrow={stepLabel}
             label="Rough rate"
             options={HELOC_RATE_OPTIONS}
             value={heloc.rateBucket}
@@ -191,6 +199,7 @@ export function StepBigLoans({
           </h2>
           <ChipSelector
             mode="single"
+            eyebrow={stepLabel}
             label="Balance"
             options={STUDENT_BALANCE_OPTIONS}
             value={studentLoans.balanceBucket}
@@ -200,6 +209,7 @@ export function StepBigLoans({
           />
           <ChipSelector
             mode="single"
+            eyebrow={stepLabel}
             label="Type"
             options={STUDENT_TYPE_OPTIONS}
             value={studentLoans.loanType}
@@ -209,6 +219,7 @@ export function StepBigLoans({
           />
           <ChipSelector
             mode="single"
+            eyebrow={stepLabel}
             label="Rough APR"
             options={STUDENT_APR_OPTIONS}
             value={studentLoans.aprBucket}

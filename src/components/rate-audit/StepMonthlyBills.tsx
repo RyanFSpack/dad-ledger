@@ -60,6 +60,7 @@ const SUBSCRIPTION_OPTIONS: ChipOption<SubscriptionCountBucketId>[] = (
 }));
 
 interface StepMonthlyBillsProps {
+  stepLabel?: string;
   insurance: InsuranceInput;
   wirelessInternet: WirelessInternetInput;
   subscriptions: SubscriptionsInput;
@@ -71,6 +72,7 @@ interface StepMonthlyBillsProps {
 }
 
 export function StepMonthlyBills({
+  stepLabel,
   insurance,
   wirelessInternet,
   subscriptions,
@@ -94,6 +96,7 @@ export function StepMonthlyBills({
         </h2>
         <ChipSelector
           mode="single"
+          eyebrow={stepLabel}
           label="Years since shopped"
           options={INSURANCE_SHOPPED_OPTIONS}
           value={insurance.yearsSinceShopped}
@@ -103,6 +106,7 @@ export function StepMonthlyBills({
         />
         <ChipSelector
           mode="single"
+          eyebrow={stepLabel}
           label="Monthly spend"
           options={INSURANCE_MONTHLY_OPTIONS}
           value={insurance.monthlySpendBucket}
@@ -118,6 +122,7 @@ export function StepMonthlyBills({
         </h2>
         <ChipSelector
           mode="single"
+          eyebrow={stepLabel}
           label="Lines"
           options={WIRELESS_LINES_OPTIONS}
           value={wirelessInternet.lines}
@@ -127,6 +132,7 @@ export function StepMonthlyBills({
         />
         <ChipSelector
           mode="single"
+          eyebrow={stepLabel}
           label="Monthly Cell"
           options={WIRELESS_MONTHLY_OPTIONS}
           value={wirelessInternet.cellMonthlyBucket}
@@ -136,6 +142,7 @@ export function StepMonthlyBills({
         />
         <ChipSelector
           mode="single"
+          eyebrow={stepLabel}
           label="Monthly Internet"
           options={INTERNET_MONTHLY_OPTIONS}
           value={wirelessInternet.internetMonthlyBucket}
@@ -154,6 +161,7 @@ export function StepMonthlyBills({
         </h2>
         <ChipSelector
           mode="single"
+          eyebrow={stepLabel}
           label="Rough count of recurring services"
           options={SUBSCRIPTION_OPTIONS}
           value={subscriptions.countBucket}

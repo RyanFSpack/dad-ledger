@@ -15,6 +15,12 @@ import {
   saveAuditState,
 } from "@/lib/rate-audit/storage";
 import { useReducedMotion } from "@/lib/rate-audit/useReducedMotion";
+import {
+  getStepLabelForWizardStep,
+  hasBigLoansTriage,
+  hasCashOrCardsTriage,
+  type WizardStep,
+} from "@/lib/rate-audit/wizard";
 import type {
   AutoLoanInput,
   CreditCardInput,
@@ -28,8 +34,6 @@ import type {
   TriageItemId,
   WirelessInternetInput,
 } from "@/lib/rate-audit/types";
-
-type WizardStep = 0 | 1 | 2 | 3 | 4;
 
 interface WizardState {
   step: WizardStep;
@@ -215,13 +219,9 @@ export function AuditWizard() {
   }, [state.step, reducedMotion]);
 
   const triage = state.input.triage;
-  const hasCashOrCards =
-    triage.includes("savings") || triage.includes("credit_cards");
-  const hasBigLoans =
-    triage.includes("mortgage") ||
-    triage.includes("auto") ||
-    triage.includes("heloc") ||
-    triage.includes("student_loans");
+  const hasCashOrCards = hasCashOrCardsTriage(triage);
+  const hasBigLoans = hasBigLoansTriage(triage);
+  const stepLabel = getStepLabelForWizardStep(state.step, triage);
 
   const effectiveInput = useMemo<HouseholdAuditInput>(
     () => ({
@@ -373,6 +373,7 @@ export function AuditWizard() {
         >
           {state.step === 0 && (
             <StepTriage
+              stepLabel={stepLabel}
               selected={state.input.triage}
               onChange={(triage) => dispatch({ type: "SET_TRIAGE", triage })}
               onStart={() => goNextFrom(0)}
@@ -382,6 +383,7 @@ export function AuditWizard() {
 
           {state.step === 1 && (
             <StepCashAndCards
+              stepLabel={stepLabel}
               showSavings={triage.includes("savings")}
               showCreditCards={triage.includes("credit_cards")}
               savings={state.input.savings ?? DEFAULT_SAVINGS}
@@ -399,6 +401,7 @@ export function AuditWizard() {
 
           {state.step === 2 && (
             <StepBigLoans
+              stepLabel={stepLabel}
               showMortgage={triage.includes("mortgage")}
               showAuto={triage.includes("auto")}
               showHeloc={triage.includes("heloc")}
@@ -422,6 +425,7 @@ export function AuditWizard() {
 
           {state.step === 3 && (
             <StepMonthlyBills
+              stepLabel={stepLabel}
               insurance={state.input.insurance}
               wirelessInternet={state.input.wirelessInternet}
               subscriptions={state.input.subscriptions}

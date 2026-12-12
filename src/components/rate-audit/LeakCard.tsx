@@ -127,7 +127,7 @@ export function LeakCard({ result, rank }: LeakCardProps) {
             <>
               <p>{result.mathSummary}</p>
               {result.extraNotes && result.extraNotes.length > 0 && (
-                <ul className="list-disc space-y-1 pl-5 text-xs text-[#a3a3a3]">
+                <ul className="list-disc space-y-1 pl-5 text-xs text-[#b5b5b5]">
                   {result.extraNotes.map((note, idx) => (
                     <li key={idx}>{note}</li>
                   ))}

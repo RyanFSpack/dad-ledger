@@ -43,6 +43,7 @@ const CC_APR_OPTIONS: ChipOption<CreditCardAprBucketId>[] = Object.values(
 }));
 
 interface StepCashAndCardsProps {
+  stepLabel?: string;
   showSavings: boolean;
   showCreditCards: boolean;
   savings: SavingsInput;
@@ -54,6 +55,7 @@ interface StepCashAndCardsProps {
 }
 
 export function StepCashAndCards({
+  stepLabel,
   showSavings,
   showCreditCards,
   savings,
@@ -78,6 +80,7 @@ export function StepCashAndCards({
           </h2>
           <ChipSelector
             mode="single"
+            eyebrow={stepLabel}
             label="Balance"
             options={SAVINGS_BALANCE_OPTIONS}
             value={savings.balanceBucket}
@@ -87,6 +90,7 @@ export function StepCashAndCards({
           />
           <ChipSelector
             mode="single"
+            eyebrow={stepLabel}
             label="Where it sits"
             options={SAVINGS_LOCATION_OPTIONS}
             value={savings.location}
@@ -102,6 +106,7 @@ export function StepCashAndCards({
           </h2>
           <ChipSelector
             mode="single"
+            eyebrow={stepLabel}
             label="Carried monthly balance"
             options={CC_BALANCE_OPTIONS}
             value={creditCards.balanceBucket}
@@ -112,6 +117,7 @@ export function StepCashAndCards({
           {creditCards.balanceBucket !== "0" && (
             <ChipSelector
               mode="single"
+              eyebrow={stepLabel}
               label="Rough APR"
               options={CC_APR_OPTIONS}
               value={creditCards.aprBucket}

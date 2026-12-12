@@ -313,7 +313,7 @@ export function ResultsDashboard({
         </div>
 
         <footer
-          className="space-y-2 border-t border-[#333333] pt-4 text-xs leading-relaxed text-[#a3a3a3]"
+          className="space-y-2 border-t border-[#333333] pt-4 text-xs leading-relaxed text-[#b5b5b5]"
           style={{ "--reveal-delay": `${getStaggerDelaySec(2)}s` } as CSSProperties}
         >
           <p>
