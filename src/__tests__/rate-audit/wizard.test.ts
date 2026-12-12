@@ -3,8 +3,11 @@ import {
   formatStepLabel,
   getActiveQuizSteps,
   getStepLabelForWizardStep,
+  getUnansweredCount,
   shouldAutoAdvanceStep,
+  toHouseholdAuditInput,
 } from "@/lib/rate-audit/wizard";
+import type { WizardDraftInput } from "@/lib/rate-audit/types";
 
 describe("rate-audit wizard helpers", () => {
   describe("formatStepLabel", () => {
@@ -42,6 +45,49 @@ describe("rate-audit wizard helpers", () => {
       expect(getStepLabelForWizardStep(1, triage)).toBe("Step 2 of 4");
       expect(getStepLabelForWizardStep(2, triage)).toBe("Step 3 of 4");
       expect(getStepLabelForWizardStep(3, triage)).toBe("Step 4 of 4");
+    });
+  });
+
+  describe("validation with no default answers", () => {
+    it("counts unanswered required questions and rejects incomplete drafts", () => {
+      const emptyDraft: WizardDraftInput = {
+        triage: ["savings", "credit_cards"],
+        savings: {},
+        creditCards: {},
+        insurance: {},
+        wirelessInternet: {},
+        subscriptions: {},
+      };
+
+      expect(getUnansweredCount(0, emptyDraft)).toBe(0);
+      expect(getUnansweredCount(1, emptyDraft)).toBe(3); // savings.balance, savings.location, cc.balance
+      expect(getUnansweredCount(3, emptyDraft)).toBe(6);
+      expect(toHouseholdAuditInput(emptyDraft)).toBeNull();
+
+      // Selecting non-zero credit card balance requires APR too
+      const withCcBalance: WizardDraftInput = {
+        ...emptyDraft,
+        savings: { balanceBucket: "5k_15k", location: "big_bank" },
+        creditCards: { balanceBucket: "3k_7k" },
+      };
+      expect(getUnansweredCount(1, withCcBalance)).toBe(1);
+
+      // Selecting $0 credit card balance does not require APR
+      const paidInFull: WizardDraftInput = {
+        ...emptyDraft,
+        savings: { balanceBucket: "5k_15k", location: "big_bank" },
+        creditCards: { balanceBucket: "0" },
+        insurance: { yearsSinceShopped: "1_2", monthlySpendBucket: "150_250" },
+        wirelessInternet: {
+          lines: "2",
+          cellMonthlyBucket: "60_110",
+          internetMonthlyBucket: "55_80",
+        },
+        subscriptions: { countBucket: "0_3" },
+      };
+      expect(getUnansweredCount(1, paidInFull)).toBe(0);
+      expect(getUnansweredCount(3, paidInFull)).toBe(0);
+      expect(toHouseholdAuditInput(paidInFull)).not.toBeNull();
     });
   });
 

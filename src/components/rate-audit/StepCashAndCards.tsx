@@ -46,10 +46,10 @@ interface StepCashAndCardsProps {
   stepLabel?: string;
   showSavings: boolean;
   showCreditCards: boolean;
-  savings: SavingsInput;
-  creditCards: CreditCardInput;
-  onChangeSavings: (next: SavingsInput) => void;
-  onChangeCreditCards: (next: CreditCardInput) => void;
+  savings: Partial<SavingsInput>;
+  creditCards: Partial<CreditCardInput>;
+  onChangeSavings: (next: Partial<SavingsInput>) => void;
+  onChangeCreditCards: (next: Partial<CreditCardInput>) => void;
   onQuestionSelect?: (questionKey: string) => void;
 }
 
@@ -120,19 +120,20 @@ export function StepCashAndCards({
               onQuestionSelect?.("cc.balance");
             }}
           />
-          {creditCards.balanceBucket !== "0" && (
-            <ChipSelector
-              mode="single"
-              eyebrow={stepLabel}
-              label="Rough APR"
-              options={CC_APR_OPTIONS}
-              value={creditCards.aprBucket}
-              onChange={(aprBucket) => {
-                onChangeCreditCards({ ...creditCards, aprBucket });
-                onQuestionSelect?.("cc.apr");
-              }}
-            />
-          )}
+          {creditCards.balanceBucket !== undefined &&
+            creditCards.balanceBucket !== "0" && (
+              <ChipSelector
+                mode="single"
+                eyebrow={stepLabel}
+                label="Rough APR"
+                options={CC_APR_OPTIONS}
+                value={creditCards.aprBucket}
+                onChange={(aprBucket) => {
+                  onChangeCreditCards({ ...creditCards, aprBucket });
+                  onQuestionSelect?.("cc.apr");
+                }}
+              />
+            )}
         </section>
       )}
     </div>

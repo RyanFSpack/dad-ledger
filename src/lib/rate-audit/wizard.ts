@@ -1,4 +1,8 @@
-import type { TriageItemId } from "@/lib/rate-audit/types";
+import type {
+  HouseholdAuditInput,
+  TriageItemId,
+  WizardDraftInput,
+} from "@/lib/rate-audit/types";
 
 export type WizardStep = 0 | 1 | 2 | 3 | 4;
 
@@ -62,6 +66,155 @@ export function getStepLabelForWizardStep(
     return undefined;
   }
   return formatStepLabel(idx + 1, activeSteps.length);
+}
+
+/**
+ * Counts how many required questions on the given step are still unanswered.
+ */
+export function getUnansweredCount(
+  step: WizardStep,
+  input: WizardDraftInput
+): number {
+  const triage = input.triage;
+  if (step === 1) {
+    let missing = 0;
+    if (triage.includes("savings")) {
+      if (!input.savings?.balanceBucket) missing += 1;
+      if (!input.savings?.location) missing += 1;
+    }
+    if (triage.includes("credit_cards")) {
+      if (!input.creditCards?.balanceBucket) {
+        missing += 1;
+      } else if (
+        input.creditCards.balanceBucket !== "0" &&
+        !input.creditCards.aprBucket
+      ) {
+        missing += 1;
+      }
+    }
+    return missing;
+  }
+
+  if (step === 2) {
+    let missing = 0;
+    if (triage.includes("mortgage")) {
+      if (!input.mortgage?.balanceBucket) missing += 1;
+      if (!input.mortgage?.rateBucket) missing += 1;
+    }
+    if (triage.includes("auto")) {
+      if (!input.auto?.balanceBucket) missing += 1;
+      if (!input.auto?.aprBucket) missing += 1;
+    }
+    if (triage.includes("heloc")) {
+      if (!input.heloc?.balanceBucket) missing += 1;
+      if (!input.heloc?.rateBucket) missing += 1;
+    }
+    if (triage.includes("student_loans")) {
+      if (!input.studentLoans?.balanceBucket) missing += 1;
+      if (!input.studentLoans?.loanType) missing += 1;
+      if (!input.studentLoans?.aprBucket) missing += 1;
+    }
+    return missing;
+  }
+
+  if (step === 3) {
+    let missing = 0;
+    if (!input.insurance?.yearsSinceShopped) missing += 1;
+    if (!input.insurance?.monthlySpendBucket) missing += 1;
+    if (!input.wirelessInternet?.lines) missing += 1;
+    if (!input.wirelessInternet?.cellMonthlyBucket) missing += 1;
+    if (!input.wirelessInternet?.internetMonthlyBucket) missing += 1;
+    if (!input.subscriptions?.countBucket) missing += 1;
+    return missing;
+  }
+
+  return 0;
+}
+
+/**
+ * Converts a completed WizardDraftInput into a validated HouseholdAuditInput,
+ * or returns null if any required active step is incomplete.
+ */
+export function toHouseholdAuditInput(
+  draft: WizardDraftInput
+): HouseholdAuditInput | null {
+  const activeSteps = getActiveQuizSteps(draft.triage);
+  for (const step of activeSteps) {
+    if (getUnansweredCount(step, draft) > 0) {
+      return null;
+    }
+  }
+
+  const triage = draft.triage;
+  return {
+    triage,
+    savings:
+      triage.includes("savings") &&
+      draft.savings?.balanceBucket &&
+      draft.savings?.location
+        ? {
+            balanceBucket: draft.savings.balanceBucket,
+            location: draft.savings.location,
+          }
+        : undefined,
+    creditCards:
+      triage.includes("credit_cards") && draft.creditCards?.balanceBucket
+        ? {
+            balanceBucket: draft.creditCards.balanceBucket,
+            aprBucket: draft.creditCards.aprBucket ?? "not_sure",
+          }
+        : undefined,
+    mortgage:
+      triage.includes("mortgage") &&
+      draft.mortgage?.balanceBucket &&
+      draft.mortgage?.rateBucket
+        ? {
+            balanceBucket: draft.mortgage.balanceBucket,
+            rateBucket: draft.mortgage.rateBucket,
+          }
+        : undefined,
+    auto:
+      triage.includes("auto") &&
+      draft.auto?.balanceBucket &&
+      draft.auto?.aprBucket
+        ? {
+            balanceBucket: draft.auto.balanceBucket,
+            aprBucket: draft.auto.aprBucket,
+          }
+        : undefined,
+    heloc:
+      triage.includes("heloc") &&
+      draft.heloc?.balanceBucket &&
+      draft.heloc?.rateBucket
+        ? {
+            balanceBucket: draft.heloc.balanceBucket,
+            rateBucket: draft.heloc.rateBucket,
+          }
+        : undefined,
+    studentLoans:
+      triage.includes("student_loans") &&
+      draft.studentLoans?.balanceBucket &&
+      draft.studentLoans?.loanType &&
+      draft.studentLoans?.aprBucket
+        ? {
+            balanceBucket: draft.studentLoans.balanceBucket,
+            loanType: draft.studentLoans.loanType,
+            aprBucket: draft.studentLoans.aprBucket,
+          }
+        : undefined,
+    insurance: {
+      yearsSinceShopped: draft.insurance!.yearsSinceShopped!,
+      monthlySpendBucket: draft.insurance!.monthlySpendBucket!,
+    },
+    wirelessInternet: {
+      lines: draft.wirelessInternet!.lines!,
+      cellMonthlyBucket: draft.wirelessInternet!.cellMonthlyBucket!,
+      internetMonthlyBucket: draft.wirelessInternet!.internetMonthlyBucket!,
+    },
+    subscriptions: {
+      countBucket: draft.subscriptions!.countBucket!,
+    },
+  };
 }
 
 /**

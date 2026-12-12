@@ -61,6 +61,11 @@ export function LeakCard({ result, rank }: LeakCardProps) {
                 Locked Door Verified — Keep It
               </span>
             )}
+            {result.flags.worthALook && (
+              <span className="rounded-md border border-[#c8a656]/60 bg-[#c8a656]/15 px-2.5 py-1 text-xs font-semibold text-[#f3d999]">
+                Worth a look
+              </span>
+            )}
             {result.flags.priority_risk_alert && (
               <span className="rounded-md border border-[#c8a656]/60 bg-[#c8a656]/15 px-2.5 py-1 text-xs font-semibold text-[#f3d999]">
                 Priority Risk Alert
@@ -146,7 +151,15 @@ export function LeakCard({ result, rank }: LeakCardProps) {
                   const bench = BENCHMARKS[benchId];
                   return (
                     <li key={benchId}>
-                      {bench.label} — as of {bench.asOfDate}, {bench.sourceName}
+                      {bench.label} — as of {bench.asOfDate},{" "}
+                      <a
+                        href={bench.sourceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline decoration-[#c8a656]/60 underline-offset-2 hover:text-[#c8a656]"
+                      >
+                        {bench.sourceName}
+                      </a>
                     </li>
                   );
                 })}

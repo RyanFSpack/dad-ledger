@@ -6,7 +6,6 @@ import {
   CREDIT_CARD_BALANCE_BUCKETS,
   HELOC_BALANCE_BUCKETS,
   HELOC_RATE_BUCKETS,
-  INSURANCE_MONTHLY_BUCKETS,
   INSURANCE_SHOPPED_YEARS,
   INTERNET_MONTHLY_BUCKETS,
   MORTGAGE_BALANCE_BUCKETS,
@@ -235,9 +234,15 @@ export function calculateMortgageLeak(
   }
 
   const balance = MORTGAGE_BALANCE_BUCKETS[input.balanceBucket].range!;
-  const rate = MORTGAGE_RATE_BUCKETS[input.rateBucket].range!;
+  const rateBucketDef = MORTGAGE_RATE_BUCKETS[input.rateBucket];
+  const rate = rateBucketDef.range!;
+  const threshold = pmms + 0.0075;
+  const comparisonRate = rateBucketDef.isOpenEndedTop
+    ? rate.high
+    : (rate.low + rate.high) / 2;
+  const straddlesThreshold = rate.low < threshold && rate.high >= threshold;
 
-  if (rate.low < pmms + 0.0075) {
+  if (comparisonRate < threshold && !straddlesThreshold) {
     return {
       id: "mortgage",
       category: "rate_math",
@@ -246,7 +251,7 @@ export function calculateMortgageLeak(
       usedFallback: false,
       benchmarkIds,
       flags: { locked_door: true },
-      mathSummary: `Rate (${formatPercent(rate.low)}–${formatPercent(rate.high)}) is below PMMS + 0.75% (${formatPercent(pmms + 0.0075)}) — Locked Door Verified ($0 leak).`,
+      mathSummary: `Rate (${formatPercent(rate.low)}–${formatPercent(rate.high)}) is below PMMS + 0.75% (${formatPercent(threshold)}) — Locked Door Verified ($0 leak).`,
     };
   }
 
@@ -269,7 +274,12 @@ export function calculateMortgageLeak(
     high: range.high,
     usedFallback: false,
     benchmarkIds,
-    flags: range.high > 0 ? { open_window: true } : { locked_door: true },
+    flags:
+      range.high > 0
+        ? straddlesThreshold
+          ? { open_window: true, worthALook: true }
+          : { open_window: true }
+        : { locked_door: true },
     mathSummary: `Same-term (n=300 mo) refi from ${formatPercent(rate.low)}–${formatPercent(rate.high)} to ${formatPercent(pmms)} PMMS minus 2%–3% closing costs over 3–5 yrs = ${formatUsdRange(range.low, range.high)}/yr.`,
   };
 }
@@ -446,8 +456,9 @@ export function calculateStudentLoanLeak(
   const aprRange = usedFallback
     ? { low: privateRefi, high: privateRefi }
     : STUDENT_LOAN_APR_BUCKETS[input.aprBucket].range!;
+  const aprMid = (aprRange.low + aprRange.high) / 2;
 
-  if (aprRange.low <= privateRefi + 0.01) {
+  if (aprMid <= privateRefi + 0.01) {
     return {
       id: "student_loans",
       category: "rate_math",
@@ -460,9 +471,10 @@ export function calculateStudentLoanLeak(
     };
   }
 
+  const rateSpread = clampNonNegative(aprMid - privateRefi);
   const range = normalizeRange(
-    balance.low * clampNonNegative(aprRange.low - privateRefi),
-    balance.high * clampNonNegative(aprRange.high - privateRefi)
+    balance.low * rateSpread,
+    balance.high * rateSpread
   );
 
   return {
@@ -473,7 +485,7 @@ export function calculateStudentLoanLeak(
     usedFallback,
     benchmarkIds,
     flags: range.high > 0 ? { open_window: true } : { locked_door: true },
-    mathSummary: `${formatUsdRange(balance.low, balance.high)} × (${formatPercent(aprRange.low)}–${formatPercent(aprRange.high)} minus ${formatPercent(privateRefi)}) = ${formatUsdRange(range.low, range.high)}/yr.`,
+    mathSummary: `${formatUsdRange(balance.low, balance.high)} × (${formatPercent(aprMid)} midpoint minus ${formatPercent(privateRefi)}) = ${formatUsdRange(range.low, range.high)}/yr.`,
   };
 }
 
@@ -483,11 +495,9 @@ export function calculateInsuranceLeak(
 ): LeakResult {
   const years = INSURANCE_SHOPPED_YEARS[input.yearsSinceShopped];
   const usedFallback = input.monthlySpendBucket === "not_sure";
-  const benchmarkIds: BenchmarkId[] = usedFallback
-    ? ["insurance_switch_range", "household_auto_ins_avg"]
-    : ["insurance_switch_range"];
+  const benchmarkIds: BenchmarkId[] = ["insurance_switch_range"];
 
-  if (years < 2) {
+  if (years < 3) {
     return {
       id: "insurance",
       category: "spend_gap",
@@ -497,16 +507,13 @@ export function calculateInsuranceLeak(
       benchmarkIds: [],
       flags: { locked_door: true },
       mathSummary:
-        "Insurance was shopped within the last 2 years — $0 loyalty-tax re-shopping gap.",
+        "Insurance was shopped within the last 3 years — $0 loyalty-tax re-shopping gap.",
     };
   }
 
   const switchRange = getVerifiedRange(benchmarks, "insurance_switch_range");
-  const autoInsAvg = usedFallback
-    ? getVerifiedNumber(benchmarks, "household_auto_ins_avg")
-    : null;
 
-  if (switchRange === null || (usedFallback && autoInsAvg === null)) {
+  if (switchRange === null) {
     return unverifiedResult(
       "insurance",
       "spend_gap",
@@ -516,18 +523,7 @@ export function calculateInsuranceLeak(
     );
   }
 
-  const annualSpend = usedFallback
-    ? { low: autoInsAvg!, high: autoInsAvg! }
-    : {
-        low: INSURANCE_MONTHLY_BUCKETS[input.monthlySpendBucket].range!.low * 12,
-        high:
-          INSURANCE_MONTHLY_BUCKETS[input.monthlySpendBucket].range!.high * 12,
-      };
-
-  const range = normalizeRange(
-    annualSpend.low * switchRange.low,
-    annualSpend.high * switchRange.high
-  );
+  const range = normalizeRange(switchRange.low, switchRange.high);
 
   return {
     id: "insurance",
@@ -537,7 +533,7 @@ export function calculateInsuranceLeak(
     usedFallback,
     benchmarkIds,
     flags: range.high > 0 ? { open_window: true } : { locked_door: true },
-    mathSummary: `${formatUsdRange(annualSpend.low, annualSpend.high)}/yr × ${formatPercent(switchRange.low, 0)}–${formatPercent(switchRange.high, 0)} switching range = ${formatUsdRange(range.low, range.high)}/yr.`,
+    mathSummary: `Not shopped in 3+ years — conservative switcher savings range of ${formatUsdRange(range.low, range.high)}/yr.`,
   };
 }
 
