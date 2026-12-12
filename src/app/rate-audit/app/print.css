@@ -34,6 +34,10 @@
     box-shadow: none !important;
   }
 
+  .rate-audit-email-gate {
+    display: none !important;
+  }
+
   .print-leak-card {
     break-inside: avoid;
     page-break-inside: avoid;

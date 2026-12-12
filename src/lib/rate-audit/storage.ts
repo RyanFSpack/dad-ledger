@@ -1,6 +1,13 @@
 import type { HouseholdAuditInput } from "@/lib/rate-audit/types";
 
 export const RATE_AUDIT_STORAGE_KEY = "dad_ledger_rate_audit_v1";
+export const RATE_AUDIT_UNLOCKED_KEY = "rateAudit.unlocked";
+
+export interface StorageLike {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+  removeItem(key: string): void;
+}
 
 export interface StoredAuditState {
   version: 1;
@@ -64,6 +71,53 @@ export function eraseAuditState(): boolean {
   }
   try {
     storage.removeItem(RATE_AUDIT_STORAGE_KEY);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function saveUnlockedFlag(
+  storageOverride?: StorageLike | null
+): boolean {
+  const storage =
+    storageOverride === undefined ? getSafeStorage() : storageOverride;
+  if (!storage) {
+    return false;
+  }
+  try {
+    storage.setItem(RATE_AUDIT_UNLOCKED_KEY, "true");
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function loadUnlockedFlag(
+  storageOverride?: StorageLike | null
+): boolean {
+  const storage =
+    storageOverride === undefined ? getSafeStorage() : storageOverride;
+  if (!storage) {
+    return false;
+  }
+  try {
+    return storage.getItem(RATE_AUDIT_UNLOCKED_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
+export function clearUnlockedFlag(
+  storageOverride?: StorageLike | null
+): boolean {
+  const storage =
+    storageOverride === undefined ? getSafeStorage() : storageOverride;
+  if (!storage) {
+    return false;
+  }
+  try {
+    storage.removeItem(RATE_AUDIT_UNLOCKED_KEY);
     return true;
   } catch {
     return false;

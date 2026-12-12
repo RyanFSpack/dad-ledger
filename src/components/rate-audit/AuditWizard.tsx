@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useReducer, useRef } from "react";
 import { PrintPlanView } from "@/components/rate-audit/PrintPlanView";
+import { RateAuditEmailGate } from "@/components/rate-audit/RateAuditEmailGate";
 import { ResultsDashboard } from "@/components/rate-audit/ResultsDashboard";
 import { StepBigLoans } from "@/components/rate-audit/StepBigLoans";
 import { StepCashAndCards } from "@/components/rate-audit/StepCashAndCards";
@@ -10,9 +11,12 @@ import { StepTriage } from "@/components/rate-audit/StepTriage";
 import { StickyProgressHeader } from "@/components/rate-audit/StickyProgressHeader";
 import { rankHouseholdAudit } from "@/lib/rate-audit/ranker";
 import {
+  clearUnlockedFlag,
   eraseAuditState,
   loadAuditState,
+  loadUnlockedFlag,
   saveAuditState,
+  saveUnlockedFlag,
 } from "@/lib/rate-audit/storage";
 import { useReducedMotion } from "@/lib/rate-audit/useReducedMotion";
 import {
@@ -40,6 +44,7 @@ import type {
 interface WizardState {
   step: WizardStep;
   saveEnabled: boolean;
+  unlocked: boolean;
   input: HouseholdAuditInput;
 }
 
@@ -99,6 +104,7 @@ const INITIAL_INPUT: HouseholdAuditInput = {
 const INITIAL_STATE: WizardState = {
   step: 0,
   saveEnabled: false,
+  unlocked: false,
   input: INITIAL_INPUT,
 };
 
@@ -115,7 +121,8 @@ type WizardAction =
   | { type: "SET_WIRELESS_INTERNET"; wirelessInternet: WirelessInternetInput }
   | { type: "SET_SUBSCRIPTIONS"; subscriptions: SubscriptionsInput }
   | { type: "SET_SAVE_ENABLED"; enabled: boolean }
-  | { type: "HYDRATE"; input: HouseholdAuditInput }
+  | { type: "HYDRATE"; input?: HouseholdAuditInput; unlocked: boolean }
+  | { type: "UNLOCK" }
   | { type: "RESET" };
 
 function wizardReducer(state: WizardState, action: WizardAction): WizardState {
@@ -160,7 +167,14 @@ function wizardReducer(state: WizardState, action: WizardAction): WizardState {
     case "SET_SAVE_ENABLED":
       return { ...state, saveEnabled: action.enabled };
     case "HYDRATE":
-      return { ...state, saveEnabled: true, input: action.input };
+      return {
+        ...state,
+        saveEnabled: action.input ? true : state.saveEnabled,
+        unlocked: action.unlocked,
+        input: action.input ?? state.input,
+      };
+    case "UNLOCK":
+      return { ...state, unlocked: true };
     case "RESET":
       return INITIAL_STATE;
   }
@@ -180,6 +194,7 @@ export function AuditWizard() {
   const headerRef = useRef<HTMLElement | null>(null);
   const mainRef = useRef<HTMLElement | null>(null);
   const prevStepRef = useRef<WizardStep>(state.step);
+  const prevUnlockedRef = useRef<boolean>(state.unlocked);
   const autoAdvanceTimerRef = useRef<number | null>(null);
   const touchedQuestionsRef = useRef<Set<string>>(new Set());
   const isAdvancingRef = useRef(false);
@@ -199,8 +214,9 @@ export function AuditWizard() {
 
   useEffect(() => {
     const stored = loadAuditState();
-    if (stored?.input) {
-      dispatch({ type: "HYDRATE", input: stored.input });
+    const unlocked = loadUnlockedFlag();
+    if (stored?.input || unlocked) {
+      dispatch({ type: "HYDRATE", input: stored?.input, unlocked });
     }
   }, []);
 
@@ -211,13 +227,21 @@ export function AuditWizard() {
   }, [state.saveEnabled, state.input]);
 
   useEffect(() => {
-    if (prevStepRef.current === state.step) {
+    const stepChanged = prevStepRef.current !== state.step;
+    const unlockedOnResults =
+      !prevUnlockedRef.current && state.unlocked && state.step === 4;
+    prevStepRef.current = state.step;
+    prevUnlockedRef.current = state.unlocked;
+
+    if (!stepChanged && !unlockedOnResults) {
       return;
     }
-    prevStepRef.current = state.step;
-    clearAutoAdvance();
-    touchedQuestionsRef.current = new Set();
-    isAdvancingRef.current = false;
+
+    if (stepChanged) {
+      clearAutoAdvance();
+      touchedQuestionsRef.current = new Set();
+      isAdvancingRef.current = false;
+    }
 
     const rafId = window.requestAnimationFrame(() => {
       const mainEl = mainRef.current;
@@ -245,7 +269,7 @@ export function AuditWizard() {
     });
 
     return () => window.cancelAnimationFrame(rafId);
-  }, [state.step, reducedMotion, clearAutoAdvance]);
+  }, [state.step, state.unlocked, reducedMotion, clearAutoAdvance]);
 
   const triage = state.input.triage;
   const hasCashOrCards = hasCashOrCardsTriage(triage);
@@ -313,18 +337,28 @@ export function AuditWizard() {
     return effectiveInput;
   }, [effectiveInput, state.step]);
 
+  const showResults = state.step === 4 && state.unlocked;
+  const showStickyLeakPill =
+    state.unlocked && state.step >= 2 && state.step <= 3;
+
   const progressiveSummary = useMemo(
-    () => rankHouseholdAudit(progressiveInput),
-    [progressiveInput]
+    () => (showStickyLeakPill ? rankHouseholdAudit(progressiveInput) : null),
+    [progressiveInput, showStickyLeakPill]
   );
 
   const fullSummary = useMemo(
-    () => rankHouseholdAudit(effectiveInput),
-    [effectiveInput]
+    () => (showResults ? rankHouseholdAudit(effectiveInput) : null),
+    [effectiveInput, showResults]
   );
+
+  const handleUnlock = useCallback(() => {
+    saveUnlockedFlag();
+    dispatch({ type: "UNLOCK" });
+  }, []);
 
   const handleErase = () => {
     eraseAuditState();
+    clearUnlockedFlag();
     dispatch({ type: "RESET" });
   };
 
@@ -481,8 +515,10 @@ export function AuditWizard() {
           currentStep={state.step}
           totalSteps={4}
           stepTitle={STEP_TITLES[state.step]}
-          showLeakPill={state.step >= 2 && state.step <= 3}
-          estimatedRange={progressiveSummary.headlineRange}
+          showLeakPill={showStickyLeakPill}
+          estimatedRange={
+            progressiveSummary?.headlineRange ?? { low: 0, high: 0 }
+          }
           onEraseData={handleErase}
         />
       )}
@@ -565,18 +601,24 @@ export function AuditWizard() {
             />
           )}
 
-          {state.step === 4 && (
-            <>
-              <ResultsDashboard
-                summary={fullSummary}
-                saveEnabled={state.saveEnabled}
-                onToggleSave={handleToggleSave}
-                onEditAnswers={() => dispatch({ type: "SET_STEP", step: 0 })}
-                onEraseAnswers={handleErase}
+          {state.step === 4 &&
+            (state.unlocked && fullSummary ? (
+              <>
+                <ResultsDashboard
+                  summary={fullSummary}
+                  saveEnabled={state.saveEnabled}
+                  onToggleSave={handleToggleSave}
+                  onEditAnswers={() => dispatch({ type: "SET_STEP", step: 0 })}
+                  onEraseAnswers={handleErase}
+                />
+                <PrintPlanView summary={fullSummary} />
+              </>
+            ) : (
+              <RateAuditEmailGate
+                onUnlock={handleUnlock}
+                reducedMotion={reducedMotion}
               />
-              <PrintPlanView summary={fullSummary} />
-            </>
-          )}
+            ))}
         </div>
       </main>
 
