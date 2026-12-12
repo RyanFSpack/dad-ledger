@@ -43,30 +43,33 @@ const CC_APR_OPTIONS: ChipOption<CreditCardAprBucketId>[] = Object.values(
 }));
 
 interface StepCashAndCardsProps {
+  stepLabel?: string;
   showSavings: boolean;
   showCreditCards: boolean;
   savings: SavingsInput;
   creditCards: CreditCardInput;
   onChangeSavings: (next: SavingsInput) => void;
   onChangeCreditCards: (next: CreditCardInput) => void;
-  onBack: () => void;
-  onNext: () => void;
+  onQuestionSelect?: (questionKey: string) => void;
 }
 
 export function StepCashAndCards({
+  stepLabel,
   showSavings,
   showCreditCards,
   savings,
   creditCards,
   onChangeSavings,
   onChangeCreditCards,
-  onBack,
-  onNext,
+  onQuestionSelect,
 }: StepCashAndCardsProps) {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="font-serif text-2xl font-bold text-[#c8a656]">
+        <h1
+          tabIndex={-1}
+          className="font-serif text-2xl font-bold text-[#c8a656] outline-none"
+        >
           Cash &amp; Credit Cards
         </h1>
       </header>
@@ -78,19 +81,25 @@ export function StepCashAndCards({
           </h2>
           <ChipSelector
             mode="single"
+            eyebrow={stepLabel}
             label="Balance"
             options={SAVINGS_BALANCE_OPTIONS}
             value={savings.balanceBucket}
-            onChange={(balanceBucket) =>
-              onChangeSavings({ ...savings, balanceBucket })
-            }
+            onChange={(balanceBucket) => {
+              onChangeSavings({ ...savings, balanceBucket });
+              onQuestionSelect?.("savings.balance");
+            }}
           />
           <ChipSelector
             mode="single"
+            eyebrow={stepLabel}
             label="Where it sits"
             options={SAVINGS_LOCATION_OPTIONS}
             value={savings.location}
-            onChange={(location) => onChangeSavings({ ...savings, location })}
+            onChange={(location) => {
+              onChangeSavings({ ...savings, location });
+              onQuestionSelect?.("savings.location");
+            }}
           />
         </section>
       )}
@@ -102,43 +111,30 @@ export function StepCashAndCards({
           </h2>
           <ChipSelector
             mode="single"
+            eyebrow={stepLabel}
             label="Carried monthly balance"
             options={CC_BALANCE_OPTIONS}
             value={creditCards.balanceBucket}
-            onChange={(balanceBucket) =>
-              onChangeCreditCards({ ...creditCards, balanceBucket })
-            }
+            onChange={(balanceBucket) => {
+              onChangeCreditCards({ ...creditCards, balanceBucket });
+              onQuestionSelect?.("cc.balance");
+            }}
           />
           {creditCards.balanceBucket !== "0" && (
             <ChipSelector
               mode="single"
+              eyebrow={stepLabel}
               label="Rough APR"
               options={CC_APR_OPTIONS}
               value={creditCards.aprBucket}
-              onChange={(aprBucket) =>
-                onChangeCreditCards({ ...creditCards, aprBucket })
-              }
+              onChange={(aprBucket) => {
+                onChangeCreditCards({ ...creditCards, aprBucket });
+                onQuestionSelect?.("cc.apr");
+              }}
             />
           )}
         </section>
       )}
-
-      <div className="flex gap-3">
-        <button
-          type="button"
-          onClick={onBack}
-          className="min-h-[48px] min-w-[48px] flex-1 cursor-pointer rounded-lg border border-[#333333] bg-[#262626] px-5 py-3 text-base font-semibold text-[#f5f5f5] hover:border-[#c8a656] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c8a656]"
-        >
-          Back
-        </button>
-        <button
-          type="button"
-          onClick={onNext}
-          className="min-h-[48px] min-w-[48px] flex-[2] cursor-pointer rounded-lg bg-[#c8a656] px-6 py-3 text-base font-bold text-[#1c1c1c] hover:bg-[#d6b66b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c8a656]"
-        >
-          Continue →
-        </button>
-      </div>
     </div>
   );
 }

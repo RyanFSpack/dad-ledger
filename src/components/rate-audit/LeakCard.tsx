@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
+import { CountUp } from "@/components/rate-audit/CountUp";
 import { ACTION_PLANS } from "@/data/actionPlans";
 import { BENCHMARKS } from "@/data/benchmarks";
-import { formatUsdRange } from "@/lib/rate-audit/math";
 import type { LeakModuleId, LeakResult } from "@/lib/rate-audit/types";
 
 const MODULE_TITLES: Record<LeakModuleId, string> = {
@@ -26,6 +26,9 @@ interface LeakCardProps {
 export function LeakCard({ result, rank }: LeakCardProps) {
   const [showMath, setShowMath] = useState(false);
   const [showPlan, setShowPlan] = useState(false);
+  const baseId = useId();
+  const mathPanelId = `${baseId}-math`;
+  const planPanelId = `${baseId}-plan`;
 
   const isUnverified = Boolean(
     result.flags.unverifiedBenchmark || result.flags.excludedFromTotals
@@ -78,7 +81,12 @@ export function LeakCard({ result, rank }: LeakCardProps) {
             </p>
           ) : (
             <p className="font-serif text-xl font-bold text-[#c8a656]">
-              {formatUsdRange(result.low, result.high)} / yr
+              <CountUp
+                low={result.low}
+                high={result.high}
+                suffix=" / yr"
+                unverified={isUnverified}
+              />
             </p>
           )}
         </div>
@@ -88,6 +96,7 @@ export function LeakCard({ result, rank }: LeakCardProps) {
         <button
           type="button"
           aria-expanded={showMath}
+          aria-controls={mathPanelId}
           onClick={() => setShowMath((prev) => !prev)}
           className="min-h-[48px] min-w-[48px] cursor-pointer rounded-lg border border-[#333333] bg-[#1c1c1c] px-4 py-2 text-sm font-semibold text-[#f5f5f5] hover:border-[#c8a656] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c8a656]"
         >
@@ -98,6 +107,7 @@ export function LeakCard({ result, rank }: LeakCardProps) {
           <button
             type="button"
             aria-expanded={showPlan}
+            aria-controls={planPanelId}
             onClick={() => setShowPlan((prev) => !prev)}
             className="min-h-[48px] min-w-[48px] cursor-pointer rounded-lg border border-[#333333] bg-[#1c1c1c] px-4 py-2 text-sm font-semibold text-[#f5f5f5] hover:border-[#c8a656] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c8a656]"
           >
@@ -107,14 +117,17 @@ export function LeakCard({ result, rank }: LeakCardProps) {
       </div>
 
       {showMath && (
-        <div className="mt-4 space-y-3 rounded-lg border border-[#333333] bg-[#1c1c1c] p-4 text-sm text-[#d4d4d4]">
+        <div
+          id={mathPanelId}
+          className="mt-4 space-y-3 rounded-lg border border-[#333333] bg-[#1c1c1c] p-4 text-sm text-[#d4d4d4]"
+        >
           {isUnverified ? (
             <p>Not enough verified data</p>
           ) : (
             <>
               <p>{result.mathSummary}</p>
               {result.extraNotes && result.extraNotes.length > 0 && (
-                <ul className="list-disc space-y-1 pl-5 text-xs text-[#a3a3a3]">
+                <ul className="list-disc space-y-1 pl-5 text-xs text-[#b5b5b5]">
                   {result.extraNotes.map((note, idx) => (
                     <li key={idx}>{note}</li>
                   ))}
@@ -144,7 +157,10 @@ export function LeakCard({ result, rank }: LeakCardProps) {
       )}
 
       {showPlan && !isUnverified && (
-        <div className="mt-4 space-y-3 rounded-lg border border-[#333333] bg-[#1c1c1c] p-4 text-sm text-[#d4d4d4]">
+        <div
+          id={planPanelId}
+          className="mt-4 space-y-3 rounded-lg border border-[#333333] bg-[#1c1c1c] p-4 text-sm text-[#d4d4d4]"
+        >
           <p className="text-xs font-semibold tracking-wide text-[#c8a656] uppercase">
             15-Minute Action Plan
           </p>

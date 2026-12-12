@@ -72,6 +72,7 @@ const STUDENT_APR_OPTIONS: ChipOption<StudentLoanAprBucketId>[] = Object.values(
 ).map((b) => ({ id: b.id, label: b.label }));
 
 interface StepBigLoansProps {
+  stepLabel?: string;
   showMortgage: boolean;
   showAuto: boolean;
   showHeloc: boolean;
@@ -84,11 +85,11 @@ interface StepBigLoansProps {
   onChangeAuto: (next: AutoLoanInput) => void;
   onChangeHeloc: (next: HelocInput) => void;
   onChangeStudentLoans: (next: StudentLoanInput) => void;
-  onBack: () => void;
-  onNext: () => void;
+  onQuestionSelect?: (questionKey: string) => void;
 }
 
 export function StepBigLoans({
+  stepLabel,
   showMortgage,
   showAuto,
   showHeloc,
@@ -101,13 +102,15 @@ export function StepBigLoans({
   onChangeAuto,
   onChangeHeloc,
   onChangeStudentLoans,
-  onBack,
-  onNext,
+  onQuestionSelect,
 }: StepBigLoansProps) {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="font-serif text-2xl font-bold text-[#c8a656]">
+        <h1
+          tabIndex={-1}
+          className="font-serif text-2xl font-bold text-[#c8a656] outline-none"
+        >
           Big Loans
         </h1>
       </header>
@@ -119,21 +122,25 @@ export function StepBigLoans({
           </h2>
           <ChipSelector
             mode="single"
+            eyebrow={stepLabel}
             label="Remaining balance"
             options={MORTGAGE_BALANCE_OPTIONS}
             value={mortgage.balanceBucket}
-            onChange={(balanceBucket) =>
-              onChangeMortgage({ ...mortgage, balanceBucket })
-            }
+            onChange={(balanceBucket) => {
+              onChangeMortgage({ ...mortgage, balanceBucket });
+              onQuestionSelect?.("mortgage.balance");
+            }}
           />
           <ChipSelector
             mode="single"
+            eyebrow={stepLabel}
             label="Rough rate"
             options={MORTGAGE_RATE_OPTIONS}
             value={mortgage.rateBucket}
-            onChange={(rateBucket) =>
-              onChangeMortgage({ ...mortgage, rateBucket })
-            }
+            onChange={(rateBucket) => {
+              onChangeMortgage({ ...mortgage, rateBucket });
+              onQuestionSelect?.("mortgage.rate");
+            }}
           />
         </section>
       )}
@@ -145,19 +152,25 @@ export function StepBigLoans({
           </h2>
           <ChipSelector
             mode="single"
+            eyebrow={stepLabel}
             label="Total financed balance"
             options={AUTO_BALANCE_OPTIONS}
             value={auto.balanceBucket}
-            onChange={(balanceBucket) =>
-              onChangeAuto({ ...auto, balanceBucket })
-            }
+            onChange={(balanceBucket) => {
+              onChangeAuto({ ...auto, balanceBucket });
+              onQuestionSelect?.("auto.balance");
+            }}
           />
           <ChipSelector
             mode="single"
+            eyebrow={stepLabel}
             label="Rough APR"
             options={AUTO_APR_OPTIONS}
             value={auto.aprBucket}
-            onChange={(aprBucket) => onChangeAuto({ ...auto, aprBucket })}
+            onChange={(aprBucket) => {
+              onChangeAuto({ ...auto, aprBucket });
+              onQuestionSelect?.("auto.apr");
+            }}
           />
         </section>
       )}
@@ -167,19 +180,25 @@ export function StepBigLoans({
           <h2 className="font-serif text-lg font-bold text-[#f5f5f5]">HELOC</h2>
           <ChipSelector
             mode="single"
+            eyebrow={stepLabel}
             label="Drawn balance"
             options={HELOC_BALANCE_OPTIONS}
             value={heloc.balanceBucket}
-            onChange={(balanceBucket) =>
-              onChangeHeloc({ ...heloc, balanceBucket })
-            }
+            onChange={(balanceBucket) => {
+              onChangeHeloc({ ...heloc, balanceBucket });
+              onQuestionSelect?.("heloc.balance");
+            }}
           />
           <ChipSelector
             mode="single"
+            eyebrow={stepLabel}
             label="Rough rate"
             options={HELOC_RATE_OPTIONS}
             value={heloc.rateBucket}
-            onChange={(rateBucket) => onChangeHeloc({ ...heloc, rateBucket })}
+            onChange={(rateBucket) => {
+              onChangeHeloc({ ...heloc, rateBucket });
+              onQuestionSelect?.("heloc.rate");
+            }}
           />
         </section>
       )}
@@ -191,50 +210,39 @@ export function StepBigLoans({
           </h2>
           <ChipSelector
             mode="single"
+            eyebrow={stepLabel}
             label="Balance"
             options={STUDENT_BALANCE_OPTIONS}
             value={studentLoans.balanceBucket}
-            onChange={(balanceBucket) =>
-              onChangeStudentLoans({ ...studentLoans, balanceBucket })
-            }
+            onChange={(balanceBucket) => {
+              onChangeStudentLoans({ ...studentLoans, balanceBucket });
+              onQuestionSelect?.("student.balance");
+            }}
           />
           <ChipSelector
             mode="single"
+            eyebrow={stepLabel}
             label="Type"
             options={STUDENT_TYPE_OPTIONS}
             value={studentLoans.loanType}
-            onChange={(loanType) =>
-              onChangeStudentLoans({ ...studentLoans, loanType })
-            }
+            onChange={(loanType) => {
+              onChangeStudentLoans({ ...studentLoans, loanType });
+              onQuestionSelect?.("student.type");
+            }}
           />
           <ChipSelector
             mode="single"
+            eyebrow={stepLabel}
             label="Rough APR"
             options={STUDENT_APR_OPTIONS}
             value={studentLoans.aprBucket}
-            onChange={(aprBucket) =>
-              onChangeStudentLoans({ ...studentLoans, aprBucket })
-            }
+            onChange={(aprBucket) => {
+              onChangeStudentLoans({ ...studentLoans, aprBucket });
+              onQuestionSelect?.("student.apr");
+            }}
           />
         </section>
       )}
-
-      <div className="flex gap-3">
-        <button
-          type="button"
-          onClick={onBack}
-          className="min-h-[48px] min-w-[48px] flex-1 cursor-pointer rounded-lg border border-[#333333] bg-[#262626] px-5 py-3 text-base font-semibold text-[#f5f5f5] hover:border-[#c8a656] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c8a656]"
-        >
-          Back
-        </button>
-        <button
-          type="button"
-          onClick={onNext}
-          className="min-h-[48px] min-w-[48px] flex-[2] cursor-pointer rounded-lg bg-[#c8a656] px-6 py-3 text-base font-bold text-[#1c1c1c] hover:bg-[#d6b66b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c8a656]"
-        >
-          Continue →
-        </button>
-      </div>
     </div>
   );
 }
