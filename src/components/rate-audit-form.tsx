@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { decideFormLoadAction } from "@/lib/rate-audit/gate";
 
 const MIN_HEIGHT = 320;
 const MAX_HEIGHT = 900;
@@ -9,6 +10,7 @@ const INITIAL_HEIGHT = 480;
 export function RateAuditForm() {
   const [height, setHeight] = useState(INITIAL_HEIGHT);
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  const hasLoadedRef = useRef(false);
   const pendingRef = useRef(false);
   const navigatingRef = useRef(false);
 
@@ -45,7 +47,20 @@ export function RateAuditForm() {
   }, []);
 
   function handleLoad() {
-    if (!pendingRef.current || navigatingRef.current) return;
+    const hasLoadedBefore = hasLoadedRef.current;
+    hasLoadedRef.current = true;
+
+    const action = decideFormLoadAction({
+      hasLoadedBefore,
+      iframe: iframeRef.current,
+      alreadyHandled: navigatingRef.current,
+      pendingSubmit: pendingRef.current,
+    });
+
+    if (action !== "redirect") {
+      return;
+    }
+
     navigatingRef.current = true;
     window.location.assign("/rate-audit/thank-you");
   }

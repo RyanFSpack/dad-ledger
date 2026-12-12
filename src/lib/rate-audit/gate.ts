@@ -19,6 +19,27 @@ export type GateFormMessage =
   | { kind: "pending" }
   | { kind: "height"; height: number };
 
+export type IframeOriginStatus = "same-origin" | "cross-origin";
+
+export interface IframeLike {
+  readonly contentDocument?: unknown;
+  readonly contentWindow?: {
+    readonly location?: {
+      readonly href?: unknown;
+    } | null;
+  } | null;
+}
+
+export type GateLoadAction = "unlock" | "ignore";
+export type FormLoadAction = "redirect" | "ignore";
+
+export interface IframeLoadDecisionInput {
+  hasLoadedBefore: boolean;
+  iframe: IframeLike | null | undefined;
+  alreadyHandled?: boolean;
+  pendingSubmit?: boolean;
+}
+
 export function createInitialGateState(
   storageOverride?: StorageLike | null
 ): GateState {
@@ -116,4 +137,80 @@ export function resetGateState(
     unlocked: false,
     pendingSubmit: false,
   };
+}
+
+export function inspectIframeOrigin(
+  iframe: IframeLike | null | undefined
+): IframeOriginStatus {
+  if (!iframe) {
+    return "same-origin";
+  }
+
+  let doc: unknown;
+  try {
+    doc = iframe.contentDocument;
+  } catch {
+    return "cross-origin";
+  }
+
+  if (doc === null || doc === undefined) {
+    return "cross-origin";
+  }
+
+  let win: IframeLike["contentWindow"];
+  try {
+    win = iframe.contentWindow;
+  } catch {
+    return "cross-origin";
+  }
+
+  if (!win) {
+    return "cross-origin";
+  }
+
+  let loc: { readonly href?: unknown } | null | undefined;
+  try {
+    loc = win.location;
+  } catch {
+    return "cross-origin";
+  }
+
+  if (!loc) {
+    return "cross-origin";
+  }
+
+  let href: unknown;
+  try {
+    href = loc.href;
+  } catch {
+    return "cross-origin";
+  }
+
+  if (typeof href !== "string" || href.length === 0) {
+    return "cross-origin";
+  }
+
+  return "same-origin";
+}
+
+export function decideGateLoadAction(
+  input: IframeLoadDecisionInput
+): GateLoadAction {
+  if (input.alreadyHandled || !input.hasLoadedBefore) {
+    return "ignore";
+  }
+  return inspectIframeOrigin(input.iframe) === "cross-origin"
+    ? "unlock"
+    : "ignore";
+}
+
+export function decideFormLoadAction(
+  input: IframeLoadDecisionInput
+): FormLoadAction {
+  if (input.alreadyHandled || !input.hasLoadedBefore) {
+    return "ignore";
+  }
+  return inspectIframeOrigin(input.iframe) === "cross-origin"
+    ? "redirect"
+    : "ignore";
 }

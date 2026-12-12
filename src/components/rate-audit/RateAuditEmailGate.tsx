@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
+  decideGateLoadAction,
   GATE_IFRAME_SRC,
   parseGateFormMessage,
 } from "@/lib/rate-audit/gate";
@@ -21,6 +22,7 @@ export function RateAuditEmailGate({
 }: RateAuditEmailGateProps) {
   const [height, setHeight] = useState(INITIAL_HEIGHT);
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  const hasLoadedRef = useRef(false);
   const pendingRef = useRef(false);
   const unlockedRef = useRef(false);
 
@@ -59,9 +61,20 @@ export function RateAuditEmailGate({
   }, []);
 
   function handleLoad() {
-    if (!pendingRef.current || unlockedRef.current) {
+    const hasLoadedBefore = hasLoadedRef.current;
+    hasLoadedRef.current = true;
+
+    const action = decideGateLoadAction({
+      hasLoadedBefore,
+      iframe: iframeRef.current,
+      alreadyHandled: unlockedRef.current,
+      pendingSubmit: pendingRef.current,
+    });
+
+    if (action !== "unlock") {
       return;
     }
+
     unlockedRef.current = true;
     onUnlock();
   }

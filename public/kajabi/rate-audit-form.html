@@ -73,6 +73,15 @@
         } catch (error) {
           isAppCtx = false;
         }
+        function sendPending() {
+          parent.postMessage(
+            isAppCtx
+              ? { type: "ledger-rate-audit-form-pending", ctx: "app" }
+              : { type: "ledger-rate-audit-form-pending" },
+            location.origin
+          );
+        }
+        document.addEventListener("submit", sendPending, true);
         function wire() {
           try {
             var form =
@@ -81,18 +90,13 @@
             if (!form) return false;
             if (form.getAttribute("data-ledger-wired") === "1") return true;
             form.setAttribute("data-ledger-wired", "1");
-            form.addEventListener("submit", function (event) {
-              // Run after other submit listeners so blocked invalid submits do not trigger redirect.
-              queueMicrotask(function () {
-                if (event.defaultPrevented) return;
-                parent.postMessage(
-                  isAppCtx
-                    ? { type: "ledger-rate-audit-form-pending", ctx: "app" }
-                    : { type: "ledger-rate-audit-form-pending" },
-                  location.origin
-                );
-              });
-            });
+            form.addEventListener("submit", sendPending);
+            var buttons = form.querySelectorAll(
+              'button[type="submit"], input[type="submit"], .kajabi-form__btn'
+            );
+            for (var i = 0; i < buttons.length; i++) {
+              buttons[i].addEventListener("click", sendPending);
+            }
             return true;
           } catch (error) {
             return false;
