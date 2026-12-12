@@ -87,7 +87,7 @@ export function ResultsDashboard({
     }
   };
 
-  const headerIn = headerInView || reducedMotion;
+  const headerIn = true;
   const top3In = top3InView || reducedMotion;
   const otherIn = otherInView || reducedMotion;
   const unverifiedIn = unverifiedInView || reducedMotion;

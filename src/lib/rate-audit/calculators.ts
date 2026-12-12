@@ -235,9 +235,15 @@ export function calculateMortgageLeak(
   }
 
   const balance = MORTGAGE_BALANCE_BUCKETS[input.balanceBucket].range!;
-  const rate = MORTGAGE_RATE_BUCKETS[input.rateBucket].range!;
+  const rateBucketDef = MORTGAGE_RATE_BUCKETS[input.rateBucket];
+  const rate = rateBucketDef.range!;
+  const threshold = pmms + 0.0075;
+  const comparisonRate = rateBucketDef.isOpenEndedTop
+    ? rate.high
+    : (rate.low + rate.high) / 2;
+  const straddlesThreshold = rate.low < threshold && rate.high >= threshold;
 
-  if (rate.low < pmms + 0.0075) {
+  if (comparisonRate < threshold && !straddlesThreshold) {
     return {
       id: "mortgage",
       category: "rate_math",
@@ -246,7 +252,7 @@ export function calculateMortgageLeak(
       usedFallback: false,
       benchmarkIds,
       flags: { locked_door: true },
-      mathSummary: `Rate (${formatPercent(rate.low)}–${formatPercent(rate.high)}) is below PMMS + 0.75% (${formatPercent(pmms + 0.0075)}) — Locked Door Verified ($0 leak).`,
+      mathSummary: `Rate (${formatPercent(rate.low)}–${formatPercent(rate.high)}) is below PMMS + 0.75% (${formatPercent(threshold)}) — Locked Door Verified ($0 leak).`,
     };
   }
 
@@ -269,7 +275,12 @@ export function calculateMortgageLeak(
     high: range.high,
     usedFallback: false,
     benchmarkIds,
-    flags: range.high > 0 ? { open_window: true } : { locked_door: true },
+    flags:
+      range.high > 0
+        ? straddlesThreshold
+          ? { open_window: true, worthALook: true }
+          : { open_window: true }
+        : { locked_door: true },
     mathSummary: `Same-term (n=300 mo) refi from ${formatPercent(rate.low)}–${formatPercent(rate.high)} to ${formatPercent(pmms)} PMMS minus 2%–3% closing costs over 3–5 yrs = ${formatUsdRange(range.low, range.high)}/yr.`,
   };
 }

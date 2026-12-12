@@ -61,6 +61,11 @@ export function LeakCard({ result, rank }: LeakCardProps) {
                 Locked Door Verified — Keep It
               </span>
             )}
+            {result.flags.worthALook && (
+              <span className="rounded-md border border-[#c8a656]/60 bg-[#c8a656]/15 px-2.5 py-1 text-xs font-semibold text-[#f3d999]">
+                Worth a look
+              </span>
+            )}
             {result.flags.priority_risk_alert && (
               <span className="rounded-md border border-[#c8a656]/60 bg-[#c8a656]/15 px-2.5 py-1 text-xs font-semibold text-[#f3d999]">
                 Priority Risk Alert

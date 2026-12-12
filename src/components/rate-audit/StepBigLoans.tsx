@@ -77,14 +77,14 @@ interface StepBigLoansProps {
   showAuto: boolean;
   showHeloc: boolean;
   showStudentLoans: boolean;
-  mortgage: MortgageInput;
-  auto: AutoLoanInput;
-  heloc: HelocInput;
-  studentLoans: StudentLoanInput;
-  onChangeMortgage: (next: MortgageInput) => void;
-  onChangeAuto: (next: AutoLoanInput) => void;
-  onChangeHeloc: (next: HelocInput) => void;
-  onChangeStudentLoans: (next: StudentLoanInput) => void;
+  mortgage: Partial<MortgageInput>;
+  auto: Partial<AutoLoanInput>;
+  heloc: Partial<HelocInput>;
+  studentLoans: Partial<StudentLoanInput>;
+  onChangeMortgage: (next: Partial<MortgageInput>) => void;
+  onChangeAuto: (next: Partial<AutoLoanInput>) => void;
+  onChangeHeloc: (next: Partial<HelocInput>) => void;
+  onChangeStudentLoans: (next: Partial<StudentLoanInput>) => void;
   onQuestionSelect?: (questionKey: string) => void;
 }
 

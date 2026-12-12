@@ -88,7 +88,6 @@ export function RateAuditEmailGate({
           ref={iframeRef}
           src={GATE_IFRAME_SRC}
           title="Unlock your Money Leak report"
-          loading="lazy"
           height={height}
           onLoad={handleLoad}
           className="block w-full border-0"
