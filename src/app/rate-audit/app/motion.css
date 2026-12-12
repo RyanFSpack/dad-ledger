@@ -78,6 +78,14 @@
   animation: countupGlow 700ms ease-out forwards;
 }
 
+.wizard-action-bar {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 16px);
+}
+
+.wizard-main-pad {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 120px);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .progress-bar-fill {
     transition: none !important;
@@ -118,6 +126,14 @@
 }
 
 @media print {
+  .wizard-action-bar {
+    display: none !important;
+  }
+
+  .wizard-main-pad {
+    padding-bottom: 0 !important;
+  }
+
   .progress-bar-fill,
   .reveal-section > *,
   .reveal-section.in > *,

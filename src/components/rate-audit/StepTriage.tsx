@@ -16,7 +16,6 @@ interface StepTriageProps {
   stepLabel?: string;
   selected: TriageItemId[];
   onChange: (next: TriageItemId[]) => void;
-  onStart: () => void;
   onEraseData: () => void;
 }
 
@@ -24,7 +23,6 @@ export function StepTriage({
   stepLabel,
   selected,
   onChange,
-  onStart,
   onEraseData,
 }: StepTriageProps) {
   return (
@@ -56,7 +54,10 @@ export function StepTriage({
       </div>
 
       <header className="space-y-2">
-        <h1 className="font-serif text-3xl font-bold tracking-tight text-[#c8a656] sm:text-4xl">
+        <h1
+          tabIndex={-1}
+          className="font-serif text-3xl font-bold tracking-tight text-[#c8a656] outline-none sm:text-4xl"
+        >
           The Bank of Dad Rate &amp; Bill Check
         </h1>
         <p className="text-base text-[#d4d4d4]">
@@ -75,14 +76,6 @@ export function StepTriage({
           onChange={onChange}
         />
       </div>
-
-      <button
-        type="button"
-        onClick={onStart}
-        className="min-h-[48px] w-full cursor-pointer rounded-lg bg-[#c8a656] px-6 py-3.5 text-base font-bold text-[#1c1c1c] transition-colors hover:bg-[#d6b66b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c8a656]"
-      >
-        Start My 3-Min Check →
-      </button>
 
       <p className="text-xs leading-relaxed text-[#b5b5b5]">
         Educational only — not financial, tax, or investment advice.

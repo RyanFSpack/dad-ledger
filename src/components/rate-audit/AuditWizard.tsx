@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useReducer, useRef } from "react";
+import { useCallback, useEffect, useMemo, useReducer, useRef } from "react";
 import { PrintPlanView } from "@/components/rate-audit/PrintPlanView";
 import { ResultsDashboard } from "@/components/rate-audit/ResultsDashboard";
 import { StepBigLoans } from "@/components/rate-audit/StepBigLoans";
@@ -16,9 +16,11 @@ import {
 } from "@/lib/rate-audit/storage";
 import { useReducedMotion } from "@/lib/rate-audit/useReducedMotion";
 import {
+  AUTO_ADVANCE_DELAY_MS,
   getStepLabelForWizardStep,
   hasBigLoansTriage,
   hasCashOrCardsTriage,
+  shouldAutoAdvanceStep,
   type WizardStep,
 } from "@/lib/rate-audit/wizard";
 import type {
@@ -178,6 +180,22 @@ export function AuditWizard() {
   const headerRef = useRef<HTMLElement | null>(null);
   const mainRef = useRef<HTMLElement | null>(null);
   const prevStepRef = useRef<WizardStep>(state.step);
+  const autoAdvanceTimerRef = useRef<number | null>(null);
+  const touchedQuestionsRef = useRef<Set<string>>(new Set());
+  const isAdvancingRef = useRef(false);
+
+  const clearAutoAdvance = useCallback(() => {
+    if (autoAdvanceTimerRef.current !== null) {
+      window.clearTimeout(autoAdvanceTimerRef.current);
+      autoAdvanceTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      clearAutoAdvance();
+    };
+  }, [clearAutoAdvance]);
 
   useEffect(() => {
     const stored = loadAuditState();
@@ -197,6 +215,9 @@ export function AuditWizard() {
       return;
     }
     prevStepRef.current = state.step;
+    clearAutoAdvance();
+    touchedQuestionsRef.current = new Set();
+    isAdvancingRef.current = false;
 
     const rafId = window.requestAnimationFrame(() => {
       const mainEl = mainRef.current;
@@ -213,10 +234,18 @@ export function AuditWizard() {
         top: targetTop,
         behavior: reducedMotion ? "auto" : "smooth",
       });
+
+      const heading = mainEl.querySelector("h1");
+      if (heading instanceof HTMLElement) {
+        if (!heading.hasAttribute("tabindex")) {
+          heading.setAttribute("tabindex", "-1");
+        }
+        heading.focus({ preventScroll: true });
+      }
     });
 
     return () => window.cancelAnimationFrame(rafId);
-  }, [state.step, reducedMotion]);
+  }, [state.step, reducedMotion, clearAutoAdvance]);
 
   const triage = state.input.triage;
   const hasCashOrCards = hasCashOrCardsTriage(triage);
@@ -352,6 +381,98 @@ export function AuditWizard() {
     }
   };
 
+  const requiredQuestionKeys = useMemo<string[]>(() => {
+    if (state.step === 1) {
+      const keys: string[] = [];
+      if (triage.includes("savings")) {
+        keys.push("savings.balance", "savings.location");
+      }
+      if (triage.includes("credit_cards")) {
+        keys.push("cc.balance");
+        const ccBal = state.input.creditCards?.balanceBucket ?? "0";
+        if (ccBal !== "0") {
+          keys.push("cc.apr");
+        }
+      }
+      return keys;
+    }
+    if (state.step === 2) {
+      const keys: string[] = [];
+      if (triage.includes("mortgage")) {
+        keys.push("mortgage.balance", "mortgage.rate");
+      }
+      if (triage.includes("auto")) {
+        keys.push("auto.balance", "auto.apr");
+      }
+      if (triage.includes("heloc")) {
+        keys.push("heloc.balance", "heloc.rate");
+      }
+      if (triage.includes("student_loans")) {
+        keys.push("student.balance", "student.type", "student.apr");
+      }
+      return keys;
+    }
+    if (state.step === 3) {
+      return [
+        "insurance.shopped",
+        "insurance.spend",
+        "wireless.lines",
+        "wireless.cell",
+        "wireless.internet",
+        "subscriptions.count",
+      ];
+    }
+    return [];
+  }, [state.step, triage, state.input.creditCards?.balanceBucket]);
+
+  const handleManualNext = () => {
+    clearAutoAdvance();
+    if (isAdvancingRef.current) {
+      return;
+    }
+    isAdvancingRef.current = true;
+    goNextFrom(state.step);
+  };
+
+  const handleManualBack = () => {
+    clearAutoAdvance();
+    if (isAdvancingRef.current) {
+      return;
+    }
+    isAdvancingRef.current = true;
+    goBackFrom(state.step);
+  };
+
+  const handleQuestionSelect = (questionKey: string) => {
+    clearAutoAdvance();
+    touchedQuestionsRef.current.add(questionKey);
+
+    const isComplete =
+      requiredQuestionKeys.length > 0 &&
+      requiredQuestionKeys.every((key) => touchedQuestionsRef.current.has(key));
+
+    if (
+      !shouldAutoAdvanceStep({
+        step: state.step,
+        selectionMode: "single",
+        isComplete,
+      }) ||
+      isAdvancingRef.current
+    ) {
+      return;
+    }
+
+    const fromStep = state.step;
+    autoAdvanceTimerRef.current = window.setTimeout(() => {
+      autoAdvanceTimerRef.current = null;
+      if (isAdvancingRef.current) {
+        return;
+      }
+      isAdvancingRef.current = true;
+      goNextFrom(fromStep);
+    }, AUTO_ADVANCE_DELAY_MS);
+  };
+
   return (
     <>
       {state.step > 0 && (
@@ -366,7 +487,12 @@ export function AuditWizard() {
         />
       )}
 
-      <main ref={mainRef} className="mx-auto max-w-2xl px-4 py-6 sm:py-10">
+      <main
+        ref={mainRef}
+        className={`mx-auto max-w-2xl px-4 pt-6 sm:pt-10 ${
+          state.step < 4 ? "wizard-main-pad" : "pb-6 sm:pb-10"
+        }`}
+      >
         <div
           key={state.step}
           className={reducedMotion || state.step === 4 ? undefined : "step-enter"}
@@ -376,7 +502,6 @@ export function AuditWizard() {
               stepLabel={stepLabel}
               selected={state.input.triage}
               onChange={(triage) => dispatch({ type: "SET_TRIAGE", triage })}
-              onStart={() => goNextFrom(0)}
               onEraseData={handleErase}
             />
           )}
@@ -394,8 +519,7 @@ export function AuditWizard() {
               onChangeCreditCards={(creditCards) =>
                 dispatch({ type: "SET_CREDIT_CARDS", creditCards })
               }
-              onBack={() => goBackFrom(1)}
-              onNext={() => goNextFrom(1)}
+              onQuestionSelect={handleQuestionSelect}
             />
           )}
 
@@ -418,8 +542,7 @@ export function AuditWizard() {
               onChangeStudentLoans={(studentLoans) =>
                 dispatch({ type: "SET_STUDENT_LOANS", studentLoans })
               }
-              onBack={() => goBackFrom(2)}
-              onNext={() => goNextFrom(2)}
+              onQuestionSelect={handleQuestionSelect}
             />
           )}
 
@@ -438,8 +561,7 @@ export function AuditWizard() {
               onChangeSubscriptions={(subscriptions) =>
                 dispatch({ type: "SET_SUBSCRIPTIONS", subscriptions })
               }
-              onBack={() => goBackFrom(3)}
-              onNext={() => goNextFrom(3)}
+              onQuestionSelect={handleQuestionSelect}
             />
           )}
 
@@ -457,6 +579,35 @@ export function AuditWizard() {
           )}
         </div>
       </main>
+
+      {state.step < 4 && (
+        <div className="wizard-action-bar fixed inset-x-0 bottom-0 z-40 border-t border-[#333333] bg-[#1c1c1c]/95 pt-3 backdrop-blur print:hidden">
+          <div className="mx-auto flex max-w-2xl gap-3 px-4">
+            {state.step > 0 && (
+              <button
+                type="button"
+                onClick={handleManualBack}
+                className="min-h-[56px] min-w-[48px] flex-1 cursor-pointer rounded-lg border border-[#333333] bg-[#262626] px-5 py-3 text-base font-semibold text-[#f5f5f5] hover:border-[#c8a656] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c8a656]"
+              >
+                Back
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={handleManualNext}
+              className={`min-h-[56px] min-w-[48px] cursor-pointer rounded-lg bg-[#c8a656] px-6 py-3 text-base font-bold text-[#1c1c1c] transition-colors hover:bg-[#d6b66b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c8a656] ${
+                state.step > 0 ? "flex-[2]" : "w-full"
+              }`}
+            >
+              {state.step === 0
+                ? "Start My 3-Min Check →"
+                : state.step === 3
+                  ? "See Your Bank of Dad Plan →"
+                  : "Continue →"}
+            </button>
+          </div>
+        </div>
+      )}
     </>
   );
 }

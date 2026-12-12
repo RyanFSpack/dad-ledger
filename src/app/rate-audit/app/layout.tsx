@@ -1,7 +1,14 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "./motion.css";
 import "./print.css";
+
+export const viewport: Viewport = {
+  viewportFit: "cover",
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#1c1c1c",
+};
 
 export const metadata: Metadata = {
   title: "The Bank of Dad Rate & Bill Check",

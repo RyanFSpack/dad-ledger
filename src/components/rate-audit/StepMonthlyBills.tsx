@@ -67,8 +67,7 @@ interface StepMonthlyBillsProps {
   onChangeInsurance: (next: InsuranceInput) => void;
   onChangeWirelessInternet: (next: WirelessInternetInput) => void;
   onChangeSubscriptions: (next: SubscriptionsInput) => void;
-  onBack: () => void;
-  onNext: () => void;
+  onQuestionSelect?: (questionKey: string) => void;
 }
 
 export function StepMonthlyBills({
@@ -79,13 +78,15 @@ export function StepMonthlyBills({
   onChangeInsurance,
   onChangeWirelessInternet,
   onChangeSubscriptions,
-  onBack,
-  onNext,
+  onQuestionSelect,
 }: StepMonthlyBillsProps) {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="font-serif text-2xl font-bold text-[#c8a656]">
+        <h1
+          tabIndex={-1}
+          className="font-serif text-2xl font-bold text-[#c8a656] outline-none"
+        >
           Monthly Bills &amp; Loyalty Tax
         </h1>
       </header>
@@ -100,9 +101,10 @@ export function StepMonthlyBills({
           label="Years since shopped"
           options={INSURANCE_SHOPPED_OPTIONS}
           value={insurance.yearsSinceShopped}
-          onChange={(yearsSinceShopped) =>
-            onChangeInsurance({ ...insurance, yearsSinceShopped })
-          }
+          onChange={(yearsSinceShopped) => {
+            onChangeInsurance({ ...insurance, yearsSinceShopped });
+            onQuestionSelect?.("insurance.shopped");
+          }}
         />
         <ChipSelector
           mode="single"
@@ -110,9 +112,10 @@ export function StepMonthlyBills({
           label="Monthly spend"
           options={INSURANCE_MONTHLY_OPTIONS}
           value={insurance.monthlySpendBucket}
-          onChange={(monthlySpendBucket) =>
-            onChangeInsurance({ ...insurance, monthlySpendBucket })
-          }
+          onChange={(monthlySpendBucket) => {
+            onChangeInsurance({ ...insurance, monthlySpendBucket });
+            onQuestionSelect?.("insurance.spend");
+          }}
         />
       </section>
 
@@ -126,9 +129,10 @@ export function StepMonthlyBills({
           label="Lines"
           options={WIRELESS_LINES_OPTIONS}
           value={wirelessInternet.lines}
-          onChange={(lines) =>
-            onChangeWirelessInternet({ ...wirelessInternet, lines })
-          }
+          onChange={(lines) => {
+            onChangeWirelessInternet({ ...wirelessInternet, lines });
+            onQuestionSelect?.("wireless.lines");
+          }}
         />
         <ChipSelector
           mode="single"
@@ -136,9 +140,10 @@ export function StepMonthlyBills({
           label="Monthly Cell"
           options={WIRELESS_MONTHLY_OPTIONS}
           value={wirelessInternet.cellMonthlyBucket}
-          onChange={(cellMonthlyBucket) =>
-            onChangeWirelessInternet({ ...wirelessInternet, cellMonthlyBucket })
-          }
+          onChange={(cellMonthlyBucket) => {
+            onChangeWirelessInternet({ ...wirelessInternet, cellMonthlyBucket });
+            onQuestionSelect?.("wireless.cell");
+          }}
         />
         <ChipSelector
           mode="single"
@@ -146,12 +151,13 @@ export function StepMonthlyBills({
           label="Monthly Internet"
           options={INTERNET_MONTHLY_OPTIONS}
           value={wirelessInternet.internetMonthlyBucket}
-          onChange={(internetMonthlyBucket) =>
+          onChange={(internetMonthlyBucket) => {
             onChangeWirelessInternet({
               ...wirelessInternet,
               internetMonthlyBucket,
-            })
-          }
+            });
+            onQuestionSelect?.("wireless.internet");
+          }}
         />
       </section>
 
@@ -165,26 +171,12 @@ export function StepMonthlyBills({
           label="Rough count of recurring services"
           options={SUBSCRIPTION_OPTIONS}
           value={subscriptions.countBucket}
-          onChange={(countBucket) => onChangeSubscriptions({ countBucket })}
+          onChange={(countBucket) => {
+            onChangeSubscriptions({ countBucket });
+            onQuestionSelect?.("subscriptions.count");
+          }}
         />
       </section>
-
-      <div className="flex gap-3">
-        <button
-          type="button"
-          onClick={onBack}
-          className="min-h-[48px] min-w-[48px] flex-1 cursor-pointer rounded-lg border border-[#333333] bg-[#262626] px-5 py-3 text-base font-semibold text-[#f5f5f5] hover:border-[#c8a656] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c8a656]"
-        >
-          Back
-        </button>
-        <button
-          type="button"
-          onClick={onNext}
-          className="min-h-[48px] min-w-[48px] flex-[2] cursor-pointer rounded-lg bg-[#c8a656] px-6 py-3 text-base font-bold text-[#1c1c1c] hover:bg-[#d6b66b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c8a656]"
-        >
-          See Your Bank of Dad Plan →
-        </button>
-      </div>
     </div>
   );
 }
