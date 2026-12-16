@@ -1,0 +1,165 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  getAllYouTubeVideos,
+  isShortTitle,
+  mergeYouTubeArchive,
+  youtubeArchive,
+} from "@/lib/video-archive";
+
+function buildAtomFeed(
+  entries: Array<{ id: string; title: string; published: string }>,
+): string {
+  const items = entries
+    .map(
+      (entry) => `
+  <entry>
+    <yt:videoId>${entry.id}</yt:videoId>
+    <title>${entry.title}</title>
+    <link rel="alternate" href="https://www.youtube.com/watch?v=${entry.id}" />
+    <published>${entry.published}</published>
+  </entry>`,
+    )
+    .join("");
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns="http://www.w3.org/2005/Atom">
+  ${items}
+</feed>`;
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+describe("youtubeArchive catalog", () => {
+  it("contains all 113 videos (24 long-form, 89 shorts) and required Ep19/recent IDs", () => {
+    expect(youtubeArchive).toHaveLength(113);
+    expect(youtubeArchive.filter((v) => !v.is_short)).toHaveLength(24);
+    expect(youtubeArchive.filter((v) => v.is_short)).toHaveLength(89);
+
+    const ids = new Set(youtubeArchive.map((v) => v.id));
+    for (const requiredId of [
+      "eY425SxglvE",
+      "WSZHol64AIk",
+      "75C4tThfx0s",
+      "rTik7d6BTuU",
+      "ENQJ9AR2GAw",
+      "SvZRy_vgaVQ",
+    ]) {
+      expect(ids.has(requiredId)).toBe(true);
+    }
+  });
+});
+
+describe("isShortTitle", () => {
+  it("matches #short case-insensitively", () => {
+    expect(isShortTitle("Quick tip #short")).toBe(true);
+    expect(isShortTitle("Quick tip #Shorts")).toBe(true);
+    expect(isShortTitle("Quick tip #SHORTS")).toBe(true);
+    expect(isShortTitle("Full episode title")).toBe(false);
+  });
+});
+
+describe("mergeYouTubeArchive", () => {
+  it("dedupes by id when RSS and archive overlap, preferring RSS title/publishedAt and archive is_short", () => {
+    const merged = mergeYouTubeArchive(youtubeArchive, [
+      {
+        id: "eY425SxglvE",
+        title: "Updated Live Title #shorts",
+        url: "https://www.youtube.com/watch?v=eY425SxglvE",
+        publishedAt: "2026-12-16T19:00:00Z",
+        thumbnailUrl: "https://i.ytimg.com/vi/eY425SxglvE/hqdefault.jpg",
+      },
+    ]);
+
+    expect(merged).toHaveLength(youtubeArchive.length);
+    const updated = merged.find((v) => v.id === "eY425SxglvE");
+    expect(updated?.title).toBe("Updated Live Title #shorts");
+    expect(updated?.publishedAt).toBe("2026-12-16T19:00:00Z");
+    expect(updated?.isShort).toBe(false);
+  });
+
+  it("keeps every archive item when RSS returns 15 items and includes RSS-only new IDs", () => {
+    const overlapping13 = youtubeArchive.slice(0, 13).map((entry) => ({
+      id: entry.id,
+      title: entry.title,
+      url: `https://www.youtube.com/watch?v=${entry.id}`,
+      publishedAt: entry.published_at,
+      thumbnailUrl: `https://i.ytimg.com/vi/${entry.id}/hqdefault.jpg`,
+    }));
+
+    const rss15 = [
+      {
+        id: "newLongEp999",
+        title: "Ep 20: Brand New Long Episode",
+        url: "https://www.youtube.com/watch?v=newLongEp999",
+        publishedAt: "2026-12-17T18:00:00Z",
+        thumbnailUrl: "https://i.ytimg.com/vi/newLongEp999/hqdefault.jpg",
+      },
+      {
+        id: "newShort999",
+        title: "Brand New Short #Shorts",
+        url: "https://www.youtube.com/watch?v=newShort999",
+        publishedAt: "2026-12-17T17:00:00Z",
+        thumbnailUrl: "https://i.ytimg.com/vi/newShort999/hqdefault.jpg",
+      },
+      ...overlapping13,
+    ];
+
+    const merged = mergeYouTubeArchive(youtubeArchive, rss15);
+    expect(merged).toHaveLength(youtubeArchive.length + 2);
+
+    const mergedIds = new Set(merged.map((v) => v.id));
+    for (const entry of youtubeArchive) {
+      expect(mergedIds.has(entry.id)).toBe(true);
+    }
+
+    const newLong = merged.find((v) => v.id === "newLongEp999");
+    const newShort = merged.find((v) => v.id === "newShort999");
+    expect(newLong?.isShort).toBe(false);
+    expect(newShort?.isShort).toBe(true);
+    expect(merged[0]?.id).toBe("newLongEp999");
+  });
+});
+
+describe("getAllYouTubeVideos with mocked RSS fetch", () => {
+  it("merges live RSS items and archive items when fetch succeeds", async () => {
+    const atomXml = buildAtomFeed([
+      {
+        id: "rssOnly1234",
+        title: "Live RSS Upload #short",
+        published: "2026-12-18T12:00:00Z",
+      },
+      {
+        id: "eY425SxglvE",
+        title: "Tesla's Europe FSD Vote: Why the Stock Barely Moved",
+        published: "2026-12-16T18:03:05Z",
+      },
+    ]);
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(atomXml, { status: 200 })),
+    );
+
+    const videos = await getAllYouTubeVideos();
+    expect(videos).toHaveLength(youtubeArchive.length + 1);
+    expect(videos[0]?.id).toBe("rssOnly1234");
+    expect(videos[0]?.isShort).toBe(true);
+  });
+
+  it("returns the full archive when RSS fetch fails", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        throw new Error("Network error");
+      }),
+    );
+
+    const videos = await getAllYouTubeVideos();
+    expect(videos).toHaveLength(youtubeArchive.length);
+    expect(videos[0]?.id).toBe("eY425SxglvE");
+    expect(videos[videos.length - 1]?.id).toBe("SvZRy_vgaVQ");
+  });
+});

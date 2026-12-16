@@ -9,7 +9,7 @@ import {
   buildVideoObjectSchema,
   serializeJsonLd,
 } from "@/lib/episode-schema";
-import { getYouTubeVideos } from "@/lib/feeds";
+import { getAllYouTubeVideos } from "@/lib/video-archive";
 import { formatPublishedDate } from "@/lib/format";
 import { pageMeta } from "@/lib/metadata";
 import { site } from "@/lib/site";
@@ -17,7 +17,7 @@ import { site } from "@/lib/site";
 export const revalidate = 3600;
 
 export async function generateStaticParams() {
-  const videos = await getYouTubeVideos();
+  const videos = await getAllYouTubeVideos();
   return videos.map((video) => ({ slug: video.id }));
 }
 
@@ -27,7 +27,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const videos = await getYouTubeVideos();
+  const videos = await getAllYouTubeVideos();
   const video = videos.find((item) => item.id === slug);
   if (!video) {
     return { title: "Not found" };
@@ -56,7 +56,7 @@ export default async function EpisodePage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const videos = await getYouTubeVideos();
+  const videos = await getAllYouTubeVideos();
   const video = videos.find((item) => item.id === slug);
   if (!video) {
     notFound();
