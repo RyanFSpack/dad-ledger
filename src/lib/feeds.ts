@@ -69,6 +69,7 @@ async function fetchXml(url: string): Promise<string | null> {
         accept: "application/atom+xml, application/rss+xml, application/xml, text/xml",
       },
       next: { revalidate: FEED_REVALIDATE_SECONDS },
+      signal: AbortSignal.timeout(5000),
     });
     if (!response.ok) {
       return null;

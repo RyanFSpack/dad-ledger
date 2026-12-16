@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getPosts } from "@/lib/blog";
-import { getYouTubeVideos } from "@/lib/feeds";
+import { getAllYouTubeVideos } from "@/lib/video-archive";
 import { canonicalUrl } from "@/lib/site-url";
 
 function parsePublishedDate(value: string): Date | undefined {
@@ -13,9 +13,9 @@ function parsePublishedDate(value: string): Date | undefined {
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const posts = getPosts();
-  let videos: Awaited<ReturnType<typeof getYouTubeVideos>> = [];
+  let videos: Awaited<ReturnType<typeof getAllYouTubeVideos>> = [];
   try {
-    videos = await getYouTubeVideos();
+    videos = await getAllYouTubeVideos();
   } catch {
     videos = [];
   }
