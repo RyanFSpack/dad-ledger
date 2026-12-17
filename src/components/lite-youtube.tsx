@@ -10,9 +10,10 @@ export function LiteYouTube({
 }: {
   id: string;
   title: string;
-  thumbnailUrl: string;
+  thumbnailUrl?: string;
 }) {
   const [playing, setPlaying] = useState(false);
+  const poster = thumbnailUrl ?? `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 
   return (
     <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-line bg-ink">
@@ -32,7 +33,7 @@ export function LiteYouTube({
           className="group relative block h-full w-full cursor-pointer"
         >
           <Image
-            src={thumbnailUrl}
+            src={poster}
             alt=""
             width={480}
             height={360}

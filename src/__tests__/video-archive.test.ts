@@ -33,13 +33,23 @@ afterEach(() => {
 });
 
 describe("youtubeArchive catalog", () => {
-  it("contains all 113 videos (24 long-form, 89 shorts) and required Ep19/recent IDs", () => {
-    expect(youtubeArchive).toHaveLength(113);
-    expect(youtubeArchive.filter((v) => !v.is_short)).toHaveLength(24);
+  it("contains all 114 videos (25 long-form, 89 shorts) and required Ep19/Ep20 IDs", () => {
+    expect(youtubeArchive).toHaveLength(114);
+    expect(youtubeArchive.filter((v) => !v.is_short)).toHaveLength(25);
     expect(youtubeArchive.filter((v) => v.is_short)).toHaveLength(89);
+
+    const ep20 = youtubeArchive.find((entry) => entry.id === "qTmoYc8J_00");
+    expect(ep20).toEqual({
+      id: "qTmoYc8J_00",
+      title: "Dads: Claim This Before Elon's SpaceX Shares Drop",
+      published_at: "2026-12-17T15:37:00Z",
+      duration_seconds: 797,
+      is_short: false,
+    });
 
     const ids = new Set(youtubeArchive.map((v) => v.id));
     for (const requiredId of [
+      "qTmoYc8J_00",
       "eY425SxglvE",
       "WSZHol64AIk",
       "75C4tThfx0s",
@@ -159,7 +169,7 @@ describe("getAllYouTubeVideos with mocked RSS fetch", () => {
 
     const videos = await getAllYouTubeVideos();
     expect(videos).toHaveLength(youtubeArchive.length);
-    expect(videos[0]?.id).toBe("eY425SxglvE");
+    expect(videos[0]?.id).toBe("qTmoYc8J_00");
     expect(videos[videos.length - 1]?.id).toBe("SvZRy_vgaVQ");
   });
 });

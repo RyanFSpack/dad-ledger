@@ -9,7 +9,7 @@ import { site } from "@/lib/site";
 export const metadata: Metadata = pageMeta({
   title: "Blog",
   description:
-    "Writing from The Dad Ledger. Essays will be listed here as they are published.",
+    "Reference essays from The Dad Ledger on money, markets, and the household.",
   path: "/blog",
 });
 
@@ -21,7 +21,11 @@ export default function BlogPage() {
       <PageIntro
         kicker="Writing"
         title="Blog"
-        lede="Essays from The Dad Ledger will be listed here. The films and the podcast are already up."
+        lede={
+          posts.length > 0
+            ? "Reference essays from The Dad Ledger, with the dates, numbers, and sources behind the episodes."
+            : "Essays from The Dad Ledger will be listed here. The films and the podcast are already up."
+        }
       />
       {posts.length > 0 ? (
         <ul className="mt-12 divide-y divide-line border-y border-line">
