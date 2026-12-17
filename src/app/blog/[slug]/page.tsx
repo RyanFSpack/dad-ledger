@@ -1,9 +1,47 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
+import { LiteYouTube } from "@/components/lite-youtube";
 import { getPost, getPosts } from "@/lib/blog";
 import { formatPublishedDate } from "@/lib/format";
 import { canonicalUrl } from "@/lib/site-url";
+
+type MdNode = {
+  type: string;
+  tagName?: string;
+  name?: string;
+  properties?: { className?: string[] };
+  children?: MdNode[];
+};
+
+function rehypeWrapTables() {
+  return (tree: MdNode) => {
+    wrapTables(tree);
+  };
+}
+
+function wrapTables(node: MdNode) {
+  if (!node.children) {
+    return;
+  }
+
+  node.children = node.children.map((child) => {
+    wrapTables(child);
+    if (child.type === "mdxJsxFlowElement" && child.name === "table") {
+      return {
+        type: "element",
+        tagName: "div",
+        properties: { className: ["blog-table-scroll"] },
+        children: [child],
+      };
+    }
+    return child;
+  });
+}
+
+const mdxComponents = {
+  LiteYouTube,
+};
 
 export const dynamicParams = false;
 
@@ -65,9 +103,13 @@ export default async function BlogPostPage({
       <div className="prose mt-8 text-lg leading-relaxed">
         <MDXRemote
           source={post.content}
+          components={mdxComponents}
           options={{
             blockJS: false,
             blockDangerousJS: true,
+            mdxOptions: {
+              rehypePlugins: [rehypeWrapTables],
+            },
           }}
         />
       </div>
