@@ -27,6 +27,68 @@ export type EpisodeDetails = {
 
 // Keyed by YouTube video id (e.g. "dQw4w9WgXcQ").
 export const episodeDetails: Record<string, EpisodeDetails> = {
+  "lI5PNVuKODM": {
+    directAnswer: "On Tuesday, December 22, 2026, SpaceX caught Ship 43 with the Starbase launch tower, about 22.5 hours after liftoff and one day after the same tower caught Booster 23. SpaceX posted: \"This flight marks the first time an orbital launch vehicle was fully recovered back on the launch pad.\" The ship is the harder half to reuse, and the next test is turnaround: how fast the same hardware can fly again.",
+    keyNumbers: [
+      {
+        label: "Ship 43 catch",
+        value: "Tuesday, December 22, 2026, about 12:45 PM MT",
+        note: "SpaceX: \"Mechazilla catches Starship!\"",
+      },
+      {
+        label: "Time from liftoff",
+        value: "About 22.5 hours",
+        note: "Broadcast clock about T+ 22:31:31 at the catch",
+      },
+      {
+        label: "Liftoff",
+        value: "Monday, December 21, 2026, 2:14 PM MT",
+        note: "Starbase",
+      },
+      {
+        label: "Booster 23 catch",
+        value: "About 6.5 minutes after liftoff",
+        note: "Monday, December 21, 2026",
+      },
+      {
+        label: "Time in orbit before return",
+        value: "About 21 hours",
+      },
+      {
+        label: "Payload delivered Monday",
+        value: "24 Starlink V3 satellites",
+        note: "1 terabit of capacity each, per SpaceX",
+      },
+      {
+        label: "Turnaround",
+        value: "Not yet proven",
+        note: "How fast the same hardware can fly again",
+      },
+    ],
+    asOf: "2026-12-22",
+    sources: [
+      {
+        label: "SpaceX on X, \"Mechazilla catches Starship!\" (December 22, 2026)",
+        url: "https://x.com/SpaceX/status/2135462114399494413",
+      },
+      {
+        label: "SpaceX on X, first full recovery of an orbital launch vehicle back on the launch pad (December 22, 2026)",
+        url: "https://x.com/SpaceX/status/2135462210201907359",
+      },
+      {
+        label: "SpaceX on X, \"Starship is reentering Earth's atmosphere\" (December 22, 2026)",
+        url: "https://x.com/SpaceX/status/2135456917824696570",
+      },
+      {
+        label: "SpaceX on X, banking maneuver and final approach (December 22, 2026)",
+        url: "https://x.com/SpaceX/status/2135461413741011085",
+      },
+      {
+        label: "SpaceX on X, booster moved from the pad overnight (December 22, 2026)",
+        url: "https://x.com/SpaceX/status/2135446949251985744",
+      },
+    ],
+  },
   "0l-u4Hmyudk": {
     directAnswer: "Elon Musk wrote that he sees a path to SpaceX being worth \"orders of magnitude\" more than the current Earth economy. At 100x world GDP (about $12.8 quadrillion), 2 shares of SpaceX worth $308 today would equal about $1,885,033, before dilution. That's a best-case thought experiment, not a family financial plan. At 7% a year, 2 shares plus $25 a month reaches about $11,809 in 18 years and about $32,844 in 30 years. Illustrative math only, not financial advice.",
     keyNumbers: [
