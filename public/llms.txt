@@ -35,6 +35,9 @@ The XML sitemap is at https://www.dadledger.com/sitemap.xml
 
 ## Recent essays
 
+- [The 1929 Crash and the 3 Money Rules That Survived](https://www.dadledger.com/blog/1929-crash-three-money-rules): Cash buffer, high-interest leverage, and steady ownership after 1929.
+- [The $100,000 Silent Tax](https://www.dadledger.com/blog/100k-silent-tax-money-leaks): Car payments, card interest, insurance creep, idle cash, and a 15-minute audit.
+- [Raise a Builder](https://www.dadledger.com/blog/raise-a-builder-spacex-ownership-part-3): Launch Night ritual, age-by-age questions, and four low-cost builder tracks.
 - [Your Kid Owns SpaceX Now](https://www.dadledger.com/blog/your-kid-owns-spacex-now-2-shares): 2 SpaceX shares in claimed Trump Accounts, holding rule, and illustrative compounding math.
 - [If SpaceX Hit 100x World GDP](https://www.dadledger.com/blog/spacex-100x-world-gdp-compounding): Thought experiment plus the grounded $25-a-month habit. Illustrative math only.
 - [SpaceX Shares and the Trump Accounts app](https://www.dadledger.com/blog/spacex-shares-trump-accounts-app): December 16, 2026 lock-up waiver and claiming steps.
@@ -44,6 +47,9 @@ The XML sitemap is at https://www.dadledger.com/sitemap.xml
 
 ## Recent episodes
 
+- [The 1929 Mistake](https://www.dadledger.com/episodes/-UKjPJjOPrQ): Margin, cash buffers, and the three money rules that survived.
+- [The $100,000 Silent Tax](https://www.dadledger.com/episodes/boU_vijyLLg): Quiet money leaks and a 15-minute dad audit.
+- [Raise a Builder](https://www.dadledger.com/episodes/pV_wdU7o1FU): SpaceX ownership Part 3, Launch Night, and builder tracks.
 - [Ship Came Home](https://www.dadledger.com/episodes/lI5PNVuKODM): Ship 43 catch on December 22, 2026.
 - [If SpaceX Hit 100x World GDP](https://www.dadledger.com/episodes/0l-u4Hmyudk): Moonshot math and compounding habit.
 - [Booster Catch](https://www.dadledger.com/episodes/cKBjxCr8Rgc): Flight 16 booster catch on December 21, 2026.

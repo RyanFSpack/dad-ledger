@@ -195,6 +195,42 @@ export const blogPostFaqs: Record<string, FaqItem[]> = {
         "SpaceX posted: \"This flight marks the first time an orbital launch vehicle was fully recovered back on the launch pad.\"",
     },
   ],
+  "raise-a-builder-spacex-ownership-part-3": [
+    {
+      question: "Will 2 SpaceX shares make a child rich on their own?",
+      answer:
+        "No. Your child's 2 SpaceX shares in a Trump Account, with a certificate value of $308, won't make them rich on their own, and that's the point. What they can do is flip a switch from passive consumer to hands-on owner and builder.",
+    },
+    {
+      question: "What is Launch Night?",
+      answer:
+        "Launch Night is a 20-minute quarterly ritual, or a session around any launch worth watching. A replay works if there's no live launch. The episode also gives questions for ages 5-8, 9-12 and 13-17, a failure debrief, four low-cost builder tracks and five rules for a builder's home.",
+    },
+  ],
+  "100k-silent-tax-money-leaks": [
+    {
+      question: "What is the silent tax?",
+      answer:
+        "The \"silent tax\" isn't a government tax. It's the wealth your family never builds, because ordinary bills quietly take the money first.",
+    },
+    {
+      question: "What is the average new-car loan payment?",
+      answer:
+        "The average new-car loan payment is $773 a month (Experian, Q3 2026). Invested monthly for 10 years at an illustrative 7%, it could grow to about $133,795. Not financial advice.",
+    },
+  ],
+  "1929-crash-three-money-rules": [
+    {
+      question: "How could an ordinary American buy stock in the late 1920s?",
+      answer:
+        "In the late 1920s, an ordinary American could buy stock by putting down typically just 10% of the price and borrowing the rest. Then the Dow fell 89% from its peak.",
+    },
+    {
+      question: "What three money rules survived from 1929?",
+      answer:
+        "The three rules that survived, as Dad Ledger principles, are: keep a cash buffer, avoid high-interest leverage, and own steadily. Past market history is not a prediction; not financial advice.",
+    },
+  ],
 };
 
 export const episodeFaqs: Record<string, FaqItem[]> = {
@@ -204,4 +240,7 @@ export const episodeFaqs: Record<string, FaqItem[]> = {
   LOO2gwvVM_E: blogPostFaqs["starship-flight-16-double-catch-flywheel"],
   cKBjxCr8Rgc: blogPostFaqs["starship-flight-16-booster-catch"],
   lI5PNVuKODM: blogPostFaqs["starship-flight-16-ship-43-double-catch"],
+  pV_wdU7o1FU: blogPostFaqs["raise-a-builder-spacex-ownership-part-3"],
+  boU_vijyLLg: blogPostFaqs["100k-silent-tax-money-leaks"],
+  "-UKjPJjOPrQ": blogPostFaqs["1929-crash-three-money-rules"],
 };
