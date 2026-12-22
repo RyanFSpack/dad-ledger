@@ -4,6 +4,10 @@ import { notFound } from "next/navigation";
 import { LiteYouTube } from "@/components/lite-youtube";
 import { episodeDetails } from "@/data/episode-details";
 import {
+  isSpacexRelatedEpisode,
+  SPACEX_TRUMP_ACCOUNTS_PATH,
+} from "@/data/spacex-trump-accounts";
+import {
   buildArticleSchema,
   buildBreadcrumbSchema,
   buildVideoObjectSchema,
@@ -131,6 +135,20 @@ export default async function EpisodePage({
           </a>
         </p>
       </section>
+
+      {isSpacexRelatedEpisode(video.id) ? (
+        <aside className="note mt-10 rounded-r-xl">
+          <p className="kicker">Parent guide</p>
+          <p className="mt-2 text-base leading-relaxed">
+            For the dates, claiming steps, and what to check in the app, read{" "}
+            <Link className="text-link font-semibold" href={SPACEX_TRUMP_ACCOUNTS_PATH}>
+              SpaceX Shares in Trump Accounts: Dates &amp; What Parents Need to
+              Know
+            </Link>
+            .
+          </p>
+        </aside>
+      ) : null}
 
       {directAnswer ? (
         <section className="note mt-10 rounded-r-xl border border-l-[3px] border-line border-l-accent">

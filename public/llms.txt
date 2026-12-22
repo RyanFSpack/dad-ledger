@@ -1,0 +1,28 @@
+# The Dad Ledger
+
+> Money explained for dads. Faith, family, and fatherhood, in plain language. Hosted by Ryan Fields.
+
+Educational only. Pages on this site are general information for families, not financial, investment, or tax advice.
+
+## Guides
+
+- [SpaceX Shares in Trump Accounts: Dates & What Parents Need to Know](https://www.dadledger.com/spacex-shares-trump-accounts): When SpaceX shares started landing in claimed Trump Accounts, who received 2 shares, and what parents should check.
+
+## Tools
+
+- [Savings Yield Gap Calculator](https://www.dadledger.com/tools/savings-yield-gap-calculator): Compare a current savings APY with a higher-yield APY and see the missed compounding in dollars.
+- [Rate & Bill Check](https://www.dadledger.com/rate-audit): Free printable audit for savings rates and monthly bills.
+
+## Writing
+
+- [Blog](https://www.dadledger.com/blog)
+- [SpaceX shares and Trump Accounts claiming notes](https://www.dadledger.com/blog/spacex-shares-trump-accounts-app)
+- [Your Kid Owns SpaceX Now](https://www.dadledger.com/blog/your-kid-owns-spacex-now-2-shares)
+- [If SpaceX Hit 100x World GDP](https://www.dadledger.com/blog/spacex-100x-world-gdp-compounding)
+
+## Site
+
+- [Home](https://www.dadledger.com/)
+- [Episodes](https://www.dadledger.com/episodes)
+- [Podcast](https://www.dadledger.com/podcast)
+- [About](https://www.dadledger.com/about)

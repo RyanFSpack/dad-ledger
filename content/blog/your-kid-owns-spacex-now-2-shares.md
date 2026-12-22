@@ -99,6 +99,7 @@ And if grandparents want to help, the app has a share link they can use to contr
 
 ## Related episodes
 
+- [SpaceX Shares in Trump Accounts: Dates & What Parents Need to Know](/spacex-shares-trump-accounts) (parent explainer with the confirmed timeline)
 - [SpaceX Shares for Kids: What Changed on December 16, 2026, and How to Claim a Trump Account](https://www.dadledger.com/blog/spacex-shares-trump-accounts-app) (Ep20 companion post, live; how to claim and the QR share link)
 - [SpaceX's Double Catch: The Flywheel Changing Everything](https://www.dadledger.com/episodes/LOO2gwvVM_E) (Ep21). Companion post: /blog/starship-flight-16-double-catch-flywheel
 - [Why SpaceX's Booster Catch Changes Your Kids' Future](https://www.dadledger.com/episodes/cKBjxCr8Rgc) (Ep25). Companion post: /blog/starship-flight-16-booster-catch
