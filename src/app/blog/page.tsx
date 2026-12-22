@@ -1,31 +1,68 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AeoSummary } from "@/components/aeo-summary";
+import { Breadcrumbs } from "@/components/breadcrumbs";
+import { FaqSection } from "@/components/faq-section";
+import { JsonLd } from "@/components/json-ld";
 import { PageIntro } from "@/components/page-intro";
+import { blogFaqs } from "@/data/page-faqs";
 import { getPosts } from "@/lib/blog";
 import { formatPublishedDate } from "@/lib/format";
 import { pageMeta } from "@/lib/metadata";
+import { breadcrumbSchema, faqPageSchema, webPageSchema } from "@/lib/schema";
 import { site } from "@/lib/site";
 
+const BLOG_TITLE = "Dad Ledger Blog: Household Money Essays for Fathers";
+const BLOG_DESCRIPTION =
+  "Reference essays from The Dad Ledger on money, markets, SpaceX shares, and the household, with the dates, numbers, and sources behind each episode.";
+
 export const metadata: Metadata = pageMeta({
-  title: "Blog",
-  description:
-    "Reference essays from The Dad Ledger on money, markets, and the household.",
+  title: BLOG_TITLE,
+  description: BLOG_DESCRIPTION,
   path: "/blog",
+  absoluteTitle: true,
 });
+
+const crumbs = [
+  { name: "Home", path: "/" },
+  { name: "Blog", path: "/blog" },
+];
 
 export default function BlogPage() {
   const posts = getPosts();
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-14 sm:py-20">
-      <PageIntro
-        kicker="Writing"
-        title="Blog"
-        lede={
-          posts.length > 0
-            ? "Reference essays from The Dad Ledger, with the dates, numbers, and sources behind the episodes."
-            : "Essays from The Dad Ledger will be listed here. The films and the podcast are already up."
-        }
+      <JsonLd
+        data={webPageSchema({
+          name: BLOG_TITLE,
+          description: BLOG_DESCRIPTION,
+          path: "/blog",
+          type: "CollectionPage",
+        })}
+      />
+      <JsonLd data={breadcrumbSchema(crumbs)} />
+      <JsonLd data={faqPageSchema(blogFaqs)} />
+
+      <Breadcrumbs items={crumbs} />
+      <div className="mt-6">
+        <PageIntro
+          kicker="Writing"
+          title="Blog"
+          lede={
+            posts.length > 0
+              ? "Reference essays from The Dad Ledger, with the dates, numbers, and sources behind the episodes."
+              : "Essays from The Dad Ledger will be listed here. The films and the podcast are already up."
+          }
+        />
+      </div>
+      <AeoSummary
+        answer="The Dad Ledger blog holds reference essays for dads. Each essay collects the dates, numbers, and primary sources behind a recent episode, in plain language. The writing is educational. Compounding examples are illustrative math, not predictions or personal financial advice."
+        takeaways={[
+          "Open an essay for the written companion to a recent film.",
+          "Each companion post links back to its episode page.",
+          "Household leaks are covered by the free Rate and Bill Audit.",
+        ]}
       />
       {posts.length > 0 ? (
         <ul className="mt-12 divide-y divide-line border-y border-line">
@@ -67,6 +104,7 @@ export default function BlogPage() {
           </p>
         </div>
       )}
+      <FaqSection faqs={blogFaqs} />
     </div>
   );
 }

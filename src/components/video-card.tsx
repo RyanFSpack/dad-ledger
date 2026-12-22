@@ -21,7 +21,7 @@ export function VideoCard({
         >
           <Image
             src={video.thumbnailUrl}
-            alt=""
+            alt={`Thumbnail for ${video.title}`}
             width={480}
             height={360}
             sizes="(min-width: 1024px) 320px, (min-width: 640px) 50vw, 100vw"
@@ -65,7 +65,7 @@ export function VideoCard({
       >
         <Image
           src={video.thumbnailUrl}
-          alt=""
+          alt={`Thumbnail for ${video.title}`}
           width={480}
           height={360}
           sizes="(min-width: 1024px) 320px, (min-width: 640px) 50vw, 100vw"

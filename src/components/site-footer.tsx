@@ -6,6 +6,7 @@ const links = [
   { href: "/podcast", label: "Podcast" },
   { href: "/blog", label: "Blog" },
   { href: "/about", label: "About" },
+  { href: "/rate-audit", label: "Rate and Bill Audit" },
   { href: "/privacy", label: "Privacy" },
 ] as const;
 

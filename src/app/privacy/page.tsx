@@ -1,17 +1,29 @@
 import type { Metadata } from "next";
+import { Breadcrumbs } from "@/components/breadcrumbs";
+import { JsonLd } from "@/components/json-ld";
 import { pageMeta } from "@/lib/metadata";
+import { breadcrumbSchema } from "@/lib/schema";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = pageMeta({
-  title: "Privacy",
-  description: `How ${site.name} handles information on this website.`,
+  title: "Privacy Policy for The Dad Ledger Public Website Pages",
+  description:
+    "How The Dad Ledger handles information on this website, including email forms, server logs, YouTube videos, podcast audio, and outbound links.",
   path: "/privacy",
+  absoluteTitle: true,
 });
+
+const crumbs = [
+  { name: "Home", path: "/" },
+  { name: "Privacy", path: "/privacy" },
+];
 
 export default function PrivacyPage() {
   return (
     <div className="mx-auto max-w-6xl px-5 py-14 sm:py-20">
-      <p className="kicker">Privacy</p>
+      <JsonLd data={breadcrumbSchema(crumbs)} />
+      <Breadcrumbs items={crumbs} />
+      <p className="kicker mt-6">Privacy</p>
       <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">
         Privacy
       </h1>

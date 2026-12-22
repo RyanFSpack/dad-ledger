@@ -12,6 +12,7 @@ export type ArchiveCatalogEntry = {
 
 export type ArchivedYouTubeVideo = YouTubeVideo & {
   isShort: boolean;
+  durationSeconds?: number;
 };
 
 export const youtubeArchive: ArchiveCatalogEntry[] = archiveData;
@@ -28,6 +29,7 @@ function archiveEntryToVideo(entry: ArchiveCatalogEntry): ArchivedYouTubeVideo {
     publishedAt: entry.published_at,
     thumbnailUrl: `https://i.ytimg.com/vi/${entry.id}/hqdefault.jpg`,
     isShort: entry.is_short,
+    durationSeconds: entry.duration_seconds,
   };
 }
 
@@ -50,6 +52,7 @@ export function mergeYouTubeArchive(
         publishedAt: rss.publishedAt || existing.publishedAt,
         url: rss.url || existing.url,
         thumbnailUrl: rss.thumbnailUrl || existing.thumbnailUrl,
+        durationSeconds: existing.durationSeconds,
       });
     } else {
       byId.set(rss.id, {

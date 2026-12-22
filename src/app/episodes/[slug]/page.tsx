@@ -1,17 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Breadcrumbs } from "@/components/breadcrumbs";
+import { FaqSection } from "@/components/faq-section";
+import { JsonLd } from "@/components/json-ld";
 import { LiteYouTube } from "@/components/lite-youtube";
+import { companionPostByVideoId } from "@/data/companions";
 import { episodeDetails } from "@/data/episode-details";
+import { episodeFaqs } from "@/data/page-faqs";
 import {
   buildArticleSchema,
   buildBreadcrumbSchema,
   buildVideoObjectSchema,
-  serializeJsonLd,
 } from "@/lib/episode-schema";
 import { getAllYouTubeVideos } from "@/lib/video-archive";
 import { formatPublishedDate } from "@/lib/format";
 import { pageMeta } from "@/lib/metadata";
+import { faqPageSchema } from "@/lib/schema";
 import { site } from "@/lib/site";
 
 export const revalidate = 3600;
@@ -37,12 +42,14 @@ export async function generateMetadata({
   const description =
     details?.description?.trim() ||
     details?.directAnswer?.trim() ||
-    site.description;
+    `${video.title}. A Dad Ledger episode hosted by ${site.host}. Educational only, not financial advice.`;
 
   return pageMeta({
     title: video.title,
     description,
     path: `/episodes/${video.id}`,
+    type: "article",
+    publishedTime: video.publishedAt || undefined,
   });
 }
 
@@ -74,34 +81,34 @@ export default async function EpisodePage({
         .map((paragraph) => paragraph.trim())
         .filter(Boolean)
     : undefined;
+  const faqs = episodeFaqs[video.id] ?? [];
+  const companionSlug = companionPostByVideoId[video.id];
+  const fallbackAnswer = video.publishedAt
+    ? `${video.title} is a Dad Ledger episode hosted by ${site.host}, published ${formatPublishedDate(video.publishedAt)}. Watch the film on this page or on YouTube. The episode is educational and is not personal financial, tax, or legal advice.`
+    : `${video.title} is a Dad Ledger episode hosted by ${site.host}. Watch the film on this page or on YouTube. The episode is educational and is not personal financial, tax, or legal advice.`;
 
   const videoSchema = buildVideoObjectSchema(video, details);
-  const articleSchema = buildArticleSchema(video);
+  const articleSchema = buildArticleSchema(
+    video,
+    details?.description?.trim() || details?.directAnswer?.trim(),
+  );
   const breadcrumbSchema = buildBreadcrumbSchema(video);
+  const crumbs = [
+    { name: "Home", path: "/" },
+    { name: "Episodes", path: "/episodes" },
+    { name: video.title, path: `/episodes/${video.id}` },
+  ];
 
   return (
     <article className="mx-auto max-w-4xl px-5 py-14 sm:py-20">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(videoSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(articleSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbSchema) }}
-      />
+      <JsonLd data={videoSchema} />
+      <JsonLd data={articleSchema} />
+      <JsonLd data={breadcrumbSchema} />
+      {faqs.length > 0 ? <JsonLd data={faqPageSchema(faqs)} /> : null}
 
-      <header className="max-w-2xl">
-        <Link
-          href="/episodes"
-          className="text-link inline-block text-sm font-semibold text-accent"
-        >
-          ← Episodes
-        </Link>
-        <h1 className="mt-4 text-3xl font-semibold tracking-tight sm:text-5xl">
+      <Breadcrumbs items={crumbs} />
+      <header className="mt-6 max-w-2xl">
+        <h1 className="text-3xl font-semibold tracking-tight sm:text-5xl">
           {video.title}
         </h1>
         {video.publishedAt ? (
@@ -132,14 +139,12 @@ export default async function EpisodePage({
         </p>
       </section>
 
-      {directAnswer ? (
-        <section className="note mt-10 rounded-r-xl border border-l-[3px] border-line border-l-accent">
-          <h2 className="kicker">Direct answer</h2>
-          <p className="mt-2 text-base leading-relaxed text-ink">
-            {directAnswer}
-          </p>
-        </section>
-      ) : null}
+      <section className="note mt-10 rounded-r-xl border border-l-[3px] border-line border-l-accent">
+        <h2 className="kicker">Direct answer</h2>
+        <p className="mt-2 text-base leading-relaxed text-ink">
+          {directAnswer || fallbackAnswer}
+        </p>
+      </section>
 
       {keyNumbers ? (
         <section className="mt-10">
@@ -228,6 +233,31 @@ export default async function EpisodePage({
           </details>
         </section>
       ) : null}
+
+      {faqs.length > 0 ? <FaqSection faqs={faqs} /> : null}
+
+      <aside className="mt-12 rounded-2xl border border-line bg-white p-6">
+        <h2 className="text-xl font-semibold tracking-tight">Related on this site</h2>
+        <ul className="mt-4 space-y-2 text-sm">
+          {companionSlug ? (
+            <li>
+              <Link className="text-link font-semibold" href={`/blog/${companionSlug}`}>
+                Read the companion essay
+              </Link>
+            </li>
+          ) : null}
+          <li>
+            <Link className="text-link font-semibold" href="/episodes">
+              All episodes
+            </Link>
+          </li>
+          <li>
+            <Link className="text-link font-semibold" href="/rate-audit">
+              Free Rate and Bill Audit
+            </Link>
+          </li>
+        </ul>
+      </aside>
     </article>
   );
 }

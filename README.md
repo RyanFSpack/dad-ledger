@@ -1,6 +1,6 @@
 # The Dad Ledger
 
-Public site for [The Dad Ledger](https://www.youtube.com/@TheDadLedger): money explained for dads. Faith, family, and fatherhood, in plain language. Hosted by Ryan Fields.
+Public site for [The Dad Ledger](https://www.youtube.com/@TheDadLedger): money explained for dads. Faith, family, and fatherhood, in plain language. Hosted by Ryan Fields-Spack.
 
 The site lists the latest YouTube uploads and podcast episodes, with a blog ready for essays. It is not a membership, a course, or a store.
 
@@ -76,7 +76,7 @@ Old Kajabi paths redirect with status 301:
 
 ## Still for Ryan
 
-- Replace the About placeholder.
+- Add any official social profile URLs that should appear in Person `sameAs`.
 - Paste the Kajabi form URL or embed id when the list should open.
 - Add blog posts in `content/blog` when there is an essay to publish.
 - Attach the domain only when you are ready to cut over. This repo does not do that.

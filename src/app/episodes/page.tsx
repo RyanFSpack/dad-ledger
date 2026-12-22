@@ -1,18 +1,34 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { AeoSummary } from "@/components/aeo-summary";
+import { Breadcrumbs } from "@/components/breadcrumbs";
+import { FaqSection } from "@/components/faq-section";
+import { JsonLd } from "@/components/json-ld";
 import { PageIntro } from "@/components/page-intro";
 import { VideoCard } from "@/components/video-card";
+import { episodesFaqs } from "@/data/page-faqs";
 import { getAllYouTubeVideos } from "@/lib/video-archive";
 import { pageMeta } from "@/lib/metadata";
+import { breadcrumbSchema, faqPageSchema, webPageSchema } from "@/lib/schema";
 import { site } from "@/lib/site";
 
 export const revalidate = 3600;
 
+const EPISODES_TITLE = "Dad Ledger Episodes on Money, Markets, and Family Life";
+const EPISODES_DESCRIPTION =
+  "Watch The Dad Ledger episodes on household money, markets, and family decisions. Each film has its own page on this site and a YouTube link.";
+
 export const metadata: Metadata = pageMeta({
-  title: "Episodes",
-  description:
-    "The latest uploads from The Dad Ledger on YouTube. Each film opens on YouTube.",
+  title: EPISODES_TITLE,
+  description: EPISODES_DESCRIPTION,
   path: "/episodes",
+  absoluteTitle: true,
 });
+
+const crumbs = [
+  { name: "Home", path: "/" },
+  { name: "Episodes", path: "/episodes" },
+];
 
 export default async function EpisodesPage() {
   const videos = await getAllYouTubeVideos();
@@ -21,10 +37,32 @@ export default async function EpisodesPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-14 sm:py-20">
-      <PageIntro
-        kicker="YouTube"
-        title="Episodes"
-        lede="Every upload in the public channel feed, newest first. Each card opens the film on YouTube."
+      <JsonLd
+        data={webPageSchema({
+          name: EPISODES_TITLE,
+          description: EPISODES_DESCRIPTION,
+          path: "/episodes",
+          type: "CollectionPage",
+        })}
+      />
+      <JsonLd data={breadcrumbSchema(crumbs)} />
+      <JsonLd data={faqPageSchema(episodesFaqs)} />
+
+      <Breadcrumbs items={crumbs} />
+      <div className="mt-6">
+        <PageIntro
+          kicker="YouTube"
+          title="Episodes"
+          lede="Every upload in the public channel catalog, newest first. Each card opens the episode page on this site."
+        />
+      </div>
+      <AeoSummary
+        answer="The Dad Ledger episode library lists the public YouTube films and Shorts from @TheDadLedger. Open a card to read the episode page on this site, watch the film, and follow related essays when a companion post exists. The videos are educational and are not personal financial advice."
+        takeaways={[
+          "Long-form episodes sit above Shorts.",
+          "Each card links to a dedicated episode page.",
+          "Recent episodes include a direct answer and sources when those notes are in the archive.",
+        ]}
       />
       {videos.length > 0 ? (
         <>
@@ -82,6 +120,16 @@ export default async function EpisodesPage() {
           .
         </p>
       )}
+      <p className="mt-10 text-sm">
+        <Link className="text-link font-semibold" href="/rate-audit">
+          Free Rate and Bill Audit
+        </Link>
+        {" · "}
+        <Link className="text-link font-semibold" href="/blog">
+          Read the essays
+        </Link>
+      </p>
+      <FaqSection faqs={episodesFaqs} />
     </div>
   );
 }

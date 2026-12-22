@@ -1,0 +1,176 @@
+import type { FaqItem } from "@/lib/schema";
+import { site } from "@/lib/site";
+
+export const homeFaqs: FaqItem[] = [
+  {
+    question: "What is The Dad Ledger?",
+    answer:
+      "The Dad Ledger is a public site, YouTube channel, and podcast that explains money for dads in plain language: faith, family, fatherhood, and household decisions.",
+  },
+  {
+    question: "Who hosts The Dad Ledger?",
+    answer: `${site.host} hosts The Dad Ledger. ${site.bio}`,
+  },
+  {
+    question: "Is The Dad Ledger financial advice?",
+    answer:
+      "No. The films, podcast, essays, and tools are educational. They are not personal financial, tax, investment, or legal advice.",
+  },
+  {
+    question: "Where can I start?",
+    answer:
+      "Start with the latest episodes, the podcast, the blog essays, or the free Bank of Dad Rate and Bill Audit at /rate-audit.",
+  },
+];
+
+export const aboutFaqs: FaqItem[] = [
+  {
+    question: "Who is Ryan Fields-Spack?",
+    answer: `${site.bio} He hosts The Dad Ledger on YouTube (${site.handle}) and the podcast.`,
+  },
+  {
+    question: "What does The Dad Ledger cover?",
+    answer:
+      "The Dad Ledger explains money for dads: faith, family, fatherhood, and the household decisions that come with them.",
+  },
+  {
+    question: "Is this personal financial advice?",
+    answer:
+      "No. The Dad Ledger is educational. It is not personal financial, tax, investment, or legal advice.",
+  },
+];
+
+export const episodesFaqs: FaqItem[] = [
+  {
+    question: "Where can I watch The Dad Ledger episodes?",
+    answer:
+      "Each episode page on this site embeds the film and links to YouTube. The full public channel is @TheDadLedger.",
+  },
+  {
+    question: "Do episode pages include a short answer?",
+    answer:
+      "Recent companion episodes include a direct answer, key numbers from the film, and primary sources. Older uploads still have a dedicated page with the video and publish date.",
+  },
+];
+
+export const podcastFaqs: FaqItem[] = [
+  {
+    question: "Where can I listen to The Dad Ledger podcast?",
+    answer:
+      "You can play recent episodes on this page or open the show on Spotify. The longer conversations cover the same household money topics as the YouTube channel.",
+  },
+  {
+    question: "Who hosts the podcast?",
+    answer: `${site.host} hosts The Dad Ledger podcast.`,
+  },
+];
+
+export const blogFaqs: FaqItem[] = [
+  {
+    question: "What is on The Dad Ledger blog?",
+    answer:
+      "The blog holds reference essays that collect the dates, numbers, and sources behind recent episodes, written in plain language for dads.",
+  },
+  {
+    question: "Are the essays financial advice?",
+    answer:
+      "No. The essays are educational. Compounding examples are illustrative math, not predictions or personal advice.",
+  },
+];
+
+export const rateAuditFaqs: FaqItem[] = [
+  {
+    question: "What is the Bank of Dad Rate and Bill Audit?",
+    answer:
+      "It is a free educational tool from The Dad Ledger. You can request the one-page printable, then use the Rate and Bill Check to list household rates and monthly bills and spot possible leaks.",
+  },
+  {
+    question: "Do I need to upload bank statements?",
+    answer:
+      "No. The printable and the on-site check are built around numbers you already know, such as rates and monthly bills. You do not upload statements to this site.",
+  },
+  {
+    question: "Is the audit financial advice?",
+    answer:
+      "No. The audit is educational only. It does not tell you what to buy, sell, refinance, or cancel. Consider a qualified advisor for your family's situation.",
+  },
+];
+
+export const blogPostFaqs: Record<string, FaqItem[]> = {
+  "your-kid-owns-spacex-now-2-shares": [
+    {
+      question: "When did SpaceX shares start landing in Trump Accounts?",
+      answer:
+        "On Monday, December 21, 2026, SpaceX shares started landing in claimed Trump Accounts. Parents' certificates show 2 shares of SpaceX valued at $308.00, based on the Friday, December 18, 2026 close of $154.00.",
+    },
+    {
+      question: "How many SpaceX shares did eligible kids receive?",
+      answer:
+        "Two shares per child: one from SpaceX and one matched by Elon Musk, according to the reporting collected on this page.",
+    },
+    {
+      question: "Is the compounding math a prediction?",
+      answer:
+        "No. The 7% and 15% figures on this page are illustrative math only, not a forecast and not financial advice.",
+    },
+  ],
+  "spacex-100x-world-gdp-compounding": [
+    {
+      question: "What would 2 SpaceX shares be worth at 100x world GDP?",
+      answer:
+        "As a thought experiment only, 2 shares worth $308 today would equal about $1,885,033 at 100x world GDP before dilution. That is not a family financial plan.",
+    },
+    {
+      question: "What is the grounded lesson from the episode?",
+      answer:
+        "Time plus a small habit. At 7% a year, 2 shares plus $25 a month reaches about $11,809 in 18 years and about $32,844 in 30 years. Illustrative math only.",
+    },
+  ],
+  "spacex-shares-trump-accounts-app": [
+    {
+      question: "What changed on December 16, 2026?",
+      answer:
+        "SpaceX announced that Goldman Sachs is waiving a condition of Elon Musk's IPO lock-up, effective Friday, December 18, 2026, so he can contribute one Class A share to eligible claimed Trump Accounts.",
+    },
+    {
+      question: "Was Tuesday, December 22, 2026 a confirmed delivery date?",
+      answer:
+        "No. Outlets read that date from Elon's \"most likely\" Tuesday post. Treasury and SpaceX had not confirmed it on this page's publication date.",
+    },
+  ],
+  "starship-flight-16-double-catch-flywheel": [
+    {
+      question: "What was Starship Flight 16 trying to do?",
+      answer:
+        "Flight 16, with Booster 23 and Ship 43, was set up to try catching both halves of an orbital rocket back at the launch site and to deploy 24 Starlink V3 satellites. This page is the December 20, 2026 preview, published before the flight.",
+    },
+  ],
+  "starship-flight-16-booster-catch": [
+    {
+      question: "What happened on Starship Flight 16 on December 21, 2026?",
+      answer:
+        "Starship Flight 16 lifted off from Starbase, and about six and a half minutes later SpaceX caught Super Heavy Booster 23. Ship 43 continued to orbit. This catch was the booster only.",
+    },
+  ],
+  "starship-flight-16-ship-43-double-catch": [
+    {
+      question: "When did SpaceX catch Ship 43?",
+      answer:
+        "On Tuesday, December 22, 2026, SpaceX caught Ship 43 with the Starbase launch tower, about 22.5 hours after liftoff and one day after the same tower caught Booster 23.",
+    },
+    {
+      question: "What did SpaceX say about the recovery?",
+      answer:
+        "SpaceX posted: \"This flight marks the first time an orbital launch vehicle was fully recovered back on the launch pad.\"",
+    },
+  ],
+};
+
+export const episodeFaqs: Record<string, FaqItem[]> = {
+  dJJXRErJwEc: blogPostFaqs["your-kid-owns-spacex-now-2-shares"],
+  "0l-u4Hmyudk": blogPostFaqs["spacex-100x-world-gdp-compounding"],
+  qTmoYc8J_00: blogPostFaqs["spacex-shares-trump-accounts-app"],
+  LOO2gwvVM_E: blogPostFaqs["starship-flight-16-double-catch-flywheel"],
+  cKBjxCr8Rgc: blogPostFaqs["starship-flight-16-booster-catch"],
+  lI5PNVuKODM: blogPostFaqs["starship-flight-16-ship-43-double-catch"],
+};

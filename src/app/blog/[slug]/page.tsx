@@ -1,10 +1,21 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
+import { Breadcrumbs } from "@/components/breadcrumbs";
+import { FaqSection } from "@/components/faq-section";
+import { JsonLd } from "@/components/json-ld";
 import { LiteYouTube } from "@/components/lite-youtube";
+import { companionVideoByPostSlug } from "@/data/companions";
+import { blogPostFaqs } from "@/data/page-faqs";
 import { getPost, getPosts } from "@/lib/blog";
 import { formatPublishedDate } from "@/lib/format";
-import { canonicalUrl } from "@/lib/site-url";
+import { pageMeta } from "@/lib/metadata";
+import {
+  blogPostingSchema,
+  breadcrumbSchema,
+  faqPageSchema,
+} from "@/lib/schema";
 
 type MdNode = {
   type: string;
@@ -60,20 +71,13 @@ export async function generateMetadata({
     return { title: "Not found" };
   }
 
-  const url = canonicalUrl(`/blog/${post.slug}`);
-
-  return {
+  return pageMeta({
     title: post.title,
     description: post.description,
-    alternates: { canonical: url },
-    openGraph: {
-      title: post.title,
-      description: post.description,
-      url,
-      type: "article",
-      publishedTime: post.date || undefined,
-    },
-  };
+    path: `/blog/${post.slug}`,
+    type: "article",
+    publishedTime: post.date || undefined,
+  });
 }
 
 export default async function BlogPostPage({
@@ -87,9 +91,29 @@ export default async function BlogPostPage({
     notFound();
   }
 
+  const crumbs = [
+    { name: "Home", path: "/" },
+    { name: "Blog", path: "/blog" },
+    { name: post.title, path: `/blog/${post.slug}` },
+  ];
+  const faqs = blogPostFaqs[post.slug] ?? [];
+  const companionVideoId = companionVideoByPostSlug[post.slug];
+
   return (
     <article className="mx-auto max-w-6xl px-5 py-14 sm:py-20">
-      <header className="max-w-2xl">
+      <JsonLd
+        data={blogPostingSchema({
+          title: post.title,
+          description: post.description,
+          path: `/blog/${post.slug}`,
+          datePublished: post.date || undefined,
+        })}
+      />
+      <JsonLd data={breadcrumbSchema(crumbs)} />
+      {faqs.length > 0 ? <JsonLd data={faqPageSchema(faqs)} /> : null}
+
+      <Breadcrumbs items={crumbs} />
+      <header className="mt-6 max-w-2xl">
         <p className="kicker">Blog</p>
         <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">
           {post.title}
@@ -113,6 +137,34 @@ export default async function BlogPostPage({
           }}
         />
       </div>
+
+      {faqs.length > 0 ? <FaqSection faqs={faqs} /> : null}
+
+      <aside className="mt-12 max-w-2xl rounded-2xl border border-line bg-white p-6">
+        <h2 className="text-xl font-semibold tracking-tight">Keep going</h2>
+        <ul className="mt-4 space-y-2 text-sm">
+          {companionVideoId ? (
+            <li>
+              <Link
+                className="text-link font-semibold"
+                href={`/episodes/${companionVideoId}`}
+              >
+                Open the matching episode page
+              </Link>
+            </li>
+          ) : null}
+          <li>
+            <Link className="text-link font-semibold" href="/blog">
+              All Dad Ledger essays
+            </Link>
+          </li>
+          <li>
+            <Link className="text-link font-semibold" href="/rate-audit">
+              Free Rate and Bill Audit
+            </Link>
+          </li>
+        </ul>
+      </aside>
     </article>
   );
 }

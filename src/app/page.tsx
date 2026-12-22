@@ -1,26 +1,30 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AeoSummary } from "@/components/aeo-summary";
+import { FaqSection } from "@/components/faq-section";
+import { JsonLd } from "@/components/json-ld";
 import { PodcastList } from "@/components/podcast-list";
 import { SignupForm } from "@/components/signup-form";
 import { VideoCard } from "@/components/video-card";
+import { homeFaqs } from "@/data/page-faqs";
 import { getPodcastEpisodes, getYouTubeVideos } from "@/lib/feeds";
-import { canonicalUrl } from "@/lib/site-url";
+import { pageMeta } from "@/lib/metadata";
+import { faqPageSchema, webPageSchema } from "@/lib/schema";
 import { site } from "@/lib/site";
 
 export const revalidate = 3600;
 
+const HOME_TITLE = "The Dad Ledger: Plain-Language Money for Dad Households";
+const HOME_DESCRIPTION = site.seoDescription;
+
 export const metadata: Metadata = {
+  ...pageMeta({
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
+    path: "/",
+  }),
   title: {
-    absolute: `${site.name} — ${site.tagline}`,
-  },
-  description: site.description,
-  alternates: {
-    canonical: canonicalUrl("/"),
-  },
-  openGraph: {
-    title: `${site.name} — ${site.tagline}`,
-    description: site.description,
-    url: canonicalUrl("/"),
+    absolute: HOME_TITLE,
   },
 };
 
@@ -34,6 +38,15 @@ export default async function HomePage() {
 
   return (
     <>
+      <JsonLd
+        data={webPageSchema({
+          name: HOME_TITLE,
+          description: HOME_DESCRIPTION,
+          path: "/",
+        })}
+      />
+      <JsonLd data={faqPageSchema(homeFaqs)} />
+
       <section className="mx-auto max-w-6xl px-5 py-16 sm:py-24">
         <p className="kicker">{site.motto}</p>
         <h1 className="mt-4 max-w-3xl text-5xl font-semibold leading-[1.05] tracking-tight sm:text-6xl">
@@ -46,6 +59,14 @@ export default async function HomePage() {
           Plain-language money for fathers. Faith, family, and the household,
           from the YouTube channel and the podcast hosted by {site.host}.
         </p>
+        <AeoSummary
+          answer="The Dad Ledger is a public site that explains money for dads in plain language. Ryan Fields-Spack hosts the YouTube channel and podcast, covering faith, family, fatherhood, and household decisions. Start with the latest episodes, the podcast, or the free Rate and Bill Audit. This is education, not personal financial, tax, or legal advice."
+          takeaways={[
+            "Watch the latest films, or open the matching episode page on this site.",
+            "Listen to the longer podcast conversations here or on Spotify.",
+            "Use the free Rate and Bill Audit to list household rates and monthly bills.",
+          ]}
+        />
         <div className="mt-8 flex flex-wrap gap-3">
           <a
             className="button button-primary"
@@ -58,6 +79,9 @@ export default async function HomePage() {
           </a>
           <Link className="button button-secondary" href="/episodes">
             Latest episodes
+          </Link>
+          <Link className="button button-secondary" href="/rate-audit">
+            Free rate and bill audit
           </Link>
         </div>
       </section>
@@ -79,7 +103,7 @@ export default async function HomePage() {
             <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {latestVideos.map((video) => (
                 <li key={video.id}>
-                  <VideoCard video={video} />
+                  <VideoCard video={video} linkToEpisodePage />
                 </li>
               ))}
             </ul>
@@ -120,7 +144,7 @@ export default async function HomePage() {
           </div>
           {latestEpisodes.length > 0 ? (
             <div className="mt-8">
-              <PodcastList episodes={latestEpisodes} />
+              <PodcastList episodes={latestEpisodes} headingLevel={3} />
               <p className="mt-6">
                 <Link className="text-link text-sm font-semibold" href="/podcast">
                   All podcast episodes
@@ -140,6 +164,12 @@ export default async function HomePage() {
       <section className="border-t border-line" aria-labelledby="signup-heading">
         <div className="mx-auto max-w-6xl px-5 py-14">
           <SignupForm />
+        </div>
+      </section>
+
+      <section className="border-t border-line">
+        <div className="mx-auto max-w-6xl px-5 py-14">
+          <FaqSection faqs={homeFaqs} />
         </div>
       </section>
 
