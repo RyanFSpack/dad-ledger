@@ -33,9 +33,9 @@ afterEach(() => {
 });
 
 describe("youtubeArchive catalog", () => {
-  it("contains all 118 videos (29 long-form, 89 shorts) and required Ep19–Ep25 IDs", () => {
-    expect(youtubeArchive).toHaveLength(118);
-    expect(youtubeArchive.filter((v) => !v.is_short)).toHaveLength(29);
+  it("contains all 119 videos (30 long-form, 89 shorts) and required Ep19–Ep26 IDs", () => {
+    expect(youtubeArchive).toHaveLength(119);
+    expect(youtubeArchive.filter((v) => !v.is_short)).toHaveLength(30);
     expect(youtubeArchive.filter((v) => v.is_short)).toHaveLength(89);
 
     const ep20 = youtubeArchive.find((entry) => entry.id === "qTmoYc8J_00");
@@ -47,6 +47,13 @@ describe("youtubeArchive catalog", () => {
       is_short: false,
     });
 
+    expect(youtubeArchive.find((entry) => entry.id === "lI5PNVuKODM")).toEqual({
+      id: "lI5PNVuKODM",
+      title: "SpaceX's Ship Came Home: What Full Reuse Means for Kids",
+      published_at: "2026-12-22T20:15:25Z",
+      duration_seconds: 277,
+      is_short: false,
+    });
     expect(youtubeArchive.find((entry) => entry.id === "0l-u4Hmyudk")).toEqual({
       id: "0l-u4Hmyudk",
       title: "If SpaceX Hit 100x World GDP, What Are 2 Shares Worth?",
@@ -78,6 +85,7 @@ describe("youtubeArchive catalog", () => {
 
     const ids = new Set(youtubeArchive.map((v) => v.id));
     for (const requiredId of [
+      "lI5PNVuKODM",
       "0l-u4Hmyudk",
       "cKBjxCr8Rgc",
       "dJJXRErJwEc",
@@ -202,7 +210,7 @@ describe("getAllYouTubeVideos with mocked RSS fetch", () => {
 
     const videos = await getAllYouTubeVideos();
     expect(videos).toHaveLength(youtubeArchive.length);
-    expect(videos[0]?.id).toBe("0l-u4Hmyudk");
+    expect(videos[0]?.id).toBe("lI5PNVuKODM");
     expect(videos[videos.length - 1]?.id).toBe("SvZRy_vgaVQ");
   });
 });
