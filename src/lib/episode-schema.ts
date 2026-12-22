@@ -1,31 +1,25 @@
 import type { EpisodeDetails } from "@/data/episode-details";
 import type { YouTubeVideo } from "@/lib/feeds";
-import { site } from "@/lib/site";
+import { iso8601Duration, organizationId, personId } from "@/lib/schema";
 import { canonicalUrl } from "@/lib/site-url";
+import type { ArchivedYouTubeVideo } from "@/lib/video-archive";
 
-const PERSON_CREATOR = {
-  "@type": "Person",
-  name: site.host,
-  url: site.youtubeUrl,
-} as const;
-
-const ORG_PUBLISHER = {
-  "@type": "Organization",
-  name: site.name,
-} as const;
-
-export function serializeJsonLd(data: unknown): string {
-  return JSON.stringify(data).replace(/</g, "\\u003c");
-}
+export { serializeJsonLd } from "@/lib/schema";
 
 export function buildVideoObjectSchema(
-  video: YouTubeVideo,
+  video: YouTubeVideo | ArchivedYouTubeVideo,
   details?: EpisodeDetails,
 ): Record<string, unknown> {
   const pageUrl = canonicalUrl(`/episodes/${video.id}`);
   const description =
     details?.description?.trim() || details?.directAnswer?.trim() || undefined;
   const clips = details?.clips;
+  const durationSeconds =
+    "durationSeconds" in video ? video.durationSeconds : undefined;
+  const duration =
+    typeof durationSeconds === "number"
+      ? iso8601Duration(durationSeconds)
+      : undefined;
 
   const schema: Record<string, unknown> = {
     "@context": "https://schema.org",
@@ -33,12 +27,13 @@ export function buildVideoObjectSchema(
     name: video.title,
     thumbnailUrl: video.thumbnailUrl,
     ...(video.publishedAt ? { uploadDate: video.publishedAt } : {}),
+    ...(duration ? { duration } : {}),
     contentUrl: video.url,
     embedUrl: `https://www.youtube-nocookie.com/embed/${video.id}`,
     url: pageUrl,
     ...(description ? { description } : {}),
-    creator: PERSON_CREATOR,
-    publisher: ORG_PUBLISHER,
+    creator: { "@id": personId },
+    publisher: { "@id": organizationId },
   };
 
   if (clips && clips.length > 0) {
@@ -57,6 +52,7 @@ export function buildVideoObjectSchema(
 
 export function buildArticleSchema(
   video: YouTubeVideo,
+  description?: string,
 ): Record<string, unknown> {
   const pageUrl = canonicalUrl(`/episodes/${video.id}`);
 
@@ -64,6 +60,7 @@ export function buildArticleSchema(
     "@context": "https://schema.org",
     "@type": "Article",
     headline: video.title,
+    ...(description ? { description } : {}),
     ...(video.publishedAt
       ? {
           datePublished: video.publishedAt,
@@ -71,9 +68,10 @@ export function buildArticleSchema(
         }
       : {}),
     ...(video.thumbnailUrl ? { image: video.thumbnailUrl } : {}),
-    author: PERSON_CREATOR,
-    publisher: ORG_PUBLISHER,
+    author: { "@id": personId },
+    publisher: { "@id": organizationId },
     mainEntityOfPage: pageUrl,
+    url: pageUrl,
   };
 }
 

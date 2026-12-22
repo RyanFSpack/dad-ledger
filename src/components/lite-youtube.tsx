@@ -34,7 +34,7 @@ export function LiteYouTube({
         >
           <Image
             src={poster}
-            alt=""
+            alt={`Thumbnail for ${title}`}
             width={480}
             height={360}
             sizes="(min-width: 1024px) 896px, 100vw"

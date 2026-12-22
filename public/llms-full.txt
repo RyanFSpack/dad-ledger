@@ -1,0 +1,161 @@
+# The Dad Ledger
+
+> Full index of public Dad Ledger pages for answer engines. Canonical origin: https://www.dadledger.com. Hosted by Ryan Fields-Spack. Educational only, not personal financial, tax, investment, or legal advice.
+
+Base URL: https://www.dadledger.com/
+
+Ryan Fields-Spack has 27 years in EMS, fire, emergency, and crisis management, 13 of them as a paramedic. He is a former Aurora Fire Captain and ran the EMT Basic program at Community College of Aurora.
+
+## Core pages
+
+- [Home](https://www.dadledger.com/): Overview, latest films, podcast, and audit link.
+- [About](https://www.dadledger.com/about): Host bio and verified credentials.
+- [Episodes](https://www.dadledger.com/episodes): Catalog of public films and Shorts.
+- [Podcast](https://www.dadledger.com/podcast): Playable podcast episodes.
+- [Blog](https://www.dadledger.com/blog): Reference essays.
+- [Rate and Bill Audit](https://www.dadledger.com/rate-audit): Free educational household check.
+- [Tools](https://www.dadledger.com/tools): Free educational calculators and household checks.
+- [Savings Yield Gap Calculator](https://www.dadledger.com/tools/savings-yield-gap-calculator): Compare a current savings APY with a higher-yield APY.
+- [SpaceX Shares in Trump Accounts](https://www.dadledger.com/spacex-shares-trump-accounts): Parent explainer with confirmed dates and claiming steps.
+- [Privacy](https://www.dadledger.com/privacy): Website privacy notes.
+- [llms.txt](https://www.dadledger.com/llms.txt): Short curated index.
+- [Sitemap](https://www.dadledger.com/sitemap.xml): All indexable URLs.
+
+## Essays
+
+- [SpaceX's Ship Came Home: Ship 43 Caught on December 22, 2026, and What Full Reuse Means for Kids](https://www.dadledger.com/blog/starship-flight-16-ship-43-double-catch): 2026-12-22. SpaceX caught Ship 43 with the Starbase tower on Tuesday, December 22, 2026, one day after catching Booster 23. Why the ship is the harder half of reuse, and one question for your kids.
+- [If SpaceX Hit 100x World GDP, What Are 2 Shares Worth? The Moonshot, the Dilution Check, and the Compounding Habit](https://www.dadledger.com/blog/spacex-100x-world-gdp-compounding): 2026-12-22. At 100x world GDP, 2 SpaceX shares worth $308 would equal about $1,885,033 before dilution. A best-case thought experiment, plus the grounded 7%, 10% and 15% compounding playbook for kids.
+- [Your Kid Owns SpaceX Now: The 3 Rules for 2 SpaceX Shares and the Honest Compounding Math](https://www.dadledger.com/blog/your-kid-owns-spacex-now-2-shares): 2026-12-21. SpaceX shares for kids: who qualifies, the holding rule, the tax catch, and what 2 shares worth $308 plus a small monthly habit could grow to. Illustrative math.
+- [Starship Flight 16 Booster Catch: What Happened on December 21, 2026, and Why It Matters for Our Kids](https://www.dadledger.com/blog/starship-flight-16-booster-catch): 2026-12-21. SpaceX caught Super Heavy Booster 23 with the tower chopsticks on Starship Flight 16. A dad's breakdown of the flight, the business behind reuse, and one question for your kids.
+- [SpaceX Starship Flight 16: The Planned First Double Catch, 24 Starlink V3 Satellites, and the Flywheel](https://www.dadledger.com/blog/starship-flight-16-double-catch-flywheel): 2026-12-20. What Starship Flight 16 set out to do: catch both the booster and the ship at the launch site, deploy 24 Starlink V3 satellites, and why every flight feeds the flywheel.
+- [SpaceX Shares for Kids: What Changed on December 16, 2026, and How to Claim a Trump Account](https://www.dadledger.com/blog/spacex-shares-trump-accounts-app): 2026-12-17. SpaceX shares for kids moved up: the Dec 16, 2026 lock-up waiver, how to claim a Trump Account, QR gifting, and what 2 shares could be worth.
+
+## Long-form episodes
+
+- [SpaceX's Ship Came Home: What Full Reuse Means for Kids](https://www.dadledger.com/episodes/lI5PNVuKODM): Published 2026-12-22.
+- [If SpaceX Hit 100x World GDP, What Are 2 Shares Worth?](https://www.dadledger.com/episodes/0l-u4Hmyudk): Published 2026-12-22.
+- [Why SpaceX's Booster Catch Changes Your Kids' Future](https://www.dadledger.com/episodes/cKBjxCr8Rgc): Published 2026-12-22.
+- [Your Kid Owns SpaceX Now: What 2 Shares Could Become](https://www.dadledger.com/episodes/dJJXRErJwEc): Published 2026-12-21.
+- [SpaceX's Double Catch: The Flywheel Changing Everything](https://www.dadledger.com/episodes/LOO2gwvVM_E): Published 2026-12-21.
+- [Dads: Claim This Before Elon's SpaceX Shares Drop](https://www.dadledger.com/episodes/qTmoYc8J_00): Published 2026-12-17.
+- [Tesla's Europe FSD Vote: Why the Stock Barely Moved](https://www.dadledger.com/episodes/eY425SxglvE): Published 2026-12-16.
+- [Everyone Says Rentals Are Dead at 7%. He's Still Buying.](https://www.dadledger.com/episodes/ENQJ9AR2GAw): Published 2026-12-11.
+- [Fed Rate Hike December 9, 2026: Which of Your Bills Moves First?](https://www.dadledger.com/episodes/v1jAbUVLEnU): Published 2026-12-09.
+- [The Fed Decides Wednesday, December 9. Here's What It Means for Your Family.](https://www.dadledger.com/episodes/UhRaiw7sUgo): Published 2026-12-09.
+- [Tesla–SpaceX Merger Is Dead. What Happens to Your Shares?](https://www.dadledger.com/episodes/_Jy7NhIuLD8): Published 2026-12-07.
+- [Why Bitcoin Fell 13% in 35 Minutes (It Wasn't Who You Think)](https://www.dadledger.com/episodes/rtVcHBGVeJk): Published 2026-12-05.
+- [Elon & the NSA Just Warned Us. 5 Moves Every Dad Should Make](https://www.dadledger.com/episodes/K8tvk57-Kqw): Published 2026-12-03.
+- [The AI Crash and Your 401(k): 4 Moves Before December 31](https://www.dadledger.com/episodes/7gC85cYnf6g): Published 2026-12-02.
+- [One Company for the Whole Future: What the SpaceX–Tesla Merger Means for Your Money](https://www.dadledger.com/episodes/pQO5SIUgXoY): Published 2026-11-30.
+- [Did AI Just Break the Lock on Your Bank? Elon "Heard" It.](https://www.dadledger.com/episodes/-PSG-C-vrUE): Published 2026-11-30.
+- [Free SpaceX Shares for Kids: $127 Today... $9 Billion Later?](https://www.dadledger.com/episodes/C3SXq02s1Ok): Published 2026-11-27.
+- [How a Data Center Works](https://www.dadledger.com/episodes/FG7dgK_s2to): Published 2026-11-15.
+- [Why Doing Nothing Can Be Your Best Crypto Trade | Simon Mach](https://www.dadledger.com/episodes/xCyTbtrv9b4): Published 2026-10-12.
+- [Economics of the Yen Carry Trade](https://www.dadledger.com/episodes/hqXAEWP6VWw): Published 2026-08-22.
+- [How ETFs Really Work](https://www.dadledger.com/episodes/eYev60TaurM): Published 2026-08-20.
+- [From Prison to $DAG Staking: One Dad’s Real Utility Playbook & Family Strategy (2026)](https://www.dadledger.com/episodes/9nr57fd9P9w): Published 2026-08-17.
+- [How Stablecoin Reserves Actually Work](https://www.dadledger.com/episodes/EkKJ2AOspjI): Published 2026-08-05.
+- [Tim Warren on Side Hustles, Risk, and Building Wealth for Your Family](https://www.dadledger.com/episodes/3LvlTWtMBA4): Published 2026-08-03.
+- [Privacy Boom: Why Flock Cameras & Surveillance Are Pushing Everyone Into Privacy Coins | Bri Teresi](https://www.dadledger.com/episodes/atKg2IDhLl8): Published 2026-07-31.
+- [SpaceX to $100? Charts Point to a Major Buy Level Right Now | Professor Keith Interview](https://www.dadledger.com/episodes/fZQ3jXoUB48): Published 2026-07-27.
+- [CryptoWendyO: The 4-Tier Crypto Strategy to Protect Your Family’s Wealth](https://www.dadledger.com/episodes/b2qtDcT78sQ): Published 2026-07-24.
+- [The Truth About Privacy Coins Nobody's Talking About w/ @BriTeresi](https://www.dadledger.com/episodes/DxXX8oz3XPE): Published 2026-07-23.
+- [The XRP Blueprint Faith, Blockchain, and the Greatest Wealth Transfer](https://www.dadledger.com/episodes/PeA6C0I1UT4): Published 2026-07-22.
+- [Navigating the Bear Market: Finance, Fatherhood & Faith | The Dad Ledger](https://www.dadledger.com/episodes/SvZRy_vgaVQ): Published 2026-07-22.
+
+## Shorts
+
+- [Teach a 10-Year-Old Compound Interest in 60 Seconds #shorts](https://www.dadledger.com/episodes/WSZHol64AIk): Published 2026-12-14.
+- [Term Life vs Whole Life: The 10x Gap Dads Miss #shorts](https://www.dadledger.com/episodes/75C4tThfx0s): Published 2026-12-13.
+- [Rentals Too Expensive? Don't Buy 100. Buy ONE Home. #Shorts](https://www.dadledger.com/episodes/rTik7d6BTuU): Published 2026-12-13.
+- [The Custodial Roth IRA Rule Most Dads Miss #shorts](https://www.dadledger.com/episodes/wOcUQjOxIzA): Published 2026-12-12.
+- [Is the 30-Year Mortgage a Trap? He Calls It a Gift #Shorts](https://www.dadledger.com/episodes/Wzqu0plhmr4): Published 2026-12-12.
+- [He Bought 22 Homes at 14% Interest. Is 7% Still Too High? #Shorts](https://www.dadledger.com/episodes/t-ninMOdqbY): Published 2026-12-11.
+- [The 529 Year-End Move Most Dads Miss #shorts](https://www.dadledger.com/episodes/q2lN_tDvaCo): Published 2026-12-11.
+- [The Wash-Sale Trap That Can Erase Your Tax-Loss Deduction #shorts](https://www.dadledger.com/episodes/gJIO6Iz8roc): Published 2026-12-10.
+- [The 401(k) and HSA Deadline Math Before December 31 #shorts](https://www.dadledger.com/episodes/1iDnfzntKig): Published 2026-12-09.
+- [15-Year vs 30-Year Mortgage Math at Today's Rates #shorts](https://www.dadledger.com/episodes/tLGaiqxcr4A): Published 2026-12-08.
+- [Why 0% Buy Now, Pay Later Can Still Cost You #shorts](https://www.dadledger.com/episodes/Sy2h7kCAvLU): Published 2026-12-07.
+- [Why Tesla Fell Back to Where It Started (Premarket) #shorts](https://www.dadledger.com/episodes/8kvXLjqBvkk): Published 2026-12-07.
+- [Tesla–SpaceX Deal Is Dead: What Tesla Holders Lost #shorts](https://www.dadledger.com/episodes/JgifDkU7aoI): Published 2026-12-07.
+- [Bitcoin Fell 23% in November: A Bank of Dad Check-In #shorts](https://www.dadledger.com/episodes/5-OyS41Bc_w): Published 2026-12-06.
+- [Car Insurance Is Down 5%, So Why Is Your Bill Still High? #shorts](https://www.dadledger.com/episodes/Ns5MY0LtCDk): Published 2026-12-05.
+- [The $786 Leak Inside Your Emergency Fund #shorts](https://www.dadledger.com/episodes/KUAx7BFbdOs): Published 2026-12-04.
+- [My 2026 on Riverside](https://www.dadledger.com/episodes/9gO9RXI9guU): Published 2026-12-04.
+- [The Fed Meets Next Week: What a Hike Moves and What It Doesn't #shorts](https://www.dadledger.com/episodes/AvD24i8SXoo): Published 2026-12-03.
+- [SpaceX-Tesla Merger: What Happens to Your 401(k)?](https://www.dadledger.com/episodes/j2K6JM8x5v0): Published 2026-12-02.
+- [What 100 Tesla Shares Could Become in a SpaceX Merger](https://www.dadledger.com/episodes/yWLVgqS3CZI): Published 2026-12-01.
+- [$255 of SpaceX for Your Kid? Claim It in 3 Steps #shorts](https://www.dadledger.com/episodes/C92h8TnsGcA): Published 2026-12-01.
+- [Own Tesla? Skipping the SpaceX Merger Vote Counts as No](https://www.dadledger.com/episodes/cii1x6Ymqww): Published 2026-12-01.
+- [SpaceX + Tesla: One Company for the Whole Future?](https://www.dadledger.com/episodes/HeBpSZYWGNM): Published 2026-11-30.
+- [$255 of Free SpaceX Stock Has a 5-Year Catch #shorts](https://www.dadledger.com/episodes/O6zSJcqfKAU): Published 2026-11-30.
+- [AI Cracked the Lock on Your Bank? What's Actually on Record #shorts](https://www.dadledger.com/episodes/_9ETGR60HHw): Published 2026-11-30.
+- [$9,425 a SpaceX Share Even If Elon's 99.9999% Wrong #shorts](https://www.dadledger.com/episodes/F4bGOXSB8OQ): Published 2026-11-29.
+- [$127 Today, $9.43B a Share If Elon's Right? #shorts](https://www.dadledger.com/episodes/1R1TkzB0Yl4): Published 2026-11-28.
+- [What Is Compound Interest? Interest on Interest #Shorts](https://www.dadledger.com/episodes/0CefcXHf2vA): Published 2026-11-25.
+- [How Much Emergency Fund Do You Need? #Shorts](https://www.dadledger.com/episodes/5nByPU6-JxI): Published 2026-11-24.
+- [Bitcoin vs Ethereum: Built for Different Jobs #Shorts](https://www.dadledger.com/episodes/GVbiTZ_cnXA): Published 2026-11-23.
+- [What Is a Mortgage Rate? It Sets Your Payment #Shorts](https://www.dadledger.com/episodes/HadeWhcKANA): Published 2026-11-22.
+- [What Is a Seed Phrase? Never Share Those Words #Shorts](https://www.dadledger.com/episodes/rh4QLWFpvHs): Published 2026-11-21.
+- [The Market Dropped. Here's the Big Picture #shorts](https://www.dadledger.com/episodes/EEUTGrIZHwo): Published 2026-11-21.
+- [What Is a 401(k)? Don't Skip the Match #Shorts](https://www.dadledger.com/episodes/_kmIMFNyizk): Published 2026-11-20.
+- [What Is a Blockchain? It's Hard to Rewrite #Shorts](https://www.dadledger.com/episodes/dFKm9LMxT30): Published 2026-11-19.
+- [Why a December Rate Hike Hits Home #shorts](https://www.dadledger.com/episodes/ERP0spjZyGk): Published 2026-11-19.
+- [$1,000 in Bitcoin vs. the S&P 500, Five Years Later #shorts](https://www.dadledger.com/episodes/5pHKeB8NEqM): Published 2026-11-19.
+- [What Is an ETF? A Basket You Buy Like a Stock #Shorts](https://www.dadledger.com/episodes/aAJwynYeleg): Published 2026-11-18.
+- [Anthropic Goes Public Thursday: 2 Reasons Yes, 1 Reason No #shorts](https://www.dadledger.com/episodes/I7MHWpduDNQ): Published 2026-11-18.
+- [NVIDIA Earnings and what it means for you #shorts #breaking](https://www.dadledger.com/episodes/r-_IGvAkn5g): Published 2026-11-17.
+- [Bitcoin Mining Is Not a Home Hobby #Shorts](https://www.dadledger.com/episodes/0k3ZRj9giVk): Published 2026-11-17.
+- [Why Prices Never Go Back Down #shorts](https://www.dadledger.com/episodes/mSau8hDohHI): Published 2026-11-17.
+- [$1,000 in Bitcoin, Five Years Later #shorts](https://www.dadledger.com/episodes/ON3LfFwxGek): Published 2026-11-17.
+- [Roth IRA vs Traditional IRA: Pay Now or Later #Shorts](https://www.dadledger.com/episodes/U85_5wOeMYI): Published 2026-11-16.
+- [Are Crypto Gains Taxed? Yes, Usually #Shorts](https://www.dadledger.com/episodes/I-NdjqXw04s): Published 2026-11-15.
+- [How a $2 Billion Crypto Wipeout Happens #shorts](https://www.dadledger.com/episodes/h-_HFuUWcDA): Published 2026-11-15.
+- [What Is a High-Yield Savings Account? #Shorts](https://www.dadledger.com/episodes/CJ4_cU3-qfs): Published 2026-11-14.
+- [A Crypto Wallet Doesn't Hold Your Coins #Shorts](https://www.dadledger.com/episodes/VnpA_EEDjGc): Published 2026-11-13.
+- [What Is a Good Credit Score? It Starts at 670 #Shorts](https://www.dadledger.com/episodes/x2JQe6othuk): Published 2026-11-12.
+- [What Is Bitcoin? It Doesn't Need a Bank #Shorts](https://www.dadledger.com/episodes/NZw7tWGcVCo): Published 2026-11-11.
+- [A strategy that worked before may stop working when the market changes.](https://www.dadledger.com/episodes/3TlGs2vk5nc): Published 2026-10-21.
+- [Trading can feel like a roller coaster when you keep chasing the next big move.](https://www.dadledger.com/episodes/c00t-Mg_e4Q): Published 2026-10-21.
+- [A winning trade can make you feel skilled. But was it skill or luck?](https://www.dadledger.com/episodes/CppfM_QoWbE): Published 2026-10-19.
+- [Why Disciplined Crypto Trading Can Feel Boring](https://www.dadledger.com/episodes/p_G1XxwKZdM): Published 2026-10-19.
+- [He Thought He Was a Great Trader Then Lost Everything](https://www.dadledger.com/episodes/Z--RMJ56p1w): Published 2026-10-18.
+- [Risk First, Trade Second: The Crypto Trading Mindset](https://www.dadledger.com/episodes/zFGRtMcffQU): Published 2026-10-17.
+- [Crypto Leverage: How Much Risk Are You Taking?](https://www.dadledger.com/episodes/8HeMKgm1AQk): Published 2026-10-16.
+- [Don’t Fall in Love With a Crypto Coin](https://www.dadledger.com/episodes/a-8cYOhCF50): Published 2026-10-15.
+- [Is Your Crypto Strategy Wrong for This Market?](https://www.dadledger.com/episodes/ssHqH--wk5c): Published 2026-10-14.
+- [Why Crypto Trading Feels Different This Cycle](https://www.dadledger.com/episodes/4UToCLTFMw0): Published 2026-10-13.
+- [Cryptocurrency Adoption and Risks with Stable Coins](https://www.dadledger.com/episodes/DZWIUZ7byGg): Published 2026-08-31.
+- [AI Is Making Financial Privacy More Important](https://www.dadledger.com/episodes/rAHLut6ELeQ): Published 2026-08-30.
+- [Crypto Bear Market: Is It Time to Buy the Dip?](https://www.dadledger.com/episodes/1LRQq-n1aC4): Published 2026-08-28.
+- [Bri's Journey  Trusting God in Uncertainty](https://www.dadledger.com/episodes/0qXwTUPOqMw): Published 2026-08-27.
+- [Free the Money  Connecting with Smart People](https://www.dadledger.com/episodes/40s0iI6prcw): Published 2026-08-27.
+- [The Market Pattern That Has Repeated for 100 Years](https://www.dadledger.com/episodes/4YnzJRR4gsg): Published 2026-08-26.
+- [20% Returns Every Month? I Thought It Was a Scam](https://www.dadledger.com/episodes/WLWj3vaqCuY): Published 2026-08-25.
+- [Are You Making Life Too Easy for Your Kids?](https://www.dadledger.com/episodes/Vt02gnk8Ee0): Published 2026-08-23.
+- [The Hardest and Most Rewarding Job in the World](https://www.dadledger.com/episodes/bY6P34LiHTw): Published 2026-08-22.
+- [Why Most People Follow Instead of Lead](https://www.dadledger.com/episodes/qqYcL41Mc2s): Published 2026-08-21.
+- [Smart Investors Don’t Just Hold Forever](https://www.dadledger.com/episodes/MKwR-lk4iHg): Published 2026-08-18.
+- [Zano The Next Big Thing in Crypto Privacy Edited 3 days](https://www.dadledger.com/episodes/CDaK2h_joFo): Published 2026-08-17.
+- [XRP Holder's Perspective on Market Doldrums](https://www.dadledger.com/episodes/6-mhK-rC9DU): Published 2026-08-16.
+- [I’m Waiting for Bitcoin to Hurt One More Time](https://www.dadledger.com/episodes/zLDs1euv0TM): Published 2026-08-14.
+- [AI Agents Will Shop for You and Pay With Crypto #onlineincome](https://www.dadledger.com/episodes/ncC-Y8K8ruY): Published 2026-08-13.
+- [TV or Crypto? The Pandemic Money Decision](https://www.dadledger.com/episodes/WxK6EceJBcw): Published 2026-08-12.
+- [Golf Influencer_s Pebble Beach Experience](https://www.dadledger.com/episodes/YoEUgt4pvCI): Published 2026-08-11.
+- [Becoming a Dad Made Me Rethink Everything](https://www.dadledger.com/episodes/azH_gYbg-2I): Published 2026-08-10.
+- [Why Privacy Coins Could Explode in the AI Era](https://www.dadledger.com/episodes/BX7cyedAG70): Published 2026-08-07.
+- [I Was Homeless With $17 Then I Found XRP at $0.25](https://www.dadledger.com/episodes/aPBmR96yWQk): Published 2026-08-06.
+- [Should You Quit Your Job to Trade Full-Time? Here’s the Reality](https://www.dadledger.com/episodes/t3FqCnOWZc4): Published 2026-08-05.
+- [The Biggest Crypto Mistake Beginners Keep Making](https://www.dadledger.com/episodes/LEAOPZw3HUM): Published 2026-08-04.
+- [This Simple Habit Puts You Ahead of Most Traders](https://www.dadledger.com/episodes/wBnV-ypwp00): Published 2026-08-03.
+- [Would You Reject Millions Because of Taxes?](https://www.dadledger.com/episodes/Vc2FMVjE-k0): Published 2026-08-02.
+- [Why Bitcoin Can’t Be Stopped It’s All Math](https://www.dadledger.com/episodes/uEmRH6i6fxE): Published 2026-07-31.
+- [Why 99% of Traders Should NEVER Use Leverage](https://www.dadledger.com/episodes/NFq0WD-a2po): Published 2026-07-30.
+- [I Started With Nothing in a Laundry Room](https://www.dadledger.com/episodes/Gv9AX5QJ-5Y): Published 2026-07-29.
+- [Crypto Bear Market: Lessons Learned](https://www.dadledger.com/episodes/8pZ1HtCerXI): Published 2026-07-23.
+- [Dad Ledger: The Prayer of Jabez](https://www.dadledger.com/episodes/gJIj-TojazY): Published 2026-07-23.
+
+## External
+
+- [YouTube](https://www.youtube.com/@TheDadLedger): @TheDadLedger
+- [Spotify](https://open.spotify.com/show/2ZAp5zuAneDUscecVumX1F): Podcast

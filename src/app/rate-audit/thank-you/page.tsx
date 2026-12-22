@@ -40,6 +40,16 @@ export default function RateAuditThankYouPage() {
       <p className="mt-4 text-base text-ink-soft">
         Check your email for a copy too.
       </p>
+
+      <p className="mt-8 text-sm">
+        <Link className="text-link font-semibold" href="/episodes">
+          Watch the latest episodes
+        </Link>
+        {" · "}
+        <Link className="text-link font-semibold" href="/">
+          Back to home
+        </Link>
+      </p>
     </div>
   );
 }

@@ -1,28 +1,43 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AeoSummary } from "@/components/aeo-summary";
+import { Breadcrumbs } from "@/components/breadcrumbs";
+import { FaqSection } from "@/components/faq-section";
+import { JsonLd } from "@/components/json-ld";
 import { SavingsYieldGapCalculator } from "@/components/savings-yield-gap-calculator";
+import { savingsYieldFaqs } from "@/data/page-faqs";
 import { SAVINGS_YIELD_CALCULATOR_PATH } from "@/data/spacex-trump-accounts";
-import { serializeJsonLd } from "@/lib/json-ld";
 import { pageMeta } from "@/lib/metadata";
-import { site } from "@/lib/site";
+import {
+  breadcrumbSchema,
+  faqPageSchema,
+  organizationId,
+} from "@/lib/schema";
 import { canonicalUrl } from "@/lib/site-url";
 
-const TITLE = "Savings Yield Gap Calculator";
+const TITLE = "Savings Yield Gap Calculator for Family Savings Cash";
 const DESCRIPTION =
-  "See how much interest a family leaves behind when savings sit at a typical big-bank APY instead of a higher-yield account. Educational only, not financial advice.";
+  "See how much interest a family leaves behind when savings sit at a typical big-bank APY instead of a higher-yield account. Educational only.";
 
 export const metadata: Metadata = pageMeta({
   title: TITLE,
   description: DESCRIPTION,
   path: SAVINGS_YIELD_CALCULATOR_PATH,
+  absoluteTitle: true,
 });
 
 const pageUrl = canonicalUrl(SAVINGS_YIELD_CALCULATOR_PATH);
 
+const crumbs = [
+  { name: "Home", path: "/" },
+  { name: "Tools", path: "/tools" },
+  { name: "Savings Yield Gap Calculator", path: SAVINGS_YIELD_CALCULATOR_PATH },
+];
+
 const appSchema = {
   "@context": "https://schema.org",
   "@type": ["WebApplication", "SoftwareApplication"],
-  name: TITLE,
+  name: "Savings Yield Gap Calculator",
   description: DESCRIPTION,
   url: pageUrl,
   applicationCategory: "FinanceApplication",
@@ -32,53 +47,21 @@ const appSchema = {
     price: "0",
     priceCurrency: "USD",
   },
-  publisher: {
-    "@type": "Organization",
-    name: site.name,
-  },
-};
-
-const breadcrumbSchema = {
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  itemListElement: [
-    {
-      "@type": "ListItem",
-      position: 1,
-      name: "Home",
-      item: canonicalUrl("/"),
-    },
-    {
-      "@type": "ListItem",
-      position: 2,
-      name: "Tools",
-      item: canonicalUrl("/tools"),
-    },
-    {
-      "@type": "ListItem",
-      position: 3,
-      name: TITLE,
-      item: pageUrl,
-    },
-  ],
+  publisher: { "@id": organizationId },
 };
 
 export default function SavingsYieldGapCalculatorPage() {
   return (
     <div className="mx-auto max-w-6xl px-5 py-14 sm:py-20">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(appSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbSchema) }}
-      />
+      <JsonLd data={appSchema} />
+      <JsonLd data={breadcrumbSchema(crumbs)} />
+      <JsonLd data={faqPageSchema(savingsYieldFaqs)} />
 
-      <header className="max-w-2xl">
+      <Breadcrumbs items={crumbs} />
+      <header className="mt-6 max-w-2xl">
         <p className="kicker">Tools</p>
         <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">
-          {TITLE}
+          Savings Yield Gap Calculator
         </h1>
         <p className="mt-4 text-lg leading-relaxed text-ink-soft">
           Put in the balance, the APY on the statement, and a higher-yield
@@ -86,6 +69,15 @@ export default function SavingsYieldGapCalculatorPage() {
           compounding gap over 1, 5, 10, or 18 years.
         </p>
       </header>
+
+      <AeoSummary
+        answer="The Savings Yield Gap Calculator shows how much interest a family may leave behind when cash sits at a typical big-bank APY instead of a higher-yield account. Enter the balance, the statement APY, and a comparison rate. The result is educational math, not personal financial advice."
+        takeaways={[
+          "APY already includes compounding.",
+          "Default rates are stand-ins. Confirm the APY on the household statement.",
+          "After the number, the next household step is the Rate and Bill Check.",
+        ]}
+      />
 
       <div className="mt-10">
         <SavingsYieldGapCalculator />
@@ -123,6 +115,8 @@ export default function SavingsYieldGapCalculatorPage() {
           </em>
         </p>
       </div>
+
+      <FaqSection faqs={savingsYieldFaqs} />
     </div>
   );
 }

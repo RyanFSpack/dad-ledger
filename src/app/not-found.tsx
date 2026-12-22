@@ -38,6 +38,9 @@ export default function NotFound() {
         <Link className="text-link" href="/about">
           About
         </Link>
+        <Link className="text-link" href="/rate-audit">
+          Rate and Bill Audit
+        </Link>
       </p>
     </div>
   );

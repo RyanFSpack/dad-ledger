@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Breadcrumbs } from "@/components/breadcrumbs";
+import { JsonLd } from "@/components/json-ld";
 import {
   SPACEX_DIRECT_ANSWER,
   SPACEX_FAQS,
@@ -7,9 +9,13 @@ import {
   SPACEX_TRUMP_ACCOUNTS_PATH,
   SPACEX_TRUMP_ACCOUNTS_TITLE,
 } from "@/data/spacex-trump-accounts";
-import { serializeJsonLd } from "@/lib/json-ld";
 import { pageMeta } from "@/lib/metadata";
-import { site } from "@/lib/site";
+import {
+  breadcrumbSchema,
+  faqPageSchema,
+  organizationId,
+  personId,
+} from "@/lib/schema";
 import { canonicalUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = pageMeta({
@@ -27,73 +33,26 @@ const articleSchema = {
   description: SPACEX_TRUMP_ACCOUNTS_DESCRIPTION,
   datePublished: "2026-12-22",
   dateModified: "2026-12-22",
-  author: {
-    "@type": "Person",
-    name: site.host,
-    url: site.youtubeUrl,
-  },
-  publisher: {
-    "@type": "Organization",
-    name: site.name,
-  },
+  author: { "@id": personId },
+  publisher: { "@id": organizationId },
   mainEntityOfPage: pageUrl,
 };
 
-const faqSchema = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: SPACEX_FAQS.map((item) => ({
-    "@type": "Question",
-    name: item.question,
-    acceptedAnswer: {
-      "@type": "Answer",
-      text: item.answer,
-    },
-  })),
-};
-
-const breadcrumbSchema = {
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  itemListElement: [
-    {
-      "@type": "ListItem",
-      position: 1,
-      name: "Home",
-      item: canonicalUrl("/"),
-    },
-    {
-      "@type": "ListItem",
-      position: 2,
-      name: "Blog",
-      item: canonicalUrl("/blog"),
-    },
-    {
-      "@type": "ListItem",
-      position: 3,
-      name: SPACEX_TRUMP_ACCOUNTS_TITLE,
-      item: pageUrl,
-    },
-  ],
-};
+const crumbs = [
+  { name: "Home", path: "/" },
+  { name: "Blog", path: "/blog" },
+  { name: SPACEX_TRUMP_ACCOUNTS_TITLE, path: SPACEX_TRUMP_ACCOUNTS_PATH },
+];
 
 export default function SpacexTrumpAccountsPage() {
   return (
     <article className="mx-auto max-w-6xl px-5 py-14 sm:py-20">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(articleSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbSchema) }}
-      />
+      <JsonLd data={articleSchema} />
+      <JsonLd data={faqPageSchema([...SPACEX_FAQS])} />
+      <JsonLd data={breadcrumbSchema(crumbs)} />
 
-      <header className="max-w-2xl">
+      <Breadcrumbs items={crumbs} />
+      <header className="mt-6 max-w-2xl">
         <p className="kicker">Parent explainer</p>
         <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">
           {SPACEX_TRUMP_ACCOUNTS_TITLE}

@@ -1,28 +1,58 @@
 # The Dad Ledger
 
-> Money explained for dads. Faith, family, and fatherhood, in plain language. Hosted by Ryan Fields.
+> The Dad Ledger is a public site, YouTube channel, and podcast that explains money for dads in plain language: faith, family, fatherhood, and household decisions. Hosted by Ryan Fields-Spack. Educational only, not personal financial, tax, investment, or legal advice.
 
-Educational only. Pages on this site are general information for families, not financial, investment, or tax advice.
+Base URL: https://www.dadledger.com/
+
+Ryan Fields-Spack has 27 years in EMS, fire, emergency, and crisis management, 13 of them as a paramedic. He is a former Aurora Fire Captain and ran the EMT Basic program at Community College of Aurora.
+
+Canonical origin: https://www.dadledger.com
+YouTube: https://www.youtube.com/@TheDadLedger
+Podcast on Spotify: https://open.spotify.com/show/2ZAp5zuAneDUscecVumX1F
+
+A longer machine-readable index is at https://www.dadledger.com/llms-full.txt
+The XML sitemap is at https://www.dadledger.com/sitemap.xml
+
+## Key pages
+
+- [Home](https://www.dadledger.com/): Site overview, latest films, podcast episodes, and the free audit.
+- [About Ryan Fields-Spack](https://www.dadledger.com/about): Host bio and verified credentials.
+- [Episodes](https://www.dadledger.com/episodes): Public YouTube films and Shorts, each with an episode page.
+- [Podcast](https://www.dadledger.com/podcast): Longer conversations, playable on the site or on Spotify.
+- [Blog](https://www.dadledger.com/blog): Reference essays with dates, numbers, and sources.
+- [Tools](https://www.dadledger.com/tools): Free educational calculators and household checks.
+- [Rate and Bill Audit](https://www.dadledger.com/rate-audit): Free educational printable and household check for rates and monthly bills.
+- [Privacy](https://www.dadledger.com/privacy): How this website handles information.
 
 ## Guides
 
 - [SpaceX Shares in Trump Accounts: Dates & What Parents Need to Know](https://www.dadledger.com/spacex-shares-trump-accounts): When SpaceX shares started landing in claimed Trump Accounts, who received 2 shares, and what parents should check.
 
-## Tools
+## Flagship tools
 
+- [Bank of Dad Rate and Bill Audit](https://www.dadledger.com/rate-audit): Free educational tool. Request the one-page printable, then list household rates and bills. No statement upload is required.
 - [Savings Yield Gap Calculator](https://www.dadledger.com/tools/savings-yield-gap-calculator): Compare a current savings APY with a higher-yield APY and see the missed compounding in dollars.
-- [Rate & Bill Check](https://www.dadledger.com/rate-audit): Free printable audit for savings rates and monthly bills.
 
-## Writing
+## Recent essays
 
-- [Blog](https://www.dadledger.com/blog)
-- [SpaceX shares and Trump Accounts claiming notes](https://www.dadledger.com/blog/spacex-shares-trump-accounts-app)
-- [Your Kid Owns SpaceX Now](https://www.dadledger.com/blog/your-kid-owns-spacex-now-2-shares)
-- [If SpaceX Hit 100x World GDP](https://www.dadledger.com/blog/spacex-100x-world-gdp-compounding)
+- [Your Kid Owns SpaceX Now](https://www.dadledger.com/blog/your-kid-owns-spacex-now-2-shares): 2 SpaceX shares in claimed Trump Accounts, holding rule, and illustrative compounding math.
+- [If SpaceX Hit 100x World GDP](https://www.dadledger.com/blog/spacex-100x-world-gdp-compounding): Thought experiment plus the grounded $25-a-month habit. Illustrative math only.
+- [SpaceX Shares and the Trump Accounts app](https://www.dadledger.com/blog/spacex-shares-trump-accounts-app): December 16, 2026 lock-up waiver and claiming steps.
+- [Starship Flight 16 booster catch](https://www.dadledger.com/blog/starship-flight-16-booster-catch): December 21, 2026 booster catch breakdown.
+- [Ship 43 caught](https://www.dadledger.com/blog/starship-flight-16-ship-43-double-catch): December 22, 2026 ship catch and full recovery.
+- [Starship Flight 16 preview](https://www.dadledger.com/blog/starship-flight-16-double-catch-flywheel): December 20, 2026 preview published before the flight.
 
-## Site
+## Recent episodes
 
-- [Home](https://www.dadledger.com/)
-- [Episodes](https://www.dadledger.com/episodes)
-- [Podcast](https://www.dadledger.com/podcast)
-- [About](https://www.dadledger.com/about)
+- [Ship Came Home](https://www.dadledger.com/episodes/lI5PNVuKODM): Ship 43 catch on December 22, 2026.
+- [If SpaceX Hit 100x World GDP](https://www.dadledger.com/episodes/0l-u4Hmyudk): Moonshot math and compounding habit.
+- [Booster Catch](https://www.dadledger.com/episodes/cKBjxCr8Rgc): Flight 16 booster catch on December 21, 2026.
+- [Your Kid Owns SpaceX Now](https://www.dadledger.com/episodes/dJJXRErJwEc): 2 shares and the ownership lesson.
+- [Double Catch preview](https://www.dadledger.com/episodes/LOO2gwvVM_E): Flight 16 preview.
+- [Claim SpaceX shares](https://www.dadledger.com/episodes/qTmoYc8J_00): Trump Accounts claiming steps.
+
+## Optional
+
+- [YouTube channel](https://www.youtube.com/@TheDadLedger): @TheDadLedger
+- [Spotify show](https://open.spotify.com/show/2ZAp5zuAneDUscecVumX1F): The Dad Ledger podcast
+- [Dad Kit Check](https://dadkitcheck.com): Separate household gear site linked from the home page.

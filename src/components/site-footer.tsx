@@ -14,7 +14,7 @@ const links = [
     href: "/spacex-shares-trump-accounts",
     label: "SpaceX shares dates",
   },
-  { href: "/rate-audit", label: "Rate & Bill Check" },
+  { href: "/rate-audit", label: "Rate and Bill Audit" },
   { href: "/about", label: "About" },
   { href: "/privacy", label: "Privacy" },
 ] as const;
