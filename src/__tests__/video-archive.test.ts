@@ -33,9 +33,9 @@ afterEach(() => {
 });
 
 describe("youtubeArchive catalog", () => {
-  it("contains all 114 videos (25 long-form, 89 shorts) and required Ep19/Ep20 IDs", () => {
-    expect(youtubeArchive).toHaveLength(114);
-    expect(youtubeArchive.filter((v) => !v.is_short)).toHaveLength(25);
+  it("contains all 118 videos (29 long-form, 89 shorts) and required Ep19–Ep25 IDs", () => {
+    expect(youtubeArchive).toHaveLength(118);
+    expect(youtubeArchive.filter((v) => !v.is_short)).toHaveLength(29);
     expect(youtubeArchive.filter((v) => v.is_short)).toHaveLength(89);
 
     const ep20 = youtubeArchive.find((entry) => entry.id === "qTmoYc8J_00");
@@ -47,8 +47,41 @@ describe("youtubeArchive catalog", () => {
       is_short: false,
     });
 
+    expect(youtubeArchive.find((entry) => entry.id === "0l-u4Hmyudk")).toEqual({
+      id: "0l-u4Hmyudk",
+      title: "If SpaceX Hit 100x World GDP, What Are 2 Shares Worth?",
+      published_at: "2026-12-22T14:16:11Z",
+      duration_seconds: 568,
+      is_short: false,
+    });
+    expect(youtubeArchive.find((entry) => entry.id === "cKBjxCr8Rgc")).toEqual({
+      id: "cKBjxCr8Rgc",
+      title: "Why SpaceX's Booster Catch Changes Your Kids' Future",
+      published_at: "2026-12-22T00:24:38Z",
+      duration_seconds: 289,
+      is_short: false,
+    });
+    expect(youtubeArchive.find((entry) => entry.id === "dJJXRErJwEc")).toEqual({
+      id: "dJJXRErJwEc",
+      title: "Your Kid Owns SpaceX Now: What 2 Shares Could Become",
+      published_at: "2026-12-21T19:46:15Z",
+      duration_seconds: 483,
+      is_short: false,
+    });
+    expect(youtubeArchive.find((entry) => entry.id === "LOO2gwvVM_E")).toEqual({
+      id: "LOO2gwvVM_E",
+      title: "SpaceX's Double Catch: The Flywheel Changing Everything",
+      published_at: "2026-12-21T04:02:54Z",
+      duration_seconds: 600,
+      is_short: false,
+    });
+
     const ids = new Set(youtubeArchive.map((v) => v.id));
     for (const requiredId of [
+      "0l-u4Hmyudk",
+      "cKBjxCr8Rgc",
+      "dJJXRErJwEc",
+      "LOO2gwvVM_E",
       "qTmoYc8J_00",
       "eY425SxglvE",
       "WSZHol64AIk",
@@ -104,14 +137,14 @@ describe("mergeYouTubeArchive", () => {
         id: "newLongEp999",
         title: "Ep 20: Brand New Long Episode",
         url: "https://www.youtube.com/watch?v=newLongEp999",
-        publishedAt: "2026-12-17T18:00:00Z",
+        publishedAt: "2026-12-23T18:00:00Z",
         thumbnailUrl: "https://i.ytimg.com/vi/newLongEp999/hqdefault.jpg",
       },
       {
         id: "newShort999",
         title: "Brand New Short #Shorts",
         url: "https://www.youtube.com/watch?v=newShort999",
-        publishedAt: "2026-12-17T17:00:00Z",
+        publishedAt: "2026-12-23T17:00:00Z",
         thumbnailUrl: "https://i.ytimg.com/vi/newShort999/hqdefault.jpg",
       },
       ...overlapping13,
@@ -139,7 +172,7 @@ describe("getAllYouTubeVideos with mocked RSS fetch", () => {
       {
         id: "rssOnly1234",
         title: "Live RSS Upload #short",
-        published: "2026-12-18T12:00:00Z",
+        published: "2026-12-23T12:00:00Z",
       },
       {
         id: "eY425SxglvE",
@@ -169,7 +202,7 @@ describe("getAllYouTubeVideos with mocked RSS fetch", () => {
 
     const videos = await getAllYouTubeVideos();
     expect(videos).toHaveLength(youtubeArchive.length);
-    expect(videos[0]?.id).toBe("qTmoYc8J_00");
+    expect(videos[0]?.id).toBe("0l-u4Hmyudk");
     expect(videos[videos.length - 1]?.id).toBe("SvZRy_vgaVQ");
   });
 });

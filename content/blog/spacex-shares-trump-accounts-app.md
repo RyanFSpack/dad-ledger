@@ -73,7 +73,7 @@ At the top of the yearly limit, $5,000 a year from birth to age 18 at a 7 percen
 
 **The family habit.** Every gift from a grandparent is a lesson: money can be planted, not just spent. That's the Bank of Dad mindset.
 
-**Honest caveats.** Gifted stock like SpaceX shares generally must stay in the account for five years, or until your child turns 18, whichever comes first, with a few exceptions. The money is generally locked until 18, when traditional IRA rules apply. This is a long game.
+**Honest caveats.** Gifted stock like SpaceX shares generally must stay in the account for five years or until Dec 31 of the year the child turns 17, whichever comes first, with a few exceptions. The money is generally locked until 18, when traditional IRA rules apply. This is a long game.
 
 ## What could two SpaceX shares be worth? The $2T to $100T ladder
 
