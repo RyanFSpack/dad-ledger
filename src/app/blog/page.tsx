@@ -27,6 +27,19 @@ export default function BlogPage() {
             : "Essays from The Dad Ledger will be listed here. The films and the podcast are already up."
         }
       />
+      <aside className="note mt-10 max-w-2xl rounded-r-xl">
+        <p className="kicker">Parent guide</p>
+        <p className="mt-2 text-lg font-semibold tracking-tight">
+          <Link className="text-link" href="/spacex-shares-trump-accounts">
+            SpaceX Shares in Trump Accounts: Dates &amp; What Parents Need to
+            Know
+          </Link>
+        </p>
+        <p className="mt-2 text-ink-soft">
+          Confirmed dates, what landed on December 21, 2026, and what to check
+          if the shares are not in the account yet.
+        </p>
+      </aside>
       {posts.length > 0 ? (
         <ul className="mt-12 divide-y divide-line border-y border-line">
           {posts.map((post) => (

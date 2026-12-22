@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { RateAuditForm } from "@/components/rate-audit-form";
 import { pageMeta } from "@/lib/metadata";
 
@@ -32,6 +33,13 @@ export default function RateAuditPage() {
 
       <p className="mt-6 text-sm text-ink-soft">
         Educational only, not financial advice.
+      </p>
+      <p className="mt-4 max-w-xl text-sm leading-relaxed text-ink-soft">
+        Want the savings math first? Use the{" "}
+        <Link className="text-link font-semibold" href="/tools/savings-yield-gap-calculator">
+          Savings Yield Gap Calculator
+        </Link>
+        .
       </p>
     </div>
   );

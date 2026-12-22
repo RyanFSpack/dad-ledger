@@ -66,6 +66,7 @@ Let them guess. Let them be wrong. Their answer might be a net, a magnet, or gia
 
 ## Related episodes
 
+- [SpaceX Shares in Trump Accounts: Dates & What Parents Need to Know](/spacex-shares-trump-accounts) (parent explainer with the confirmed timeline)
 - [SpaceX's Double Catch: The Flywheel Changing Everything](https://www.dadledger.com/episodes/LOO2gwvVM_E) (Ep21, the pre-launch preview of Flight 16). Companion post: /blog/starship-flight-16-double-catch-flywheel
 - [Your Kid Owns SpaceX Now: What 2 Shares Could Become](https://www.dadledger.com/episodes/dJJXRErJwEc) (Ep22, the shares breakdown the episode points to). Companion post: /blog/your-kid-owns-spacex-now-2-shares
 - [If SpaceX Hit 100x World GDP, What Are 2 Shares Worth?](https://www.dadledger.com/episodes/0l-u4Hmyudk) (Ep23, Part 2). Companion post: /blog/spacex-100x-world-gdp-compounding

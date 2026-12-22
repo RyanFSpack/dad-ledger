@@ -5,6 +5,16 @@ const links = [
   { href: "/episodes", label: "Episodes" },
   { href: "/podcast", label: "Podcast" },
   { href: "/blog", label: "Blog" },
+  { href: "/tools", label: "Tools" },
+  {
+    href: "/tools/savings-yield-gap-calculator",
+    label: "Savings yield gap",
+  },
+  {
+    href: "/spacex-shares-trump-accounts",
+    label: "SpaceX shares dates",
+  },
+  { href: "/rate-audit", label: "Rate & Bill Check" },
   { href: "/about", label: "About" },
   { href: "/privacy", label: "Privacy" },
 ] as const;

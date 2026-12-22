@@ -5,6 +5,8 @@ date: "2026-12-17"
 ---
 
 
+**Update, December 22, 2026:** SpaceX shares started landing in claimed Trump Accounts on Monday, December 21, 2026. For the current dates and parent checklist, see [SpaceX Shares in Trump Accounts: Dates & What Parents Need to Know](/spacex-shares-trump-accounts).
+
 **SpaceX shares for kids just moved up by about six months.** On Wednesday night, December 16, 2026, SpaceX announced that Goldman Sachs is waiving a condition of Elon Musk's IPO lock-up, effective Friday, December 18, 2026. That lets Elon deliver one Class A SpaceX share to every eligible child born on or before December 31, 2026, whose Trump Account is claimed, instead of waiting until June 2027. This reference page collects the key dates, the claiming steps, the gifting rules and the valuation math from our episode, with every primary source linked at the bottom.
 
 <LiteYouTube id="qTmoYc8J_00" title="Dads: Claim This Before Elon's SpaceX Shares Drop" />

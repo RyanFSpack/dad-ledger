@@ -131,6 +131,7 @@ And if $25 a month feels impossible right now, that's okay. Even a small birthda
 
 ## Related episodes
 
+- [SpaceX Shares in Trump Accounts: Dates & What Parents Need to Know](/spacex-shares-trump-accounts) (parent explainer with the confirmed timeline)
 - [Your Kid Owns SpaceX Now: What 2 Shares Could Become](https://www.dadledger.com/episodes/dJJXRErJwEc) (Ep22, Part 1: The Ownership Lesson). Companion post: /blog/your-kid-owns-spacex-now-2-shares
 - [Why SpaceX's Booster Catch Changes Your Kids' Future](https://www.dadledger.com/episodes/cKBjxCr8Rgc) (Ep25). Companion post: /blog/starship-flight-16-booster-catch
 - [SpaceX Shares for Kids: What Changed on December 16, 2026, and How to Claim a Trump Account](https://www.dadledger.com/blog/spacex-shares-trump-accounts-app) (Ep20 companion post, live)
@@ -153,6 +154,6 @@ And if $25 a month feels impossible right now, that's okay. Even a small birthda
 
 ---
 
-**Keep your own household ledger tight.** If you're looking for leaks in your monthly bills and rates, try our free [Rate & Bill Check](https://www.dadledger.com/rate-audit). And for the gear side of being your family's backup plan, [Dad Kit Check](https://dadkitcheck.com) has you covered.
+**Keep your own household ledger tight.** If cash is sitting at a low savings rate, run the [Savings Yield Gap Calculator](/tools/savings-yield-gap-calculator). If you're looking for leaks in your monthly bills and rates, try our free [Rate & Bill Check](https://www.dadledger.com/rate-audit). And for the gear side of being your family's backup plan, [Dad Kit Check](https://dadkitcheck.com) has you covered.
 
 *Educational only. This page is general information for families, not financial, investment or tax advice. All growth rates (7%, 10%, 15%) and moonshot scenarios are hypothetical examples, not predictions. The Bank of Dad is closed. Go hug your kids.*
