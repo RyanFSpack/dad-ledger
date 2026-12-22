@@ -19,7 +19,7 @@ export const homeFaqs: FaqItem[] = [
   {
     question: "Where can I start?",
     answer:
-      "Start with the latest episodes, the podcast, the blog essays, or the free Bank of Dad Rate and Bill Audit at /rate-audit.",
+      "Start with the latest episodes, the podcast, the blog essays, the free Bank of Dad Rate and Bill Audit at /rate-audit, or the Savings Yield Gap Calculator at /tools/savings-yield-gap-calculator.",
   },
 ];
 
@@ -75,6 +75,37 @@ export const blogFaqs: FaqItem[] = [
     question: "Are the essays financial advice?",
     answer:
       "No. The essays are educational. Compounding examples are illustrative math, not predictions or personal advice.",
+  },
+];
+
+export const toolsFaqs: FaqItem[] = [
+  {
+    question: "What tools does The Dad Ledger offer?",
+    answer:
+      "The tools page lists the Savings Yield Gap Calculator and the Rate and Bill Check. Both are free educational tools for household money.",
+  },
+  {
+    question: "Are the tools financial advice?",
+    answer:
+      "No. The calculators and checks are educational. They do not tell a family what to buy, sell, refinance, or move.",
+  },
+];
+
+export const savingsYieldFaqs: FaqItem[] = [
+  {
+    question: "What does the Savings Yield Gap Calculator show?",
+    answer:
+      "It compares a current savings APY with a higher-yield APY and shows the first-year gap and the compounding gap over 1, 5, 10, or 18 years.",
+  },
+  {
+    question: "Where do the default rates come from?",
+    answer:
+      "The 0.40% default is a round stand-in for a typical big-bank savings rate. The 4.25% default matches the top of the competitive high-yield range used in the Rate and Bill Check. A family's bank will differ.",
+  },
+  {
+    question: "Is the calculator financial advice?",
+    answer:
+      "No. It is educational math. Rates change, and interest is generally taxable. Confirm the APY on the household statement.",
   },
 ];
 

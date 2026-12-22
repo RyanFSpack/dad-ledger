@@ -32,6 +32,9 @@ export default function NotFound() {
         <Link className="text-link" href="/blog">
           Blog
         </Link>
+        <Link className="text-link" href="/tools">
+          Tools
+        </Link>
         <Link className="text-link" href="/about">
           About
         </Link>

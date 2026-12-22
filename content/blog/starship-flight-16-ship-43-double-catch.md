@@ -86,6 +86,7 @@ Finishing the job, checking your work, and doing it again is a habit worth build
 
 ## Related episodes
 
+- [SpaceX Shares in Trump Accounts: Dates & What Parents Need to Know](/spacex-shares-trump-accounts) (parent explainer with the confirmed timeline)
 - [Starship Flight 16 Booster Catch: What Happened on December 21, 2026, and Why It Matters for Our Kids](https://www.dadledger.com/blog/starship-flight-16-booster-catch) (Ep25)
 - [Your Kid Owns SpaceX Now: The 3 Rules for 2 SpaceX Shares and the Honest Compounding Math](https://www.dadledger.com/blog/your-kid-owns-spacex-now-2-shares) (Ep22, Part 1)
 - [If SpaceX Hit 100x World GDP, What Are 2 Shares Worth? The Moonshot, the Dilution Check, and the Compounding Habit](https://www.dadledger.com/blog/spacex-100x-world-gdp-compounding) (Ep23, Part 2)

@@ -75,6 +75,13 @@ describe("SEO and AEO helpers", () => {
     for (const file of [llms, full]) {
       expect(file.startsWith("# The Dad Ledger")).toBe(true);
       expect(file).toContain("https://www.dadledger.com/rate-audit");
+      expect(file).toContain("https://www.dadledger.com/tools");
+      expect(file).toContain(
+        "https://www.dadledger.com/tools/savings-yield-gap-calculator",
+      );
+      expect(file).toContain(
+        "https://www.dadledger.com/spacex-shares-trump-accounts",
+      );
       expect(file).toContain("Ryan Fields-Spack");
       expect(file).toContain("Community College of Aurora");
       expect(file).not.toContain("Aurora Community College");

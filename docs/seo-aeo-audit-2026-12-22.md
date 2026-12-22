@@ -68,7 +68,7 @@ Scope: the `dad-ledger` repository and the public site at `https://www.dadledger
 ## Remaining items for Ryan
 
 - Add any official social profile URLs that should appear in `sameAs` (X, LinkedIn, Apple Podcasts, and similar). They are not in this repo, so they were not invented.
-- PR #21 still holds the SpaceX Trump Accounts explainer, savings-yield calculator, `/tools` index, and its own `llms.txt`. After that PR lands, fold those URLs into the sitemap and llms files from this branch or a follow-up.
+- PR #21 has landed. This branch now includes `/spacex-shares-trump-accounts`, `/tools`, and `/tools/savings-yield-gap-calculator` in the sitemap, llms files, and on-page SEO/AEO markup.
 - dadkitcheck.com is a separate site and repository. This PR covers Dad Ledger only.
 - Kajabi form URL or embed id is still an environment setting, not an SEO markup issue.
 - Domain cutover remains a separate step. Canonicals already point at `https://www.dadledger.com`.

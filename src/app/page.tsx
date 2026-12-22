@@ -83,6 +83,12 @@ export default async function HomePage() {
           <Link className="button button-secondary" href="/rate-audit">
             Free rate and bill audit
           </Link>
+          <Link
+            className="button button-secondary"
+            href="/tools/savings-yield-gap-calculator"
+          >
+            Savings yield gap
+          </Link>
         </div>
       </section>
 

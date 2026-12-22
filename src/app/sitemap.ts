@@ -56,6 +56,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly",
       priority: 0.8,
     },
+    {
+      url: canonicalUrl("/spacex-shares-trump-accounts"),
+      lastModified: "2026-12-22",
+      changeFrequency: "weekly",
+      priority: 0.8,
+    },
+    {
+      url: canonicalUrl("/tools"),
+      changeFrequency: "monthly",
+      priority: 0.6,
+    },
+    {
+      url: canonicalUrl("/tools/savings-yield-gap-calculator"),
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
     ...posts.map((post) => ({
       url: canonicalUrl(`/blog/${post.slug}`),
       lastModified: post.date || undefined,

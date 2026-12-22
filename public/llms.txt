@@ -20,12 +20,18 @@ The XML sitemap is at https://www.dadledger.com/sitemap.xml
 - [Episodes](https://www.dadledger.com/episodes): Public YouTube films and Shorts, each with an episode page.
 - [Podcast](https://www.dadledger.com/podcast): Longer conversations, playable on the site or on Spotify.
 - [Blog](https://www.dadledger.com/blog): Reference essays with dates, numbers, and sources.
+- [Tools](https://www.dadledger.com/tools): Free educational calculators and household checks.
 - [Rate and Bill Audit](https://www.dadledger.com/rate-audit): Free educational printable and household check for rates and monthly bills.
 - [Privacy](https://www.dadledger.com/privacy): How this website handles information.
 
-## Flagship tool
+## Guides
+
+- [SpaceX Shares in Trump Accounts: Dates & What Parents Need to Know](https://www.dadledger.com/spacex-shares-trump-accounts): When SpaceX shares started landing in claimed Trump Accounts, who received 2 shares, and what parents should check.
+
+## Flagship tools
 
 - [Bank of Dad Rate and Bill Audit](https://www.dadledger.com/rate-audit): Free educational tool. Request the one-page printable, then list household rates and bills. No statement upload is required.
+- [Savings Yield Gap Calculator](https://www.dadledger.com/tools/savings-yield-gap-calculator): Compare a current savings APY with a higher-yield APY and see the missed compounding in dollars.
 
 ## Recent essays
 
