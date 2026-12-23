@@ -50,6 +50,7 @@ export const SPACEX_RELATED_EPISODE_IDS = [
   "0l-u4Hmyudk",
   "cKBjxCr8Rgc",
   "lI5PNVuKODM",
+  "pV_wdU7o1FU",
 ] as const;
 
 export function isSpacexRelatedEpisode(videoId: string): boolean {

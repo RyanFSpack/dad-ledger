@@ -86,6 +86,20 @@ describe("SEO and AEO helpers", () => {
       expect(file).toContain("Community College of Aurora");
       expect(file).not.toContain("Aurora Community College");
       expect(file).not.toContain("20+ year paramedic");
+      expect(file).toContain(
+        "https://www.dadledger.com/blog/raise-a-builder-spacex-ownership-part-3",
+      );
+      expect(file).toContain(
+        "https://www.dadledger.com/blog/100k-silent-tax-money-leaks",
+      );
+      expect(file).toContain(
+        "https://www.dadledger.com/blog/1929-crash-three-money-rules",
+      );
+      expect(file).toContain("https://www.dadledger.com/episodes/pV_wdU7o1FU");
+      expect(file).toContain("https://www.dadledger.com/episodes/boU_vijyLLg");
+      expect(file).toContain("https://www.dadledger.com/episodes/-UKjPJjOPrQ");
+      expect(file).not.toContain("SITE BUILDER NOTE");
+      expect(file).not.toContain("EPISODE-DETAILS");
     }
   });
 });

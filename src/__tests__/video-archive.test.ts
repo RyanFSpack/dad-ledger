@@ -33,9 +33,9 @@ afterEach(() => {
 });
 
 describe("youtubeArchive catalog", () => {
-  it("contains all 119 videos (30 long-form, 89 shorts) and required Ep19–Ep26 IDs", () => {
-    expect(youtubeArchive).toHaveLength(119);
-    expect(youtubeArchive.filter((v) => !v.is_short)).toHaveLength(30);
+  it("contains all 122 videos (33 long-form, 89 shorts) and required Ep19–Ep28 IDs", () => {
+    expect(youtubeArchive).toHaveLength(122);
+    expect(youtubeArchive.filter((v) => !v.is_short)).toHaveLength(33);
     expect(youtubeArchive.filter((v) => v.is_short)).toHaveLength(89);
 
     const ep20 = youtubeArchive.find((entry) => entry.id === "qTmoYc8J_00");
@@ -47,6 +47,27 @@ describe("youtubeArchive catalog", () => {
       is_short: false,
     });
 
+    expect(youtubeArchive.find((entry) => entry.id === "-UKjPJjOPrQ")).toEqual({
+      id: "-UKjPJjOPrQ",
+      title: "The 1929 Mistake That Still Destroys Families Today",
+      published_at: "2026-12-29T15:00:00Z",
+      duration_seconds: 532,
+      is_short: false,
+    });
+    expect(youtubeArchive.find((entry) => entry.id === "boU_vijyLLg")).toEqual({
+      id: "boU_vijyLLg",
+      title: "The $100,000 Silent Tax Most Dads Pay Without Knowing",
+      published_at: "2026-12-26T15:00:00Z",
+      duration_seconds: 561,
+      is_short: false,
+    });
+    expect(youtubeArchive.find((entry) => entry.id === "pV_wdU7o1FU")).toEqual({
+      id: "pV_wdU7o1FU",
+      title: "Your Kid Owns SpaceX: Raise an Owner, Not a Consumer",
+      published_at: "2026-12-23T15:00:00Z",
+      duration_seconds: 791,
+      is_short: false,
+    });
     expect(youtubeArchive.find((entry) => entry.id === "lI5PNVuKODM")).toEqual({
       id: "lI5PNVuKODM",
       title: "SpaceX's Ship Came Home: What Full Reuse Means for Kids",
@@ -85,6 +106,9 @@ describe("youtubeArchive catalog", () => {
 
     const ids = new Set(youtubeArchive.map((v) => v.id));
     for (const requiredId of [
+      "-UKjPJjOPrQ",
+      "boU_vijyLLg",
+      "pV_wdU7o1FU",
       "lI5PNVuKODM",
       "0l-u4Hmyudk",
       "cKBjxCr8Rgc",
@@ -145,14 +169,14 @@ describe("mergeYouTubeArchive", () => {
         id: "newLongEp999",
         title: "Ep 20: Brand New Long Episode",
         url: "https://www.youtube.com/watch?v=newLongEp999",
-        publishedAt: "2026-12-23T18:00:00Z",
+        publishedAt: "2026-12-30T18:00:00Z",
         thumbnailUrl: "https://i.ytimg.com/vi/newLongEp999/hqdefault.jpg",
       },
       {
         id: "newShort999",
         title: "Brand New Short #Shorts",
         url: "https://www.youtube.com/watch?v=newShort999",
-        publishedAt: "2026-12-23T17:00:00Z",
+        publishedAt: "2026-12-30T17:00:00Z",
         thumbnailUrl: "https://i.ytimg.com/vi/newShort999/hqdefault.jpg",
       },
       ...overlapping13,
@@ -180,7 +204,7 @@ describe("getAllYouTubeVideos with mocked RSS fetch", () => {
       {
         id: "rssOnly1234",
         title: "Live RSS Upload #short",
-        published: "2026-12-23T12:00:00Z",
+        published: "2026-12-30T12:00:00Z",
       },
       {
         id: "eY425SxglvE",
@@ -210,7 +234,7 @@ describe("getAllYouTubeVideos with mocked RSS fetch", () => {
 
     const videos = await getAllYouTubeVideos();
     expect(videos).toHaveLength(youtubeArchive.length);
-    expect(videos[0]?.id).toBe("lI5PNVuKODM");
+    expect(videos[0]?.id).toBe("-UKjPJjOPrQ");
     expect(videos[videos.length - 1]?.id).toBe("SvZRy_vgaVQ");
   });
 });

@@ -5,6 +5,9 @@ export const companionPostByVideoId: Record<string, string> = {
   "0l-u4Hmyudk": "spacex-100x-world-gdp-compounding",
   cKBjxCr8Rgc: "starship-flight-16-booster-catch",
   lI5PNVuKODM: "starship-flight-16-ship-43-double-catch",
+  pV_wdU7o1FU: "raise-a-builder-spacex-ownership-part-3",
+  boU_vijyLLg: "100k-silent-tax-money-leaks",
+  "-UKjPJjOPrQ": "1929-crash-three-money-rules",
 };
 
 export const companionVideoByPostSlug: Record<string, string> = Object.fromEntries(

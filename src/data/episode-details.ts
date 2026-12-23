@@ -27,6 +27,252 @@ export type EpisodeDetails = {
 
 // Keyed by YouTube video id (e.g. "dQw4w9WgXcQ").
 export const episodeDetails: Record<string, EpisodeDetails> = {
+  "-UKjPJjOPrQ": {
+    directAnswer: "In the late 1920s, an ordinary American could buy stock by putting down typically just 10% of the price and borrowing the rest. Then the Dow fell 89% from its peak. For families who had borrowed heavily, kept no cash cushion, and were forced to sell, the damage lasted for years. The three rules that survived, as Dad Ledger principles, are: keep a cash buffer, avoid high-interest leverage, and own steadily. Past market history is not a prediction; not financial advice.",
+    keyNumbers: [
+      {
+        label: "Margin buying, late 1920s",
+        value: "Typically 10% down",
+        note: "The rest borrowed; stocks as collateral",
+      },
+      {
+        label: "Dow peak",
+        value: "381.17",
+        note: "September 3, 1929",
+      },
+      {
+        label: "Black Monday / Black Tuesday",
+        value: "Down nearly 13% / nearly 12%",
+        note: "October 28 and 29, 1929",
+      },
+      {
+        label: "Dow trough",
+        value: "41.22",
+        note: "July 8, 1932; 89% below its peak",
+      },
+      {
+        label: "Banks suspended, 1930-1933",
+        value: "About 9,100",
+        note: "Before federal deposit insurance",
+      },
+      {
+        label: "FDIC insurance today",
+        value: "At least $250,000",
+        note: "At insured banks",
+      },
+      {
+        label: "Dow price recovery",
+        value: "November 1954",
+        note: "About 25 years after the peak",
+      },
+      {
+        label: "Dow with dividends reinvested",
+        value: "1944",
+        note: "About a decade sooner",
+      },
+      {
+        label: "Regulation T",
+        value: "October 1934",
+        note: "Margin requirements",
+      },
+    ],
+    asOf: "2026-12-22",
+    sources: [
+      {
+        label: "Federal Reserve History, Stock Market Crash of 1929",
+        url: "https://www.federalreservehistory.org/essays/stock-market-crash-of-1929",
+      },
+      {
+        label: "Federal Reserve History, Banking Panics of 1931-33",
+        url: "https://www.federalreservehistory.org/essays/banking-panics-1931-33",
+      },
+      {
+        label: "FDIC history, 1930-1939",
+        url: "https://www.fdic.gov/history/1930-1939",
+      },
+      {
+        label: "FDIC, deposit insurance",
+        url: "https://www.fdic.gov/resources/deposit-insurance",
+      },
+      {
+        label: "Federal Reserve Board, Regulation T background",
+        url: "https://www.federalreserve.gov/frrs/regulations/background-and-summary-of-regulation-t.htm",
+      },
+      {
+        label: "Jason Zweig (WSJ) via Ritholtz, Total Return versus Price Only",
+        url: "https://ritholtz.com/2019/11/total-return-versus-price/",
+      },
+      {
+        label: "Robert Shiller stock market data",
+        url: "http://www.econ.yale.edu/~shiller/data.htm",
+      },
+    ],
+  },
+  "boU_vijyLLg": {
+    directAnswer: "The \"silent tax\" isn't a government tax. It's the wealth your family never builds, because ordinary bills quietly take the money first. The average new-car loan payment is $773 a month (Experian, Q3 2026); invested monthly for 10 years at an illustrative 7%, it could grow to about $133,795. Add credit card interest, home insurance creep and idle cash, and small leaks can compound into six figures over 10 to 15 years. Not financial advice.",
+    keyNumbers: [
+      {
+        label: "Average new-car loan payment",
+        value: "$773 a month",
+        note: "Experian, Q3 2026",
+      },
+      {
+        label: "Average used-car loan payment",
+        value: "$551 a month",
+        note: "Experian, Q3 2026",
+      },
+      {
+        label: "$773 a month at 7% for 10 years",
+        value: "About $133,795",
+        note: "Illustrative",
+      },
+      {
+        label: "Credit card APR, accounts charged interest",
+        value: "22.36%",
+        note: "Federal Reserve G.19, August 2026",
+      },
+      {
+        label: "Median credit card balance",
+        value: "$3,100",
+        note: "Families carrying a balance, SCF 2025",
+      },
+      {
+        label: "Average home insurance",
+        value: "About $3,012 a year",
+        note: "Rose 12% in 2025",
+      },
+      {
+        label: "FDIC national average savings rate",
+        value: "0.43%",
+        note: "December 2026",
+      },
+      {
+        label: "Top high-yield savings",
+        value: "Up to 4.60% APY",
+        note: "Bankrate, December 22, 2026",
+      },
+      {
+        label: "Illustrative four-leak household",
+        value: "About $333 a month",
+        note: "About $106,000 in 15 years at 7%, illustrative",
+      },
+    ],
+    asOf: "2026-12-22",
+    sources: [
+      {
+        label: "Experian, State of the Automotive Finance Market Q3 2026",
+        url: "https://us-preview.experian.com/content/dam/noindex/na/us/automotive/finance-trends/2026/experian-safm-q3-2026.pdf",
+      },
+      {
+        label: "Federal Reserve G.19, Terms of Credit",
+        url: "https://www.federalreserve.gov/releases/g19/current/default.htm",
+      },
+      {
+        label: "Federal Reserve, Survey of Consumer Finances 2025",
+        url: "https://www.federalreserve.gov/publications/files/scf26.pdf",
+      },
+      {
+        label: "FDIC national average savings rate via FRED",
+        url: "https://fred.stlouisfed.org/series/SNDR",
+      },
+      {
+        label: "Bankrate, best high-yield savings accounts of December 2026",
+        url: "https://www.bankrate.com/banking/savings/best-high-yield-interests-savings-accounts/",
+      },
+      {
+        label: "U.S. Treasury daily bill rates",
+        url: "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_bill_rates",
+      },
+      {
+        label: "Insurify, home insurance rates in the first half of 2026",
+        url: "https://insurify.com/homeowners-insurance/insights/rates-increase-first-half-2026/",
+      },
+      {
+        label: "Insurify, average cost of car insurance, December 2026",
+        url: "https://insurify.com/car-insurance/average-car-insurance-cost/",
+      },
+    ],
+  },
+  "pV_wdU7o1FU": {
+    directAnswer: "Your child's 2 SpaceX shares in a Trump Account, with a certificate value of $308, won't make them rich on their own, and that's the point. What they can do is flip a switch from passive consumer to hands-on owner and builder. The episode gives a 20-minute quarterly Launch Night ritual, questions for ages 5-8, 9-12 and 13-17, a failure debrief, four low-cost builder tracks and five rules for a builder's home. Not financial advice.",
+    keyNumbers: [
+      {
+        label: "Kids' SpaceX shares",
+        value: "2 shares, certificate value $308",
+        note: "2 x the $154.00 SPCX close on Friday, December 18, 2026",
+      },
+      {
+        label: "2 shares alone at 7%",
+        value: "About $1,041 in 18 years; about $2,345 in 30 years",
+        note: "Illustrative math, not a prediction",
+      },
+      {
+        label: "Launch Night",
+        value: "20 minutes, once a quarter",
+        note: "A replay works if there's no live launch",
+      },
+      {
+        label: "Booster 23 catch, Flight 16",
+        value: "About 6.5 minutes after liftoff",
+      },
+      {
+        label: "Ship 43 payload",
+        value: "24 Starlink V3 satellites",
+      },
+      {
+        label: "Ship 43 in orbit before return",
+        value: "About 21 hours",
+      },
+      {
+        label: "Ship 43 catch",
+        value: "About 22.5 hours after liftoff",
+      },
+      {
+        label: "Builder tracks / home rules",
+        value: "4 tracks, 5 rules",
+      },
+      {
+        label: "Tinker bin budget",
+        value: "Maybe around $30",
+        note: "A suggestion",
+      },
+    ],
+    asOf: "2026-12-23",
+    sources: [
+      {
+        label: "The College Investor, December 21, 2026",
+        url: "https://thecollegeinvestor.com/96173/spacex-shares-arrive-trump-accounts/",
+      },
+      {
+        label: "Ep25, Starship Flight 16 Booster Catch",
+        url: "https://youtu.be/cKBjxCr8Rgc",
+      },
+      {
+        label: "SpaceX on X, after about 21 hours in orbit",
+        url: "https://x.com/SpaceX/status/2135446308127203414",
+      },
+      {
+        label: "SpaceX on X, Ship 43 reentry",
+        url: "https://x.com/SpaceX/status/2135456917824696570",
+      },
+      {
+        label: "SpaceX on X, Mechazilla catches Starship!",
+        url: "https://x.com/SpaceX/status/2135462114399494413",
+      },
+      {
+        label: "SpaceX on X, first full recovery back on the launch pad",
+        url: "https://x.com/SpaceX/status/2135462210201907359",
+      },
+      {
+        label: "IRS, IRA contribution limits",
+        url: "https://www.irs.gov/retirement-plans/plan-participant-employee/retirement-topics-ira-contribution-limits",
+      },
+      {
+        label: "Companion post: Raise a Builder",
+        url: "https://www.dadledger.com/blog/raise-a-builder-spacex-ownership-part-3",
+      },
+    ],
+  },
   "lI5PNVuKODM": {
     directAnswer: "On Tuesday, December 22, 2026, SpaceX caught Ship 43 with the Starbase launch tower, about 22.5 hours after liftoff and one day after the same tower caught Booster 23. SpaceX posted: \"This flight marks the first time an orbital launch vehicle was fully recovered back on the launch pad.\" The ship is the harder half to reuse, and the next test is turnaround: how fast the same hardware can fly again.",
     keyNumbers: [
