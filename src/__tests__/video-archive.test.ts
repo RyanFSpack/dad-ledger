@@ -33,9 +33,9 @@ afterEach(() => {
 });
 
 describe("youtubeArchive catalog", () => {
-  it("contains all 122 videos (33 long-form, 89 shorts) and required Ep19–Ep28 IDs", () => {
-    expect(youtubeArchive).toHaveLength(122);
-    expect(youtubeArchive.filter((v) => !v.is_short)).toHaveLength(33);
+  it("contains all 123 videos (34 long-form, 89 shorts) and required Ep19–Ep29 IDs", () => {
+    expect(youtubeArchive).toHaveLength(123);
+    expect(youtubeArchive.filter((v) => !v.is_short)).toHaveLength(34);
     expect(youtubeArchive.filter((v) => v.is_short)).toHaveLength(89);
 
     const ep20 = youtubeArchive.find((entry) => entry.id === "qTmoYc8J_00");
@@ -66,6 +66,13 @@ describe("youtubeArchive catalog", () => {
       title: "Your Kid Owns SpaceX: Raise an Owner, Not a Consumer",
       published_at: "2026-12-23T15:00:00Z",
       duration_seconds: 791,
+      is_short: false,
+    });
+    expect(youtubeArchive.find((entry) => entry.id === "N0iNvHJa10U")).toEqual({
+      id: "N0iNvHJa10U",
+      title: "What Do You Really Own When You Own Tesla?",
+      published_at: "2026-12-23T00:00:00Z",
+      duration_seconds: 579,
       is_short: false,
     });
     expect(youtubeArchive.find((entry) => entry.id === "lI5PNVuKODM")).toEqual({
@@ -109,6 +116,7 @@ describe("youtubeArchive catalog", () => {
       "-UKjPJjOPrQ",
       "boU_vijyLLg",
       "pV_wdU7o1FU",
+      "N0iNvHJa10U",
       "lI5PNVuKODM",
       "0l-u4Hmyudk",
       "cKBjxCr8Rgc",

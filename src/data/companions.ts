@@ -6,6 +6,7 @@ export const companionPostByVideoId: Record<string, string> = {
   cKBjxCr8Rgc: "starship-flight-16-booster-catch",
   lI5PNVuKODM: "starship-flight-16-ship-43-double-catch",
   pV_wdU7o1FU: "raise-a-builder-spacex-ownership-part-3",
+  N0iNvHJa10U: "tesla-more-than-cars",
   boU_vijyLLg: "100k-silent-tax-money-leaks",
   "-UKjPJjOPrQ": "1929-crash-three-money-rules",
 };
