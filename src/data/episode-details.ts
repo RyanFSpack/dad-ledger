@@ -273,6 +273,99 @@ export const episodeDetails: Record<string, EpisodeDetails> = {
       },
     ],
   },
+  "N0iNvHJa10U": {
+    directAnswer: "Tesla is more than a car company, but cars still pay most of the bills. In Q3 2026, about 73% of Tesla's $28.05 billion in revenue came from the auto business, with services and other at about 16% and energy at about 10%. Over the last four quarters Tesla earned about $3.22 billion in net income; at the December 22, 2026 close of $392.16 it was valued at about $1.55 trillion, so each share represented about $26 of yearly revenue and about 81 cents of yearly profit. The rest of the price rests on bets like Robotaxi, Optimus and chips. Education, not financial advice.",
+    keyNumbers: [
+      {
+        label: "Q3 2026 revenue",
+        value: "$28.05 billion",
+        note: "Automotive about 73%, services and other about 16%, energy about 10%",
+      },
+      {
+        label: "Vehicles delivered",
+        value: "486,532",
+        note: "Q3 2026; 464,391 produced",
+      },
+      {
+        label: "Active paid FSD subscriptions",
+        value: "1.74 million",
+        note: "Q3 2026; FSD Supervised requires active driver supervision",
+      },
+      {
+        label: "Supercharger stations",
+        value: "8,904",
+        note: "84,465 connectors, end of Q3 2026",
+      },
+      {
+        label: "Storage deployed",
+        value: "13.7 GWh",
+        note: "Q3 2026; 36.0 GWh through Q3 2026",
+      },
+      {
+        label: "Cumulative unsupervised Robotaxi miles",
+        value: "Nearly 2 million",
+        note: "By the end of Q3 2026",
+      },
+      {
+        label: "GAAP net income, last four quarters",
+        value: "About $3.22 billion",
+        note: "Revenue about $103.6 billion",
+      },
+      {
+        label: "Market value",
+        value: "About $1.55 trillion",
+        note: "At the December 22, 2026 close of $392.16",
+      },
+      {
+        label: "Per share, last four quarters",
+        value: "About $26 revenue; about $0.81 profit",
+        note: "Dad Ledger calculation",
+      },
+    ],
+    asOf: "2026-12-22",
+    sources: [
+      {
+        label: "Tesla Q3 2026 Update, Form 8-K Exhibit 99.1 (SEC)",
+        url: "https://www.sec.gov/Archives/edgar/data/1318605/000162828026066738/exhibit9914.htm",
+      },
+      {
+        label: "Tesla Form 10-Q, Q3 2026 (SEC)",
+        url: "https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/tsla-20260930.htm",
+      },
+      {
+        label: "Tesla Q3 2026 earnings call transcript",
+        url: "https://stockanalysis.com/stocks/tsla/transcripts/712902-q3-2026/",
+      },
+      {
+        label: "Elon Musk post on X, October 17, 2026",
+        url: "https://x.com/elonmusk/status/2111683964721037767",
+      },
+      {
+        label: "Tesla Shareholder Meeting 2026 transcript",
+        url: "https://elonmuskarchive.org/video/tesla-shareholder-meeting-2026",
+      },
+      {
+        label: "Drive Tesla, Optimus production line at Fremont",
+        url: "https://driveteslacanada.ca/news/tesla-optimus-fremont-production-line-commissioned/",
+      },
+      {
+        label: "TeslaNorth, Tesla reaffirms its next three Robotaxi cities",
+        url: "https://teslanorth.com/2026/12/03/tesla-robotaxi-next-three-cities",
+      },
+      {
+        label: "CBS Miami, Cybercab launch in Miami",
+        url: "https://www.cbsnews.com/miami/news/tesla-cybercab-launch-miami-third-city-robotaxi-riders-county-officials-waymo/",
+      },
+      {
+        label: "Tesla Form 8-K, December 7, 2026 (merger talks terminated)",
+        url: "https://www.sec.gov/Archives/edgar/data/1318605/000162828026077532/tsla-20261207.htm",
+      },
+      {
+        label: "Yahoo Finance, TSLA price history",
+        url: "https://finance.yahoo.com/quote/TSLA/history/",
+      },
+    ],
+  },
   "lI5PNVuKODM": {
     directAnswer: "On Tuesday, December 22, 2026, SpaceX caught Ship 43 with the Starbase launch tower, about 22.5 hours after liftoff and one day after the same tower caught Booster 23. SpaceX posted: \"This flight marks the first time an orbital launch vehicle was fully recovered back on the launch pad.\" The ship is the harder half to reuse, and the next test is turnaround: how fast the same hardware can fly again.",
     keyNumbers: [
