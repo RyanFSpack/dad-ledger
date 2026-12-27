@@ -16,12 +16,22 @@ const links = [
 export function SiteHeader() {
   const pathname = usePathname();
 
+  const isHome = pathname === "/";
+
   return (
-    <header className="border-b border-line bg-paper/90 backdrop-blur">
+    <header
+      className={
+        isHome
+          ? "site-header-home"
+          : "border-b border-line bg-paper/90 backdrop-blur"
+      }
+    >
       <div className="mx-auto grid max-w-6xl grid-cols-[1fr_auto] items-center gap-x-4 gap-y-3 px-5 py-3 sm:flex sm:gap-6 sm:py-4">
         <Link
           href="/"
-          className="text-lg font-semibold tracking-tight"
+          className={`text-lg font-semibold tracking-tight ${
+            isHome ? "text-[#FAF8F5]" : ""
+          }`}
           aria-current={pathname === "/" ? "page" : undefined}
         >
           The Dad Ledger
@@ -39,7 +49,13 @@ export function SiteHeader() {
                 href={link.href}
                 aria-current={current ? "page" : undefined}
                 className={`text-sm font-semibold ${
-                  current ? "text-accent" : "text-ink-soft hover:text-ink"
+                  isHome
+                    ? current
+                      ? "text-[#D4AF37]"
+                      : "text-[#FAF8F5] hover:text-[#D4AF37]"
+                    : current
+                      ? "text-accent"
+                      : "text-ink-soft hover:text-ink"
                 }`}
               >
                 {link.label}
