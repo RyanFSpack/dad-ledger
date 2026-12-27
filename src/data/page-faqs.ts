@@ -91,6 +91,34 @@ export const toolsFaqs: FaqItem[] = [
   },
 ];
 
+export const compoundingClockFaqs: FaqItem[] = [
+  {
+    question: "How does the compounding clock math work?",
+    answer:
+      "The opening comparison compounds a single $1,000 once a year. At an illustrative 7% real return, $1,000 left from birth to age 65 grows to $81,273, and $1,000 left from age 25 to age 65 grows to $14,974. That's 5.4 times larger, from 25 more years on the clock. In the calculator, the monthly habit is added through age 18, and the balance then keeps compounding, untouched, to ages 30 and 65. Every result is illustrative.",
+  },
+  {
+    question: 'What does "real" versus "nominal" mean?',
+    answer:
+      'A real return is adjusted for inflation, so the result is in current purchasing power. A nominal return is not adjusted for inflation, so the dollar figure is bigger than what it will buy. The 5% Conservative and 7% Base presets are labeled real. The 10% Historical nominal preset is not. All three are illustrative assumptions, not predictions.',
+  },
+  {
+    question: "What does the optional $1,000 Trump Account seed toggle represent?",
+    answer:
+      "It adds an optional, illustrative $1,000 starting amount, modeled on the one-time $1,000 Trump Account seed. It is on by default, and you can turn it off to see the monthly habit alone. Not every child qualifies for the real seed. The Dad Ledger's Trump Accounts guide says that if your child is a U.S. citizen born from 2025 through 2028, you can elect the one-time $1,000 seed. The toggle does not check eligibility or open an account.",
+  },
+  {
+    question: "Why do contributions stop at 18?",
+    answer:
+      "The clock assumes the monthly habit runs through age 18 and then stops. From 18 to 65 is 47 more years, and the balance keeps compounding through those years without anything new added. That long stretch is where most of the growth comes from.",
+  },
+  {
+    question: "Is this financial advice?",
+    answer:
+      "No. The clock shows illustrative compounding math so a dad can see how time changes the result. It does not predict a return, and it does not tell any family what to open, buy, or contribute. Education, not financial advice.",
+  },
+];
+
 export const savingsYieldFaqs: FaqItem[] = [
   {
     question: "What does the Savings Yield Gap Calculator show?",

@@ -1,0 +1,201 @@
+.compounding-clock {
+  --cc-navy: #0b132b;
+  --cc-onyx: #111827;
+  --cc-brass: #d4af37;
+  --cc-brass-dark: #8a6d1f;
+  --cc-cream: #faf8f5;
+  --cc-slate: #94a3b8;
+  --cc-ink: #14211c;
+  --cc-ink-soft: #3e4a45;
+  color: var(--cc-ink);
+  font-family: var(--font-source-sans), "Segoe UI", sans-serif;
+}
+
+.compounding-clock h1,
+.compounding-clock h2,
+.compounding-clock .cc-display {
+  font-family: var(--font-fraunces), "Iowan Old Style", Georgia, serif;
+  font-weight: 560;
+  letter-spacing: -0.03em;
+}
+
+.compounding-clock .cc-num {
+  font-family: var(--font-inter), "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.compounding-clock .cc-band {
+  padding: 3.5rem 0;
+}
+
+@media (max-width: 430px) {
+  .compounding-clock .cc-band {
+    padding: 1.5rem 0 2.25rem;
+  }
+}
+
+.compounding-clock .cc-wrap {
+  margin: 0 auto;
+  max-width: 72rem;
+  padding: 0 1.25rem;
+}
+
+.compounding-clock .cc-navy nav,
+.compounding-clock .cc-navy nav a,
+.compounding-clock .cc-navy nav span {
+  color: #e2e8f0;
+}
+
+.compounding-clock .cc-navy {
+  background-color: var(--cc-navy);
+  background-image:
+    linear-gradient(rgba(212, 175, 55, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(212, 175, 55, 0.04) 1px, transparent 1px);
+  background-size: 28px 28px;
+  color: #f8fafc;
+}
+
+.compounding-clock .cc-cream {
+  background: var(--cc-cream);
+  color: var(--cc-ink);
+}
+
+.compounding-clock .cc-section-label {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  color: var(--cc-brass);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.compounding-clock .cc-cream .cc-section-label {
+  color: var(--cc-brass-dark);
+}
+
+.compounding-clock .cc-section-label::before,
+.compounding-clock .cc-section-label::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: currentColor;
+  opacity: 0.7;
+}
+
+.compounding-clock .cc-button {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  padding: 0.5rem 1rem;
+  font-size: 0.9375rem;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.compounding-clock .cc-button-brass {
+  background: var(--cc-brass);
+  color: var(--cc-navy);
+}
+
+.compounding-clock .cc-button-ghost {
+  background: transparent;
+  color: inherit;
+  border-color: rgba(212, 175, 55, 0.55);
+}
+
+.compounding-clock .cc-cream .cc-button-ghost {
+  border-color: #d6d1c7;
+  color: var(--cc-ink);
+}
+
+.compounding-clock .cc-pill[aria-pressed="true"],
+.compounding-clock .cc-tab[aria-selected="true"] {
+  background: var(--cc-brass);
+  color: var(--cc-navy);
+  border-color: var(--cc-brass);
+}
+
+.compounding-clock input[type="range"] {
+  width: 100%;
+  height: 2.75rem;
+  accent-color: var(--cc-brass);
+}
+
+.compounding-clock input[type="range"]::-webkit-slider-thumb {
+  width: 44px;
+  height: 44px;
+}
+
+.compounding-clock .cc-bar-track {
+  height: 1.15rem;
+  background: rgba(248, 250, 252, 0.12);
+}
+
+.compounding-clock .cc-bar-fill {
+  height: 100%;
+  background: var(--cc-brass);
+}
+
+.compounding-clock .cc-bar-fill-muted {
+  background: #cbd5e1;
+}
+
+.compounding-clock .cc-legend-swatch {
+  display: inline-block;
+  width: 0.85rem;
+  height: 0.85rem;
+  margin-right: 0.4rem;
+  vertical-align: -0.1rem;
+}
+
+.compounding-clock .cc-receipt-shell {
+  position: relative;
+  max-width: 28rem;
+  margin: 0 auto;
+}
+
+.compounding-clock .cc-receipt {
+  background: var(--cc-cream);
+  color: var(--cc-ink);
+  padding: 1.5rem 1.35rem 1.75rem;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+}
+
+.compounding-clock .cc-receipt-slide {
+  animation: cc-receipt-slide 200ms ease-out;
+}
+
+.compounding-clock .cc-stamp {
+  position: absolute;
+  top: 4.5rem;
+  right: 1rem;
+  width: 8.5rem;
+  transform: rotate(-18deg);
+  pointer-events: none;
+}
+
+.compounding-clock .cc-wait-flash {
+  color: #f3c1b0;
+}
+
+@keyframes cc-receipt-slide {
+  from {
+    transform: translateY(-12px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .compounding-clock .cc-receipt-slide {
+    animation: none;
+  }
+}

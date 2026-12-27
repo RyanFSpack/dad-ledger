@@ -7,6 +7,7 @@ import { JsonLd } from "@/components/json-ld";
 import { PageIntro } from "@/components/page-intro";
 import { toolsFaqs } from "@/data/page-faqs";
 import { SAVINGS_YIELD_CALCULATOR_PATH } from "@/data/spacex-trump-accounts";
+import { COMPOUNDING_CLOCK_PATH } from "@/lib/compounding-clock";
 import { pageMeta } from "@/lib/metadata";
 import { breadcrumbSchema, faqPageSchema, webPageSchema } from "@/lib/schema";
 
@@ -57,6 +58,24 @@ export default function ToolsPage() {
         ]}
       />
       <ul className="mt-12 grid gap-5 sm:grid-cols-2">
+        <li className="rounded-2xl border border-line bg-white p-6">
+          <h2 className="text-2xl font-semibold tracking-tight">
+            <Link className="text-link" href={COMPOUNDING_CLOCK_PATH}>
+              Compounding &amp; Trump Account Clock
+            </Link>
+          </h2>
+          <p className="mt-3 text-ink-soft">
+            The Compounding &amp; Trump Account Clock shows how a child&apos;s
+            starting age, a monthly habit through age 18, and an optional $1,000
+            seed could compound by ages 18, 30 and 65, using illustrative
+            returns.
+          </p>
+          <p className="mt-4">
+            <Link className="text-link" href={COMPOUNDING_CLOCK_PATH}>
+              Open the Compounding &amp; Trump Account Clock
+            </Link>
+          </p>
+        </li>
         <li className="rounded-2xl border border-line bg-white p-6">
           <h2 className="text-2xl font-semibold tracking-tight">
             <Link className="text-link" href={SAVINGS_YIELD_CALCULATOR_PATH}>
