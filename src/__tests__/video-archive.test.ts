@@ -33,9 +33,9 @@ afterEach(() => {
 });
 
 describe("youtubeArchive catalog", () => {
-  it("contains all 123 videos (34 long-form, 89 shorts) and required Ep19–Ep29 IDs", () => {
-    expect(youtubeArchive).toHaveLength(123);
-    expect(youtubeArchive.filter((v) => !v.is_short)).toHaveLength(34);
+  it("contains all 124 videos (35 long-form, 89 shorts) and required Ep19–Ep32 IDs", () => {
+    expect(youtubeArchive).toHaveLength(124);
+    expect(youtubeArchive.filter((v) => !v.is_short)).toHaveLength(35);
     expect(youtubeArchive.filter((v) => v.is_short)).toHaveLength(89);
 
     const ep20 = youtubeArchive.find((entry) => entry.id === "qTmoYc8J_00");
@@ -59,6 +59,13 @@ describe("youtubeArchive catalog", () => {
       title: "The $100,000 Silent Tax Most Dads Pay Without Knowing",
       published_at: "2026-12-26T15:00:00Z",
       duration_seconds: 561,
+      is_short: false,
+    });
+    expect(youtubeArchive.find((entry) => entry.id === "e9bYNmHOjzQ")).toEqual({
+      id: "e9bYNmHOjzQ",
+      title: "Could a Cybercab Fleet Replace a Dad's Paycheck?",
+      published_at: "2026-12-26T00:00:00Z",
+      duration_seconds: 566,
       is_short: false,
     });
     expect(youtubeArchive.find((entry) => entry.id === "pV_wdU7o1FU")).toEqual({
@@ -115,6 +122,7 @@ describe("youtubeArchive catalog", () => {
     for (const requiredId of [
       "-UKjPJjOPrQ",
       "boU_vijyLLg",
+      "e9bYNmHOjzQ",
       "pV_wdU7o1FU",
       "N0iNvHJa10U",
       "lI5PNVuKODM",

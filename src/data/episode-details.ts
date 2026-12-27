@@ -366,6 +366,107 @@ export const episodeDetails: Record<string, EpisodeDetails> = {
       },
     ],
   },
+  "e9bYNmHOjzQ": {
+    directAnswer: "Maybe someday, but not under the contract as written. Tesla delivered its first Cybercab to a private buyer on December 23, 2026, at $29,990 before taxes and fees, plus a required $299 monthly autonomy subscription. The personal-use agreement requires Tesla's written authorization before the car can earn on the Robotaxi network, Uber, delivery apps or rental platforms, and Tesla has published no revenue split. In illustrative math that assumes owner access Tesla has not opened, one Cybercab in the base case nets about $24,200 a year, five about $121,000, and ten about $242,000, before income tax; in the conservative case one car loses about $12,300 a year. Education, not financial advice.",
+    keyNumbers: [
+      {
+        label: "Cybercab price",
+        value: "$29,990",
+        note: "Before taxes and fees",
+      },
+      {
+        label: "Required autonomy subscription",
+        value: "$299 a month",
+        note: "After a free first month",
+      },
+      {
+        label: "Tesla median fare per paid mile",
+        value: "$3.38",
+        note: "Rider receipts, 90 days to November 26, 2026",
+      },
+      {
+        label: "Conservative, illustrative annual net",
+        value: "1 car about -$12,300; 5 about -$62,000; 10 about -$123,000",
+        note: "Before income tax",
+      },
+      {
+        label: "Base, illustrative annual net",
+        value: "1 car about $24,200; 5 about $121,000; 10 about $242,000",
+        note: "Before income tax",
+      },
+      {
+        label: "Upside, illustrative annual net",
+        value: "1 car about $79,600; 5 about $398,000; 10 about $796,000",
+        note: "Before income tax",
+      },
+      {
+        label: "Base-case break-even",
+        value: "About 46 paid miles a day",
+        note: "One car; illustrative",
+      },
+      {
+        label: "Public Tesla Robotaxi rides",
+        value: "Nine cities",
+        note: "As of December 26, 2026",
+      },
+      {
+        label: "Customer cars joining Robotaxi network",
+        value: "Around Q2 2027",
+        note: "Tesla estimate, Q3 2026 earnings call",
+      },
+    ],
+    asOf: "2026-12-26",
+    sources: [
+      {
+        label: "The Verge, first private Cybercab delivery",
+        url: "https://www.theverge.com/transportation/1062349/tesla-first-autonomous-cybercab-private-delivery-austin-mkbhd-bet",
+      },
+      {
+        label: "Not a Tesla App, first personal Cybercab delivery",
+        url: "https://www.notateslaapp.com/news/5245/tesla-makes-history-with-first-personal-cybercab-delivery",
+      },
+      {
+        label: "CybercabTrackr, first private Cybercab delivery in Austin",
+        url: "https://cybercabtrackr.com/news/first-private-cybercab-delivery/",
+      },
+      {
+        label: "EVXL, first private Cybercab in Austin",
+        url: "https://evxl.co/2026/12/23/tesla-first-private-cybercab-delivered-austin/",
+      },
+      {
+        label: "TechTimes, Tesla lists no payout or insurance terms",
+        url: "https://www.techtimes.com/articles/332570/20261214/tesla-robotaxi-owners-musk-says-ai4-cars-are-capable-tesla-lists-no-payout-insurance-terms.htm",
+      },
+      {
+        label: "My Electric Sparks, Cybercab resale and buyback rules",
+        url: "https://myelectricsparks.com/cybercab-ownership-rules-resale-buyback/",
+      },
+      {
+        label: "EVXL, owner says home chargers do not work with Cybercab",
+        url: "https://evxl.co/2026/12/26/tesla-cybercab-send-to-charge-supercharger/",
+      },
+      {
+        label: "FSDriving, robotaxi cost per mile",
+        url: "https://fsdriving.com/costs",
+      },
+      {
+        label: "Show Real Cost, average 60-month new-car loan rate",
+        url: "https://www.showrealcost.com/rates/new-car-loan-60-months",
+      },
+      {
+        label: "DCFC Tracker, EV charging prices",
+        url: "https://dcfctracker.com/ev-pricing",
+      },
+      {
+        label: "AVwhere, where Tesla Robotaxi runs",
+        url: "https://avwhere.com/operators/tesla/",
+      },
+      {
+        label: "TechCrunch, first Cybercab to a private customer",
+        url: "https://techcrunch.com/2026/12/23/tesla-delivers-its-first-cybercab-to-a-private-customer/",
+      },
+    ],
+  },
   "lI5PNVuKODM": {
     directAnswer: "On Tuesday, December 22, 2026, SpaceX caught Ship 43 with the Starbase launch tower, about 22.5 hours after liftoff and one day after the same tower caught Booster 23. SpaceX posted: \"This flight marks the first time an orbital launch vehicle was fully recovered back on the launch pad.\" The ship is the harder half to reuse, and the next test is turnaround: how fast the same hardware can fly again.",
     keyNumbers: [
