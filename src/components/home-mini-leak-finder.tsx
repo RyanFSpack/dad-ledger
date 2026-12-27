@@ -5,7 +5,6 @@ import { useState } from "react";
 import {
   HOME_MINI_LEAK_BOXES,
   HOME_MINI_LEAK_CTA,
-  HOME_MINI_LEAK_HEADING,
 } from "@/data/homepage-copy";
 
 export function HomeMiniLeakFinder() {
@@ -13,31 +12,41 @@ export function HomeMiniLeakFinder() {
     HOME_MINI_LEAK_BOXES.map(() => false),
   );
   const count = checked.filter(Boolean).length;
+  const fill = `${(count / HOME_MINI_LEAK_BOXES.length) * 100}%`;
 
   return (
-    <div className="mt-5 border-t border-[rgba(212,175,55,0.45)] pt-5">
-      <h3 className="home-display text-xl">{HOME_MINI_LEAK_HEADING}</h3>
-      <ul className="mt-3 space-y-1">
-        {HOME_MINI_LEAK_BOXES.map((label, index) => (
-          <li key={label}>
-            <label className="home-check">
-              <input
-                type="checkbox"
-                checked={checked[index] ?? false}
-                onChange={(event) => {
-                  const next = [...checked];
-                  next[index] = event.target.checked;
-                  setChecked(next);
-                }}
-              />
-              <span>{label}</span>
-            </label>
-          </li>
-        ))}
-      </ul>
-      <p className="home-num mt-3 text-sm font-semibold">
-        Boxes checked: {count} of 3
-      </p>
+    <div className="mt-5">
+      <div className="home-leak-pills">
+        {HOME_MINI_LEAK_BOXES.map((label, index) => {
+          const on = checked[index] ?? false;
+          return (
+            <button
+              key={label}
+              type="button"
+              className={`home-leak-pill${on ? " is-on" : ""}`}
+              aria-pressed={on}
+              onClick={() => {
+                const next = [...checked];
+                next[index] = !on;
+                setChecked(next);
+              }}
+            >
+              {label}
+            </button>
+          );
+        })}
+      </div>
+      <div
+        className="home-leak-meter"
+        role="meter"
+        aria-valuemin={0}
+        aria-valuemax={3}
+        aria-valuenow={count}
+        aria-label={`Boxes checked: ${count} of 3`}
+      >
+        <div className="home-leak-meter-fill" style={{ width: fill }} />
+      </div>
+      <p className="home-num mt-3 text-sm font-semibold">{count} / 3</p>
       <p className="mt-4">
         <Link className="home-button home-button-brass" href="/rate-audit">
           {HOME_MINI_LEAK_CTA}

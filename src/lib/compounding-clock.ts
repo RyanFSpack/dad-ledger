@@ -181,6 +181,16 @@ export function annualCompound(
   return finiteOrZero(principal) * (1 + finiteOrZero(annualRate)) ** safeYears;
 }
 
+export const HERO_START_AGE_MIN = 0;
+export const HERO_START_AGE_MAX = 25;
+export const HERO_START_AGE_DEFAULT = 25;
+export const HERO_TARGET_AGE = 65;
+
+export function clampHeroStartAge(value: number): number {
+  const rounded = Math.round(finiteOrZero(value));
+  return Math.min(Math.max(rounded, HERO_START_AGE_MIN), HERO_START_AGE_MAX);
+}
+
 export function openingContrast() {
   const birthBalance = annualCompound(
     OPENING_CONTRAST.principal,
@@ -201,6 +211,33 @@ export function openingContrast() {
     delayedDisplay: Math.round(delayedBalance),
     ratio,
     ratioDisplay: Math.round(ratio * 10) / 10,
+  };
+}
+
+export function contrastForStartAge(startAge: number) {
+  const age = clampHeroStartAge(startAge);
+  const birth = openingContrast();
+  const years = Math.max(0, HERO_TARGET_AGE - age);
+  const delayedBalance = annualCompound(
+    OPENING_CONTRAST.principal,
+    OPENING_CONTRAST.annualRate,
+    years,
+  );
+  const ratio = delayedBalance === 0 ? 0 : birth.birthBalance / delayedBalance;
+
+  return {
+    startAge: age,
+    years,
+    birthBalance: birth.birthBalance,
+    delayedBalance,
+    birthDisplay: birth.birthDisplay,
+    delayedDisplay: Math.round(delayedBalance),
+    ratio,
+    ratioDisplay: Math.round(ratio * 10) / 10,
+    barPercent:
+      birth.birthBalance === 0
+        ? 0
+        : (delayedBalance / birth.birthBalance) * 100,
   };
 }
 
