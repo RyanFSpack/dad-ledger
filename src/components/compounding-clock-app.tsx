@@ -10,6 +10,8 @@ import {
   type ChangeEvent,
 } from "react";
 import Link from "next/link";
+import { AnimatedNumber } from "@/components/animated-number";
+import { ScrollReveal } from "@/components/scroll-reveal";
 import {
   auditCtaCopy,
   buildShareSummary,
@@ -73,16 +75,21 @@ function drawScaleGrid({
   growth,
   squareValue,
   flashCount,
+  fillProgress,
 }: {
   canvas: HTMLCanvasElement;
   principal: number;
   growth: number;
   squareValue: ClockSquareValue;
   flashCount: number;
+  fillProgress: number;
 }) {
   const parentWidth = canvas.parentElement?.clientWidth ?? 375;
   const principalSquares = squaresForAmount(principal, squareValue);
   const growthSquares = squaresForAmount(growth, squareValue);
+  const filledSquares = Math.round(
+    (principalSquares + growthSquares) * Math.min(1, Math.max(0, fillProgress)),
+  );
   const totalSquares = Math.max(1, principalSquares + growthSquares + flashCount);
   const layout = maxSquaresForWidth(
     parentWidth,
@@ -116,8 +123,14 @@ function drawScaleGrid({
     const x = col * (squarePx + CLOCK_SQUARE_GAP_PX);
     const y = row * (squarePx + CLOCK_SQUARE_GAP_PX);
     if (index < principalSquares) {
+      if (index >= filledSquares) {
+        continue;
+      }
       ctx.fillStyle = "#e2e8f0";
     } else if (index < principalSquares + growthSquares) {
+      if (index >= filledSquares) {
+        continue;
+      }
       ctx.fillStyle = "#D4AF37";
     } else {
       ctx.fillStyle = "#c2410c";
@@ -267,9 +280,11 @@ export function CompoundingClockApp({
   const [kidName, setKidName] = useState("");
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [flashCount, setFlashCount] = useState(0);
+  const [fillProgress, setFillProgress] = useState(1);
   const [copied, setCopied] = useState(false);
   const [receiptSlide, setReceiptSlide] = useState(false);
   const [canvasWidth, setCanvasWidth] = useState(375);
+  const previousMilestoneRef = useRef(milestone);
   const dateLabel = useSyncExternalStore(
     subscribeToNothing,
     getClientDateLabel,
@@ -339,6 +354,7 @@ export function CompoundingClockApp({
         growth: projection.growth,
         squareValue,
         flashCount,
+        fillProgress,
       });
     };
 
@@ -348,7 +364,39 @@ export function CompoundingClockApp({
       observer.observe(canvas.parentElement);
     }
     return () => observer.disconnect();
-  }, [projection, squareValue, flashCount]);
+  }, [projection, squareValue, flashCount, fillProgress]);
+
+  useEffect(() => {
+    if (previousMilestoneRef.current === milestone) {
+      return;
+    }
+    previousMilestoneRef.current = milestone;
+
+    let frame = 0;
+    if (prefersReducedMotion()) {
+      frame = window.requestAnimationFrame(() => {
+        setFillProgress(1);
+      });
+      return () => window.cancelAnimationFrame(frame);
+    }
+
+    let start = 0;
+    const duration = 520;
+
+    const tick = (now: number) => {
+      if (start === 0) {
+        start = now;
+      }
+      const t = Math.min(1, (now - start) / duration);
+      setFillProgress(t);
+      if (t < 1) {
+        frame = window.requestAnimationFrame(tick);
+      }
+    };
+
+    frame = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(frame);
+  }, [milestone]);
 
   useEffect(() => {
     const previousAge = previousAgeRef.current;
@@ -431,15 +479,16 @@ export function CompoundingClockApp({
     <>
       <section className="cc-band cc-navy" aria-labelledby="clock-numbers-heading">
         <div className="cc-wrap">
-          <p className="cc-section-label">03 / YOUR NUMBERS</p>
-          <h2 id="clock-numbers-heading" className="mt-6 text-4xl sm:text-5xl">
-            Set your kid&apos;s clock
-          </h2>
-          <p className="mt-4 max-w-2xl text-lg text-slate-200">
-            Move the sliders and watch the squares change. Slate squares are
-            money put in. Brass squares are compounding growth.
-          </p>
-          <p className="mt-2 text-sm text-slate-300">Monthly compounding.</p>
+          <ScrollReveal>
+            <p className="cc-section-label">03 / YOUR NUMBERS</p>
+            <h2 id="clock-numbers-heading" className="mt-6 text-4xl sm:text-5xl">
+              Set your kid&apos;s clock
+            </h2>
+            <p className="mt-4 max-w-xl text-lg text-slate-200">
+              Keep your eye on one square.
+            </p>
+            <p className="mt-2 text-sm text-slate-300">Monthly compounding.</p>
+          </ScrollReveal>
 
           <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
             <form
@@ -464,7 +513,7 @@ export function CompoundingClockApp({
                   <span>18</span>
                 </span>
                 <span className="mt-1 block text-sm text-slate-300">
-                  From birth (0) to 18. The clock starts at this age.
+                  Birth to 18.
                 </span>
               </label>
 
@@ -486,7 +535,7 @@ export function CompoundingClockApp({
                   {formatClockUsd(monthly)}/mo
                 </span>
                 <span className="mt-1 block text-sm text-slate-300">
-                  $0 to $500 a month, in $25 steps. Contributions stop at 18.
+                  $0 to $500. Stops at 18.
                 </span>
               </label>
 
@@ -513,17 +562,14 @@ export function CompoundingClockApp({
                   </button>
                 </div>
                 <p className="mt-2 text-sm leading-relaxed text-slate-300">
-                  An optional, illustrative $1,000 starting amount, on by
-                  default. Not every child qualifies for the real seed. Check
-                  your child&apos;s Trump Account for what applies.
+                  Optional $1,000 seed. Not every child qualifies.
                 </p>
                 <p className="mt-2 text-sm">
                   <Link
                     className="underline decoration-[#D4AF37] underline-offset-4"
                     href="/spacex-shares-trump-accounts"
                   >
-                    SpaceX shares and Trump Accounts: dates and what parents
-                    need to know
+                    Trump Accounts guide
                   </Link>
                 </p>
               </fieldset>
@@ -546,11 +592,7 @@ export function CompoundingClockApp({
                   ))}
                 </div>
                 <p className="mt-2 text-sm leading-relaxed text-slate-300">
-                  Illustrative rates, not predictions or guarantees.
-                  &quot;Real&quot; means adjusted for inflation, so the result is
-                  in current purchasing power. &quot;Nominal&quot; is not
-                  adjusted for inflation, so the dollar figure looks bigger than
-                  its purchasing power.
+                  Illustrative rates. Real is inflation-adjusted.
                 </p>
               </fieldset>
             </form>
@@ -592,13 +634,12 @@ export function CompoundingClockApp({
 
               {viewMode === "dollars" ? (
                 <p className="mt-4 text-slate-200">
-                  The projected balance at the selected age.
+                  Projected balance at the selected age.
                 </p>
               ) : (
                 <div className="mt-4 space-y-3 text-slate-200">
                   <p>
-                    In real life, {realLifeName}&apos;s illustrative balance at
-                    age {milestone} could be a start on:
+                    {realLifeName} at age {milestone} could start on:
                   </p>
                   <ul className="list-disc space-y-1 pl-5">
                     <li>
@@ -619,8 +660,7 @@ export function CompoundingClockApp({
                     </li>
                   </ul>
                   <p className="text-sm text-slate-300">
-                    Illustrative picture, not a goal, a price, or a promise.
-                    What any of these costs depends on your family and the year.
+                    Illustrative picture, not a promise.
                   </p>
                 </div>
               )}
@@ -651,23 +691,44 @@ export function CompoundingClockApp({
                 <li className="cc-num">{formatSquareLegend(squareValue)}</li>
               </ul>
 
+              <dl className="cc-milestone-counters">
+                <div>
+                  <dt>Age 18</dt>
+                  <dd>
+                    <AnimatedNumber value={snapshot.at18.balance} />
+                  </dd>
+                </div>
+                <div>
+                  <dt>Age 30</dt>
+                  <dd>
+                    <AnimatedNumber value={snapshot.at30.balance} />
+                  </dd>
+                </div>
+                <div>
+                  <dt>Age 65</dt>
+                  <dd>
+                    <AnimatedNumber value={snapshot.at65.balance} />
+                  </dd>
+                </div>
+              </dl>
+
               <dl className="mt-6 grid gap-4 sm:grid-cols-3">
                 <div>
                   <dt className="text-sm text-slate-300">Total put in</dt>
                   <dd className="cc-num mt-1 text-2xl">
-                    {formatClockUsd(projection.principal)}
+                    <AnimatedNumber value={projection.principal} />
                   </dd>
                 </div>
                 <div>
                   <dt className="text-sm text-slate-300">Compounding growth</dt>
                   <dd className="cc-num mt-1 text-2xl text-[#D4AF37]">
-                    {formatClockUsd(projection.growth)}
+                    <AnimatedNumber value={projection.growth} />
                   </dd>
                 </div>
                 <div>
                   <dt className="text-sm text-slate-300">Projected balance</dt>
                   <dd className="cc-num mt-1 text-2xl">
-                    {formatClockUsd(projection.balance)}
+                    <AnimatedNumber value={projection.balance} />
                   </dd>
                 </div>
               </dl>
@@ -677,14 +738,21 @@ export function CompoundingClockApp({
               <p
                 className={`mt-4 text-base ${flashCount > 0 ? "cc-wait-flash" : "text-slate-100"}`}
               >
-                {formatWaitPenaltyCallout({
-                  years: startAge,
-                  amount: snapshot.waitFromBirthAt65,
-                })}
+                {startAge <= 0 ? (
+                  formatWaitPenaltyCallout({
+                    years: startAge,
+                    amount: snapshot.waitFromBirthAt65,
+                  })
+                ) : (
+                  <>
+                    Waiting {startAge} {startAge === 1 ? "year" : "years"} erases{" "}
+                    <AnimatedNumber value={snapshot.waitFromBirthAt65} /> in
+                    illustrative compounding growth.
+                  </>
+                )}
               </p>
               <p className="mt-1 text-sm text-slate-300">
-                Compared with starting the same monthly habit at birth. Measured
-                at age 65.
+                Versus starting at birth. Age 65.
               </p>
               <p className="mt-6 text-sm text-slate-300">
                 Illustrative compounding math. Education, not financial advice.
@@ -696,50 +764,48 @@ export function CompoundingClockApp({
 
       <section className="cc-band cc-cream" aria-labelledby="wait-penalty-heading">
         <div className="cc-wrap">
-          <p className="cc-section-label">04 / THE WAIT PENALTY</p>
-          <h2 id="wait-penalty-heading" className="mt-6 text-4xl sm:text-5xl">
-            While you read this page
-          </h2>
-          <p className="mt-6 text-sm font-semibold text-[#8A6D1F]">
-            Time on this page
-          </p>
-          <p className="cc-num mt-1 text-5xl">{timerLabel}</p>
-          <p className="mt-6 max-w-2xl text-lg leading-relaxed">
-            The seconds add up quietly. Years do the same thing to a
-            child&apos;s savings, only the other way: every year a family waits
-            is a year of compounding that doesn&apos;t come back.
-          </p>
-          <p className="mt-8 text-sm font-semibold text-[#8A6D1F]">
-            Cost of waiting 5 years
-          </p>
-          <p className="cc-num mt-1 text-4xl">
-            {formatClockUsd(snapshot.costOfWaitingFiveYears)}
-          </p>
-          {startAge >= 14 ? (
-            <p className="mt-3 max-w-2xl text-base leading-relaxed">
-              At this age, waiting 5 years means no monthly contributions before
-              18. Measured at age 65. Illustrative.
+          <ScrollReveal>
+            <p className="cc-section-label">04 / THE WAIT PENALTY</p>
+            <h2 id="wait-penalty-heading" className="mt-6 text-4xl sm:text-5xl">
+              While you read this page
+            </h2>
+            <p className="mt-6 text-sm font-semibold text-[#8A6D1F]">
+              Time on this page
             </p>
-          ) : (
-            <p className="mt-3 max-w-2xl text-base leading-relaxed">
-              Starting your {formatClockUsd(monthly)}/mo habit 5 years later,
-              compared with starting at your child&apos;s current age. Measured
-              at age 65. Illustrative.
+            <p className="cc-num mt-1 text-5xl">{timerLabel}</p>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed">
+              Years of waiting do not come back.
             </p>
-          )}
+            <p className="mt-8 text-sm font-semibold text-[#8A6D1F]">
+              Cost of waiting 5 years
+            </p>
+            <p className="cc-num mt-1 text-4xl">
+              <AnimatedNumber value={snapshot.costOfWaitingFiveYears} />
+            </p>
+            {startAge >= 14 ? (
+              <p className="mt-3 max-w-xl text-base leading-relaxed">
+                Waiting 5 years means no monthly habit before 18.
+              </p>
+            ) : (
+              <p className="mt-3 max-w-xl text-base leading-relaxed">
+                Start {formatClockUsd(monthly)}/mo five years later. Age 65.
+              </p>
+            )}
+          </ScrollReveal>
         </div>
       </section>
 
       <section className="cc-band cc-navy" aria-labelledby="receipt-heading">
         <div className="cc-wrap">
-          <p className="cc-section-label">05 / THE RECEIPT</p>
-          <h2 id="receipt-heading" className="mt-6 text-4xl sm:text-5xl">
-            Your family&apos;s ledger receipt
-          </h2>
-          <p className="mt-4 max-w-2xl text-lg text-slate-200">
-            Your numbers, printed like a receipt from the Bank of Dad. Save it,
-            or share it.
-          </p>
+          <ScrollReveal>
+            <p className="cc-section-label">05 / THE RECEIPT</p>
+            <h2 id="receipt-heading" className="mt-6 text-4xl sm:text-5xl">
+              Your family&apos;s ledger receipt
+            </h2>
+            <p className="mt-4 max-w-xl text-lg text-slate-200">
+              Print it. Save it. Share it.
+            </p>
+          </ScrollReveal>
 
           <div className="mt-8 max-w-md">
             <label className="block text-sm font-semibold" htmlFor={nameId}>
@@ -758,7 +824,7 @@ export function CompoundingClockApp({
               value={kidName}
             />
             <p className="mt-2 text-sm text-slate-300">
-              Stays on your device. Nothing you type here is sent anywhere.
+              Stays on your device.
             </p>
           </div>
 
@@ -915,8 +981,7 @@ export function CompoundingClockApp({
                 className="underline decoration-[#D4AF37] underline-offset-4"
                 href="/spacex-shares-trump-accounts"
               >
-                SpaceX shares in Trump Accounts: dates and what parents need to
-                know
+                SpaceX shares in Trump Accounts
               </Link>
             </li>
             <li>
@@ -924,8 +989,7 @@ export function CompoundingClockApp({
                 className="underline decoration-[#D4AF37] underline-offset-4"
                 href="/blog/100k-silent-tax-money-leaks"
               >
-                The $100,000 silent tax: four quiet money leaks and a 15-minute
-                dad audit
+                The $100,000 silent tax
               </Link>
             </li>
             <li>
@@ -933,8 +997,7 @@ export function CompoundingClockApp({
                 className="underline decoration-[#D4AF37] underline-offset-4"
                 href="/tools/savings-yield-gap-calculator"
               >
-                Savings Yield Gap Calculator: see the interest your savings may
-                be leaving behind
+                Savings Yield Gap Calculator
               </Link>
             </li>
             <li>
@@ -942,8 +1005,7 @@ export function CompoundingClockApp({
                 className="underline decoration-[#D4AF37] underline-offset-4"
                 href="/blog/raise-a-builder-spacex-ownership-part-3"
               >
-                Raise a Builder: the 20-minute Launch Night ritual and age-by-age
-                questions
+                Raise a Builder
               </Link>
             </li>
           </ul>
