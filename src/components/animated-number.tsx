@@ -30,7 +30,13 @@ export function AnimatedNumber({
 }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [display, setDisplay] = useState(value);
+  const displayRef = useRef(value);
+  const seenRef = useRef(false);
   const formatValue = format === "usd-exact" ? formatUsdExact : formatUsd;
+
+  useEffect(() => {
+    displayRef.current = display;
+  }, [display]);
 
   useEffect(() => {
     const node = ref.current;
@@ -41,32 +47,56 @@ export function AnimatedNumber({
     const reduceMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
+    let frame = 0;
     if (reduceMotion) {
-      return;
+      frame = window.requestAnimationFrame(() => {
+        displayRef.current = value;
+        setDisplay(value);
+      });
+      return () => window.cancelAnimationFrame(frame);
     }
 
-    let frame = 0;
     let start = 0;
     const duration = 900;
-    const from = 0;
 
-    const tick = (now: number) => {
-      if (start === 0) {
-        start = now;
-      }
-      const t = Math.min(1, (now - start) / duration);
-      const eased = 1 - (1 - t) ** 3;
-      setDisplay(from + (value - from) * eased);
-      if (t < 1) {
-        frame = window.requestAnimationFrame(tick);
-      }
+    const run = (from: number) => {
+      const tick = (now: number) => {
+        if (start === 0) {
+          start = now;
+        }
+        const t = Math.min(1, (now - start) / duration);
+        const eased = 1 - (1 - t) ** 3;
+        const next = from + (value - from) * eased;
+        displayRef.current = next;
+        setDisplay(next);
+        if (t < 1) {
+          frame = window.requestAnimationFrame(tick);
+        }
+      };
+      frame = window.requestAnimationFrame(tick);
     };
+
+    if (seenRef.current) {
+      run(displayRef.current);
+      return () => {
+        window.cancelAnimationFrame(frame);
+      };
+    }
+
+    frame = window.requestAnimationFrame(() => {
+      if (!seenRef.current) {
+        displayRef.current = value;
+        setDisplay(value);
+      }
+    });
 
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry?.isIntersecting) {
-          setDisplay(from);
-          frame = window.requestAnimationFrame(tick);
+          seenRef.current = true;
+          displayRef.current = 0;
+          setDisplay(0);
+          run(0);
           observer.disconnect();
         }
       },

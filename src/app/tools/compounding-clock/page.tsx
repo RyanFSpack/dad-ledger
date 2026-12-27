@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { ClockOpeningMonument } from "@/components/clock-opening-monument";
 import { CompoundingClockApp } from "@/components/compounding-clock-app";
 import { FaqSection } from "@/components/faq-section";
 import { JsonLd } from "@/components/json-ld";
+import { ScrollReveal } from "@/components/scroll-reveal";
 import { compoundingClockFaqs } from "@/data/page-faqs";
 import {
   COMPOUNDING_CLOCK_PATH,
@@ -82,7 +84,6 @@ export default async function CompoundingClockPage({
       monthly: query.monthly,
     }),
   );
-  const delayedBarWidth = `${(contrast.delayedBalance / contrast.birthBalance) * 100}%`;
 
   return (
     <div className="compounding-clock">
@@ -90,51 +91,28 @@ export default async function CompoundingClockPage({
       <JsonLd data={breadcrumbSchema(crumbs)} />
       <JsonLd data={faqPageSchema(compoundingClockFaqs)} />
 
-      <section className="cc-band cc-navy">
+      <section className="cc-hero cc-navy" aria-labelledby="clock-hero-heading">
         <div className="cc-wrap">
-          <Breadcrumbs items={crumbs} />
-          <p className="cc-section-label mt-8">01 / THE CLOCK</p>
-          <h1 className="mt-4 max-w-3xl text-4xl sm:mt-6 sm:text-6xl">
-            The clock does the heavy lifting.
-          </h1>
-          <p className="mt-3 max-w-2xl text-xs leading-relaxed text-slate-300 sm:text-sm">
-            {ENTITY_SUMMARY}
-          </p>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-100 sm:text-lg">
-            Same dollars. Same return. The only difference is how many years the
-            money gets to grow. Here&apos;s what that looks like for your kid.
-          </p>
-
-          <div className="mt-6 space-y-4 sm:mt-10 sm:space-y-6">
-            <p className="text-sm font-semibold tracking-wide text-[#D4AF37]">
-              Annual compounding
+          <div className="cc-hero-copy">
+            <Breadcrumbs items={crumbs} />
+            <p className="cc-section-label mt-8">01 / THE CLOCK</p>
+            <h1 id="clock-hero-heading" className="cc-hero-title">
+              The clock does the heavy lifting.
+            </h1>
+            <p className="cc-hero-beat">
+              Same $1,000. Same return. Just 25 more years.
             </p>
-            <div>
-              <p className="cc-num text-lg">
-                $1,000 at birth → $81,273 at age 65
-              </p>
-              <div className="cc-bar-track mt-2">
-                <div className="cc-bar-fill" style={{ width: "100%" }} />
-              </div>
-            </div>
-            <div>
-              <p className="cc-num text-lg">
-                $1,000 at age 25 → $14,974 at age 65
-              </p>
-              <div className="cc-bar-track mt-2">
-                <div
-                  className="cc-bar-fill cc-bar-fill-muted"
-                  style={{ width: delayedBarWidth }}
-                />
-              </div>
-            </div>
-            <p className="cc-num text-xl text-[#D4AF37]">
-              5.4× larger. Same $1,000. Same return. Zero extra dollars. Just 25
-              years on the clock.
+            <p className="sr-only">
+              $1,000 at birth grows to {formatClockUsd(contrast.birthDisplay)} at
+              age 65. The same $1,000 started at age 25 grows to{" "}
+              {formatClockUsd(contrast.delayedDisplay)} at age 65. That is{" "}
+              {contrast.ratioDisplay}× larger. Annual compounding.
             </p>
           </div>
-
-          <p className="mt-8 max-w-2xl text-sm leading-relaxed text-slate-300">
+          <div className="cc-hero-stage">
+            <ClockOpeningMonument />
+          </div>
+          <p className="cc-hero-caption">
             Illustrative math at a 7% real (inflation-adjusted) annual return.
             Education, not financial advice.
           </p>
@@ -143,42 +121,52 @@ export default async function CompoundingClockPage({
 
       <section className="cc-band cc-cream" aria-labelledby="levers-heading">
         <div className="cc-wrap">
-          <p className="cc-section-label">02 / THE LEVERS</p>
-          <h2 id="levers-heading" className="mt-6 text-4xl sm:text-5xl">
-            Why time beats timing
-          </h2>
-          <p className="mt-4 max-w-2xl text-lg leading-relaxed">
-            A dad can&apos;t pick the market&apos;s return. A dad can pick when
-            the clock starts, and keep a small habit going.
-          </p>
+          <ScrollReveal>
+            <p className="cc-section-label">02 / THE LEVERS</p>
+            <h2 id="levers-heading" className="mt-6 text-4xl sm:text-5xl">
+              Why time beats timing
+            </h2>
+            <p className="mt-4 max-w-xl text-lg leading-relaxed">
+              A dad can pick when the clock starts.
+            </p>
+          </ScrollReveal>
           <ol className="mt-10 grid gap-6 md:grid-cols-3">
             <li>
-              <h3 className="text-2xl">Start year</h3>
-              <p className="mt-3 leading-relaxed">
-                Every year before adulthood is a year the money gets to
-                compound. Start at birth, and the clock has 18 years before your
-                kid is grown, then keeps running.
-              </p>
+              <ScrollReveal delayMs={40}>
+                <article className="cc-lever-card h-full">
+                  <h3 className="text-2xl">Start year</h3>
+                  <p className="mt-3 leading-relaxed">
+                    Every year before adulthood compounds.
+                  </p>
+                </article>
+              </ScrollReveal>
             </li>
             <li>
-              <h3 className="text-2xl">Automatic monthly habit</h3>
-              <p className="mt-3 leading-relaxed">
-                A set amount each month, even a small one, contributed through
-                age 18. Then it stops, and the balance is left untouched.
-              </p>
+              <ScrollReveal delayMs={90}>
+                <article className="cc-lever-card h-full">
+                  <h3 className="text-2xl">Automatic monthly habit</h3>
+                  <p className="mt-3 leading-relaxed">
+                    A small amount each month through 18.
+                  </p>
+                </article>
+              </ScrollReveal>
             </li>
             <li>
-              <h3 className="text-2xl">Optional seed capital</h3>
-              <p className="mt-3 leading-relaxed">
-                An optional $1,000 seed, like the one-time $1,000 Trump Account
-                seed. Turn it on or off to see what it adds. It&apos;s a head
-                start, not the whole plan.
-              </p>
+              <ScrollReveal delayMs={140}>
+                <article className="cc-lever-card h-full">
+                  <h3 className="text-2xl">Optional seed capital</h3>
+                  <p className="mt-3 leading-relaxed">
+                    An optional $1,000 head start.
+                  </p>
+                </article>
+              </ScrollReveal>
             </li>
           </ol>
-          <p className="mt-10 text-lg font-semibold">
-            Contributions stop at 18. The clock keeps running for 47 more years.
-          </p>
+          <ScrollReveal delayMs={80}>
+            <p className="mt-10 text-lg font-semibold">
+              Contributions stop at 18. The clock keeps running.
+            </p>
+          </ScrollReveal>
         </div>
       </section>
 
@@ -200,6 +188,9 @@ export default async function CompoundingClockPage({
 
       <section className="cc-band cc-cream">
         <div className="cc-wrap">
+          <p className="max-w-3xl text-sm leading-relaxed text-[#3e4a45]">
+            {ENTITY_SUMMARY}
+          </p>
           <FaqSection faqs={compoundingClockFaqs} />
         </div>
       </section>

@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   annualCompound,
@@ -226,5 +228,58 @@ describe("compounding clock math", () => {
     );
     expect(auditCtaCopy(100)).toContain("$100/mo");
     expect(auditCtaCopy(0)).toContain("start this clock");
+  });
+});
+
+function readSrc(relativePath: string): string {
+  return readFileSync(path.join(process.cwd(), relativePath), "utf8");
+}
+
+describe("compounding clock page polish", () => {
+  it("keeps the 48-word SSR entity summary with Ryan Fields-Spack in the quiet close", () => {
+    const page = readSrc("src/app/tools/compounding-clock/page.tsx");
+    const summaryMatch = page.match(
+      /const ENTITY_SUMMARY =\s*"([^"]+)"/,
+    );
+    expect(summaryMatch?.[1]?.split(/\s+/)).toHaveLength(48);
+    expect(page).toContain("Ryan Fields-Spack");
+    expect(page).toContain("faqPageSchema(compoundingClockFaqs)");
+    expect(page).toContain("breadcrumbSchema(crumbs)");
+    expect(page).toContain("SoftwareApplication");
+    expect(page.lastIndexOf("{ENTITY_SUMMARY}")).toBeGreaterThan(
+      page.indexOf("<CompoundingClockApp"),
+    );
+    expect(page.indexOf("{ENTITY_SUMMARY}")).toBeGreaterThan(
+      page.indexOf("cc-hero"),
+    );
+    expect(page).toContain("Education, not financial advice.");
+    expect(page).not.toContain("next/image");
+    expect(page).not.toContain("LLC");
+  });
+
+  it("reuses homepage motion primitives and keeps locked clock behaviors", () => {
+    const page = readSrc("src/app/tools/compounding-clock/page.tsx");
+    const app = readSrc("src/components/compounding-clock-app.tsx");
+    const css = readSrc("src/app/tools/compounding-clock/compounding-clock.css");
+    const monument = readSrc("src/components/clock-opening-monument.tsx");
+
+    expect(page).toContain("ClockOpeningMonument");
+    expect(page).toContain("ScrollReveal");
+    expect(app).toContain("AnimatedNumber");
+    expect(app).toContain("ScrollReveal");
+    expect(app).toContain("document.visibilityState");
+    expect(app).toContain("Download Receipt PNG");
+    expect(app).toContain("Copy Summary for X");
+    expect(app).toContain("VERIFIED · BANK OF DAD");
+    expect(app).toContain("$ Dollars");
+    expect(app).toContain("Real Life");
+    expect(app).toContain("fillProgress");
+    expect(monument).toContain("Annual compounding");
+    expect(monument).toContain("prefers-reduced-motion");
+    expect(css).toContain("100svh");
+    expect(css).toContain("clamp(4.5rem, 9.5vw, 9rem)");
+    expect(css).toContain("clamp(3rem, 7.5vw, 5.75rem)");
+    expect(css).toContain("prefers-reduced-motion");
+    expect(app).not.toContain("next/image");
   });
 });
