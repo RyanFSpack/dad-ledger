@@ -60,6 +60,7 @@ describe("SEO and AEO helpers", () => {
   it("formats archive durations without inventing values", () => {
     expect(iso8601Duration(277)).toBe("PT4M37S");
     expect(iso8601Duration(568)).toBe("PT9M28S");
+    expect(iso8601Duration(579)).toBe("PT9M39S");
     expect(iso8601Duration(0)).toBeUndefined();
   });
 
@@ -90,12 +91,16 @@ describe("SEO and AEO helpers", () => {
         "https://www.dadledger.com/blog/raise-a-builder-spacex-ownership-part-3",
       );
       expect(file).toContain(
+        "https://www.dadledger.com/blog/tesla-more-than-cars",
+      );
+      expect(file).toContain(
         "https://www.dadledger.com/blog/100k-silent-tax-money-leaks",
       );
       expect(file).toContain(
         "https://www.dadledger.com/blog/1929-crash-three-money-rules",
       );
       expect(file).toContain("https://www.dadledger.com/episodes/pV_wdU7o1FU");
+      expect(file).toContain("https://www.dadledger.com/episodes/N0iNvHJa10U");
       expect(file).toContain("https://www.dadledger.com/episodes/boU_vijyLLg");
       expect(file).toContain("https://www.dadledger.com/episodes/-UKjPJjOPrQ");
       expect(file).not.toContain("SITE BUILDER NOTE");
