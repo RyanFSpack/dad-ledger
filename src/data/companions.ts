@@ -10,6 +10,7 @@ export const companionPostByVideoId: Record<string, string> = {
   e9bYNmHOjzQ: "cybercab-fleet-business-for-dads",
   boU_vijyLLg: "100k-silent-tax-money-leaks",
   "-UKjPJjOPrQ": "1929-crash-three-money-rules",
+  "4V4CFtoBgZU": "us-strike-on-cuba-5ws",
 };
 
 export const companionVideoByPostSlug: Record<string, string> = Object.fromEntries(

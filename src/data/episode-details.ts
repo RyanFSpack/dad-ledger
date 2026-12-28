@@ -27,6 +27,121 @@ export type EpisodeDetails = {
 
 // Keyed by YouTube video id (e.g. "dQw4w9WgXcQ").
 export const episodeDetails: Record<string, EpisodeDetails> = {
+  "4V4CFtoBgZU": {
+    directAnswer:
+      "Early Monday, December 28, 2026, the United States struck Cuba, an island about 90 miles from Florida. Both governments confirm the strike. President Trump called it a precision strike on a military facility and naval shipyard in the Port of Havana that he said was tied to Cuba's drone and missile program. Cuba's President Miguel Díaz-Canel called it limited but completely unjustified, said one person was injured, and denied that Cuba has offensive weapons aimed at the U.S. Cuba later cut diplomatic relations with the United States. In early Monday trading, oil briefly spiked and then stabilized, and AAA's national average for regular gas was slightly lower than on Sunday, December 27, 2026. This is a developing story; facts as of the morning of Monday, December 28, 2026 (Mountain Time). Education, not financial advice.",
+    keyNumbers: [
+      {
+        label: "Distance from Florida",
+        value: "About 90 miles",
+        note: "BBC",
+      },
+      {
+        label: "U.S. start time",
+        value: "2:00 AM Eastern (midnight Mountain)",
+        note: "U.S. officials cited by CBS News, via BBC",
+      },
+      {
+        label: "Cuban start time",
+        value: "Approximately 3:10 AM",
+        note: "Cuban government statement; about one hour later if Havana local time, unexplained",
+      },
+      {
+        label: "Bombs dropped",
+        value: "32",
+        note: "President Trump, in calls with reporters",
+      },
+      {
+        label: "Warehouses hit",
+        value: "Four",
+        note: "President Trump, per POLITICO",
+      },
+      {
+        label: "Injured",
+        value: "One person",
+        note: "Cuban account; not independently confirmed",
+      },
+      {
+        label: "Brent crude",
+        value: "$90.61, down 0.21%",
+        note: "Reuters, 8:02 AM Eastern, December 28, 2026",
+      },
+      {
+        label: "S&P 500 futures",
+        value: "Down 0.6%",
+        note: "Associated Press, early Monday",
+      },
+      {
+        label: "AAA national average, regular gas",
+        value: "About $3.33",
+        note: "$3.3348 on December 28, 2026, vs $3.3413 on December 27, 2026",
+      },
+    ],
+    asOf: "2026-12-28",
+    sources: [
+      {
+        label:
+          "President Trump, Truth Social statement, December 28, 2026 (via The Kobeissi Letter on X)",
+        url: "https://x.com/KobeissiLetter/status/2137457587595481177",
+      },
+      {
+        label: "Defense Secretary Pete Hegseth on X, December 28, 2026",
+        url: "https://x.com/PeteHegseth/status/2137452257545207871",
+      },
+      {
+        label: "Cuban President Miguel Díaz-Canel on X, December 28, 2026",
+        url: "https://x.com/DiazCanelB/status/2137504816989352413",
+      },
+      {
+        label:
+          "Cuban Foreign Minister Bruno Rodríguez, government declaration on X, December 28, 2026",
+        url: "https://x.com/BrunoRguezP/status/2137511466265690124",
+      },
+      {
+        label: "Associated Press, US strikes Cuba, December 28, 2026",
+        url: "https://www.the-journal.com/articles/associated-press/trump-says-us-has-launched-strikes-on-cubas-drone-and-missile-program/",
+      },
+      {
+        label: "BBC News, Why has the US struck Cuba, December 28, 2026",
+        url: "https://www.bbc.co.uk/news/articles/ckz66p2x3lzeo",
+      },
+      {
+        label:
+          "El País English, How Trump's precision strike on Cuba unfolded, December 28, 2026",
+        url: "https://english.elpais.com/international/2026-12-28/how-trumps-precision-strike-on-cuba-unfolded-f-35-fighter-jets-and-32-bombs-dropped-on-havana-port.html",
+      },
+      {
+        label: "The Guardian live blog, December 28, 2026",
+        url: "https://www.theguardian.com/us-news/live/2026/dec/28/cuba-strike-attack-us-trump-administration-live-updates",
+      },
+      {
+        label: "POLITICO, Trump says Cuba is ready to talk, December 28, 2026",
+        url: "https://www.politico.com/news/2026/12/28/trump-says-cuba-is-ready-to-talk-following-u-s-military-strikes-01228210",
+      },
+      {
+        label:
+          "Reuters via The Globe and Mail, oil futures stabilize, December 28, 2026",
+        url: "https://www.theglobeandmail.com/business/article-oil-futures-stabilize-after-brief-surge-from-us-strike-on-cuba/",
+      },
+      {
+        label: "Associated Press via WCVB, US futures slip, December 28, 2026",
+        url: "https://www.wcvb.com/article/stocks-us-cuba-strike/74801357",
+      },
+      {
+        label:
+          "The National, Dollar gains and stocks falter, December 28, 2026",
+        url: "https://www.thenationalnews.com/business/markets/2026/12/28/dollar-gains-and-stocks-falter-as-us-strike-on-cuba-rattles-investor-sentiment/",
+      },
+      {
+        label: "Investing.com, Treasury yields hold above 5%, December 28, 2026",
+        url: "https://ca.investing.com/news/stock-market-news/euro-yields-ease-off-3week-highs-as-tech-friction-and-softer-oil-buoy-5029272",
+      },
+      {
+        label: "AAA Fuel Prices, December 28, 2026",
+        url: "https://gasprices.aaa.com/",
+      },
+    ],
+  },
   "-UKjPJjOPrQ": {
     directAnswer: "In the late 1920s, an ordinary American could buy stock by putting down typically just 10% of the price and borrowing the rest. Then the Dow fell 89% from its peak. For families who had borrowed heavily, kept no cash cushion, and were forced to sell, the damage lasted for years. The three rules that survived, as Dad Ledger principles, are: keep a cash buffer, avoid high-interest leverage, and own steadily. Past market history is not a prediction; not financial advice.",
     keyNumbers: [

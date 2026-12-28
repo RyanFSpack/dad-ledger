@@ -33,9 +33,9 @@ afterEach(() => {
 });
 
 describe("youtubeArchive catalog", () => {
-  it("contains all 124 videos (35 long-form, 89 shorts) and required Ep19–Ep32 IDs", () => {
-    expect(youtubeArchive).toHaveLength(124);
-    expect(youtubeArchive.filter((v) => !v.is_short)).toHaveLength(35);
+  it("contains all 125 videos (36 long-form, 89 shorts) and required Ep19–Ep33 IDs", () => {
+    expect(youtubeArchive).toHaveLength(125);
+    expect(youtubeArchive.filter((v) => !v.is_short)).toHaveLength(36);
     expect(youtubeArchive.filter((v) => v.is_short)).toHaveLength(89);
 
     const ep20 = youtubeArchive.find((entry) => entry.id === "qTmoYc8J_00");
@@ -52,6 +52,13 @@ describe("youtubeArchive catalog", () => {
       title: "The 1929 Mistake That Still Destroys Families Today",
       published_at: "2026-12-29T15:00:00Z",
       duration_seconds: 532,
+      is_short: false,
+    });
+    expect(youtubeArchive.find((entry) => entry.id === "4V4CFtoBgZU")).toEqual({
+      id: "4V4CFtoBgZU",
+      title: "U.S. Strike on Cuba: The 5Ws Every Family Should Know",
+      published_at: "2026-12-28T00:00:00Z",
+      duration_seconds: 447,
       is_short: false,
     });
     expect(youtubeArchive.find((entry) => entry.id === "boU_vijyLLg")).toEqual({
@@ -120,6 +127,7 @@ describe("youtubeArchive catalog", () => {
 
     const ids = new Set(youtubeArchive.map((v) => v.id));
     for (const requiredId of [
+      "4V4CFtoBgZU",
       "-UKjPJjOPrQ",
       "boU_vijyLLg",
       "e9bYNmHOjzQ",
