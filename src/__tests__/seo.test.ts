@@ -59,6 +59,7 @@ describe("SEO and AEO helpers", () => {
 
   it("formats archive durations without inventing values", () => {
     expect(iso8601Duration(277)).toBe("PT4M37S");
+    expect(iso8601Duration(447)).toBe("PT7M27S");
     expect(iso8601Duration(566)).toBe("PT9M26S");
     expect(iso8601Duration(568)).toBe("PT9M28S");
     expect(iso8601Duration(579)).toBe("PT9M39S");
@@ -106,11 +107,15 @@ describe("SEO and AEO helpers", () => {
       expect(file).toContain(
         "https://www.dadledger.com/blog/1929-crash-three-money-rules",
       );
+      expect(file).toContain(
+        "https://www.dadledger.com/blog/us-strike-on-cuba-5ws",
+      );
       expect(file).toContain("https://www.dadledger.com/episodes/pV_wdU7o1FU");
       expect(file).toContain("https://www.dadledger.com/episodes/N0iNvHJa10U");
       expect(file).toContain("https://www.dadledger.com/episodes/e9bYNmHOjzQ");
       expect(file).toContain("https://www.dadledger.com/episodes/boU_vijyLLg");
       expect(file).toContain("https://www.dadledger.com/episodes/-UKjPJjOPrQ");
+      expect(file).toContain("https://www.dadledger.com/episodes/4V4CFtoBgZU");
       expect(file).not.toContain("SITE BUILDER NOTE");
       expect(file).not.toContain("EPISODE-DETAILS");
     }
