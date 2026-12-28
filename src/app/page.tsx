@@ -2,50 +2,63 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Fraunces, Inter } from "next/font/google";
 import { AnimatedNumber } from "@/components/animated-number";
-import { FaqSection } from "@/components/faq-section";
 import { HomeEpisodeThumb } from "@/components/home-episode-thumb";
-import { HomeHeroStage } from "@/components/home-hero-stage";
-import { HomeMiniLeakFinder } from "@/components/home-mini-leak-finder";
-import { HomeSquareMotif } from "@/components/home-square-motif";
+import { HomeHouseholdLedger } from "@/components/home-household-ledger";
 import { JsonLd } from "@/components/json-ld";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import { companionPostByVideoId } from "@/data/companions";
 import {
+  HOME_ACT1_LABEL,
   HOME_ALL_EPISODES,
   HOME_ALL_ESSAYS,
   HOME_ALL_PODCAST,
   HOME_ALL_TOOLS_LINK,
-  HOME_CLOCK_CARD_PUNCH,
+  HOME_AUDIT_CARD_BLURB,
+  HOME_AUDIT_CARD_LINK,
+  HOME_AUDIT_CARD_TITLE,
+  HOME_CLOCK_CARD_CAPTION,
+  HOME_CLOCK_CARD_LINK,
+  HOME_CLOCK_CARD_TEASER,
   HOME_CLOCK_CARD_TITLE,
   HOME_COMPANION_ESSAY,
+  HOME_CONVERT_CTA,
   HOME_CONVERT_HEADING,
+  HOME_CONVERT_LINE,
   HOME_CONVERT_NOTE,
+  HOME_DAD_LABEL,
   HOME_DISCLOSURE,
   HOME_ENTITY_SUMMARY,
   HOME_FAQ_H2,
   HOME_FROM_THE_BLOG,
+  HOME_GUIDES_H2,
+  HOME_GUIDES_INTRO,
+  HOME_GUIDES_LABEL,
   HOME_H1,
-  HOME_HERO_BEAT,
+  HOME_HERO_SUBHEAD,
   HOME_IN_SHORT_ANSWER,
   HOME_IN_SHORT_LABEL,
   HOME_IN_SHORT_TAKEAWAYS,
+  HOME_ISSUE_LINK,
   HOME_KICKER,
   HOME_LATEST_EPISODE_KICKER,
   HOME_LATEST_H2,
-  HOME_LEAK_CARD_PUNCH,
-  HOME_LEAK_CARD_TITLE,
+  HOME_LATEST_INTRO,
+  HOME_LATEST_LABEL,
   HOME_MORE_ABOUT_RYAN,
-  HOME_PODCAST_LABEL,
-  HOME_PRIMARY_CTA,
-  HOME_SAVINGS_CARD_PUNCH,
+  HOME_MORE_EPISODES,
+  HOME_PODCAST_LISTEN,
+  HOME_PODCAST_STRIP_PREFIX,
+  HOME_SAVINGS_CARD_BLURB,
+  HOME_SAVINGS_CARD_CAPTION,
+  HOME_SAVINGS_CARD_LINK,
   HOME_SAVINGS_CARD_TITLE,
   HOME_SECONDARY_CTA,
   HOME_SERIES_FEATURE,
-  HOME_SERIES_H2,
   HOME_SERIES_TILES,
-  HOME_SPOTIFY_LINK,
   HOME_TITLE,
   HOME_TOOLS_H2,
+  HOME_TOOLS_INTRO,
+  HOME_TOOLS_LABEL,
   HOME_VIEW_EPISODE,
   HOME_WHY_H2,
   HOME_WHY_STORY,
@@ -55,9 +68,7 @@ import { SAVINGS_YIELD_CALCULATOR_PATH } from "@/data/spacex-trump-accounts";
 import { getPosts } from "@/lib/blog";
 import {
   COMPOUNDING_CLOCK_PATH,
-  contrastForStartAge,
   defaultClockInputs,
-  formatClockUsd,
   snapshotClock,
 } from "@/lib/compounding-clock";
 import { getPodcastEpisodes, getYouTubeVideos } from "@/lib/feeds";
@@ -65,6 +76,7 @@ import { formatPublishedDate } from "@/lib/format";
 import { pageMeta } from "@/lib/metadata";
 import {
   calculateSavingsYieldGap,
+  formatUsdExact,
   SAVINGS_YIELD_DEFAULTS,
 } from "@/lib/savings-yield-gap";
 import { faqPageSchema, webPageSchema } from "@/lib/schema";
@@ -98,13 +110,30 @@ export const metadata: Metadata = {
   },
 };
 
+const CLOCK_DOTS = [
+  "slate",
+  "brass",
+  "slate",
+  "brass",
+  "brass",
+  "brass",
+  "slate",
+  "brass",
+  "slate",
+  "brass",
+  "slate",
+  "brass",
+  "brass",
+  "slate",
+  "brass",
+] as const;
+
 export default async function HomePage() {
   const [videos, episodes] = await Promise.all([
     getYouTubeVideos(),
     getPodcastEpisodes(),
   ]);
   const posts = getPosts();
-  const contrast = contrastForStartAge(25);
   const defaultSnapshot = snapshotClock(defaultClockInputs());
   const savingsDefault = calculateSavingsYieldGap({
     balance: SAVINGS_YIELD_DEFAULTS.balance,
@@ -120,6 +149,7 @@ export default async function HomePage() {
   const leadCompanion = leadVideo
     ? companionPostByVideoId[leadVideo.id]
     : undefined;
+  const annualGapLabel = formatUsdExact(savingsDefault.annualGap);
 
   return (
     <div className={`home-v2 ${fraunces.variable} ${inter.variable}`}>
@@ -138,29 +168,36 @@ export default async function HomePage() {
       >
         <div className="home-wrap">
           <div>
-            <p className="home-section-label">01 / THE CLOCK</p>
+            <p className="home-section-label">{HOME_ACT1_LABEL}</p>
+            {leadVideo ? (
+              <p className="mt-6">
+                <Link
+                  className="home-new-pill"
+                  href={`/episodes/${leadVideo.id}`}
+                  aria-label={`NEW · ${leadVideo.title} →`}
+                >
+                  <span>NEW · </span>
+                  <span className="home-new-pill-title">{leadVideo.title}</span>
+                  <span> →</span>
+                </Link>
+              </p>
+            ) : null}
             <p className="home-kicker mt-6">{HOME_KICKER}</p>
             <h1 id="home-hero-heading" className="mt-4">
               {HOME_H1}
             </h1>
-            <p className="home-hero-beat">{HOME_HERO_BEAT}</p>
-            <div className="mt-8 flex flex-wrap items-center gap-4">
-              <Link className="home-button home-button-brass" href="/rate-audit">
-                {HOME_PRIMARY_CTA}
-              </Link>
+            <p className="home-hero-beat">{HOME_HERO_SUBHEAD}</p>
+            <p className="mt-6">
               <Link className="home-text-link font-semibold" href="/episodes">
                 {HOME_SECONDARY_CTA}
               </Link>
-            </div>
-            <p className="sr-only">
-              $1,000 at birth grows to {formatClockUsd(contrast.birthDisplay)} at
-              age 65. The same $1,000 started at age 25 grows to{" "}
-              {formatClockUsd(contrast.delayedDisplay)} at age 65. That is{" "}
-              {contrast.ratioDisplay}× larger. Annual compounding.
             </p>
           </div>
           <div>
-            <HomeHeroStage />
+            <HomeHouseholdLedger
+              annualGap={savingsDefault.annualGap}
+              annualGapLabel={annualGapLabel}
+            />
             <p className="home-hero-caption">{HOME_DISCLOSURE}</p>
           </div>
         </div>
@@ -169,40 +206,44 @@ export default async function HomePage() {
       <section className="home-band home-cream" aria-labelledby="tools-heading">
         <div className="home-wrap">
           <ScrollReveal>
-            <p className="home-section-label">02 / THE TOOLS</p>
+            <p className="home-section-label">{HOME_TOOLS_LABEL}</p>
             <h2 id="tools-heading" className="mt-6 text-4xl sm:text-5xl">
               {HOME_TOOLS_H2}
             </h2>
+            <p className="mt-4 max-w-2xl text-lg">{HOME_TOOLS_INTRO}</p>
           </ScrollReveal>
-          <ul className="mt-10 grid gap-5 lg:grid-cols-3">
-            <li>
-              <ScrollReveal delayMs={40}>
-                <article className="home-card h-full">
-                  <h3 className="home-display text-2xl">
-                    <Link className="home-text-link" href={COMPOUNDING_CLOCK_PATH}>
-                      {HOME_CLOCK_CARD_TITLE}
-                    </Link>
-                  </h3>
-                  <AnimatedNumber
-                    className="home-giant"
-                    value={defaultSnapshot.at65.balance}
+          <ScrollReveal delayMs={40}>
+            <article className="home-card home-bento-lead mt-10">
+              <h3 className="home-display text-3xl sm:text-4xl">
+                <Link className="home-text-link" href={COMPOUNDING_CLOCK_PATH}>
+                  {HOME_CLOCK_CARD_TITLE}
+                </Link>
+              </h3>
+              <p className="mt-4 max-w-2xl text-lg">{HOME_CLOCK_CARD_TEASER}</p>
+              <div className="home-dot-motif" aria-hidden="true">
+                {CLOCK_DOTS.map((tone, index) => (
+                  <span
+                    key={`${tone}-${index}`}
+                    className={`home-dot home-dot-${tone}`}
                   />
-                  <HomeSquareMotif
-                    principal={defaultSnapshot.at65.principal}
-                    growth={defaultSnapshot.at65.growth}
-                  />
-                  <p className="mt-4">{HOME_CLOCK_CARD_PUNCH}</p>
-                  <p className="mt-5">
-                    <Link
-                      className="home-text-link font-semibold"
-                      href={COMPOUNDING_CLOCK_PATH}
-                    >
-                      Open →
-                    </Link>
-                  </p>
-                </article>
-              </ScrollReveal>
-            </li>
+                ))}
+              </div>
+              <AnimatedNumber
+                className="home-giant"
+                value={defaultSnapshot.at65.balance}
+              />
+              <p className="mt-3 text-sm">{HOME_CLOCK_CARD_CAPTION}</p>
+              <p className="mt-5">
+                <Link
+                  className="home-text-link font-semibold"
+                  href={COMPOUNDING_CLOCK_PATH}
+                >
+                  {HOME_CLOCK_CARD_LINK}
+                </Link>
+              </p>
+            </article>
+          </ScrollReveal>
+          <ul className="mt-5 grid gap-5 md:grid-cols-2">
             <li>
               <ScrollReveal delayMs={90}>
                 <article className="home-card h-full">
@@ -214,18 +255,19 @@ export default async function HomePage() {
                       {HOME_SAVINGS_CARD_TITLE}
                     </Link>
                   </h3>
+                  <p className="mt-4">{HOME_SAVINGS_CARD_BLURB}</p>
                   <AnimatedNumber
                     className="home-giant"
                     value={savingsDefault.annualGap}
                     format="usd-exact"
                   />
-                  <p className="mt-4">{HOME_SAVINGS_CARD_PUNCH}</p>
+                  <p className="mt-3 text-sm">{HOME_SAVINGS_CARD_CAPTION}</p>
                   <p className="mt-5">
                     <Link
                       className="home-text-link font-semibold"
                       href={SAVINGS_YIELD_CALCULATOR_PATH}
                     >
-                      Open →
+                      {HOME_SAVINGS_CARD_LINK}
                     </Link>
                   </p>
                 </article>
@@ -236,11 +278,18 @@ export default async function HomePage() {
                 <article className="home-card h-full">
                   <h3 className="home-display text-2xl">
                     <Link className="home-text-link" href="/rate-audit">
-                      {HOME_LEAK_CARD_TITLE}
+                      {HOME_AUDIT_CARD_TITLE}
                     </Link>
                   </h3>
-                  <p className="mt-4">{HOME_LEAK_CARD_PUNCH}</p>
-                  <HomeMiniLeakFinder />
+                  <p className="mt-4">{HOME_AUDIT_CARD_BLURB}</p>
+                  <p className="mt-5">
+                    <Link
+                      className="home-text-link font-semibold"
+                      href="/rate-audit"
+                    >
+                      {HOME_AUDIT_CARD_LINK}
+                    </Link>
+                  </p>
                 </article>
               </ScrollReveal>
             </li>
@@ -253,16 +302,19 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="home-band home-navy" aria-labelledby="series-heading">
+      <section className="home-band home-navy" aria-labelledby="guides-heading">
         <div className="home-wrap">
           <ScrollReveal>
-            <p className="home-section-label">03 / THE SERIES</p>
-            <h2 id="series-heading" className="mt-6 text-4xl sm:text-5xl">
-              {HOME_SERIES_H2}
+            <p className="home-section-label">{HOME_GUIDES_LABEL}</p>
+            <h2 id="guides-heading" className="mt-6 text-4xl sm:text-5xl">
+              {HOME_GUIDES_H2}
             </h2>
+            <p className="mt-4 max-w-2xl text-lg text-slate-100">
+              {HOME_GUIDES_INTRO}
+            </p>
           </ScrollReveal>
           <ScrollReveal delayMs={40}>
-            <article className="home-card mt-10">
+            <article className="home-card home-feature-card mt-10">
               <p className="home-kicker">{HOME_SERIES_FEATURE.kicker}</p>
               <h3 className="home-display mt-3 text-3xl sm:text-5xl">
                 <Link className="home-text-link" href={HOME_SERIES_FEATURE.href}>
@@ -282,12 +334,13 @@ export default async function HomePage() {
               </p>
             </article>
           </ScrollReveal>
-          <ul className="mt-5 grid gap-5 md:grid-cols-3">
+          <ul className="mt-5 grid gap-5 md:grid-cols-2">
             {HOME_SERIES_TILES.map((tile, index) => (
               <li key={tile.href}>
                 <ScrollReveal delayMs={80 + index * 50}>
-                  <article className="home-card h-full">
-                    <p className="home-kicker">{tile.kicker}</p>
+                  <article className="home-card home-issue-card h-full">
+                    <p className="home-issue-label">{tile.issue}</p>
+                    <p className="home-kicker mt-3">{tile.kicker}</p>
                     <h3 className="home-display mt-3 text-2xl">
                       <Link className="home-text-link" href={tile.href}>
                         {tile.title}
@@ -299,7 +352,7 @@ export default async function HomePage() {
                         className="home-text-link font-semibold"
                         href={tile.href}
                       >
-                        {tile.link}
+                        {HOME_ISSUE_LINK}
                       </Link>
                     </p>
                   </article>
@@ -313,20 +366,21 @@ export default async function HomePage() {
       <section className="home-band home-cream" aria-labelledby="latest-heading">
         <div className="home-wrap">
           <ScrollReveal>
-            <p className="home-section-label">04 / LATEST</p>
+            <p className="home-section-label">{HOME_LATEST_LABEL}</p>
             <h2 id="latest-heading" className="mt-6 text-4xl sm:text-5xl">
               {HOME_LATEST_H2}
             </h2>
+            <p className="mt-4 max-w-2xl text-lg">{HOME_LATEST_INTRO}</p>
           </ScrollReveal>
 
-          {leadVideo ? (
-            <ScrollReveal delayMs={40}>
-              <article className="home-card mt-10 grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
-                <Link href={`/episodes/${leadVideo.id}`}>
-                  <HomeEpisodeThumb video={leadVideo} />
-                </Link>
-                <div>
-                  <p className="home-kicker">{HOME_LATEST_EPISODE_KICKER}</p>
+          <div className="home-magazine mt-10">
+            {leadVideo ? (
+              <ScrollReveal delayMs={40}>
+                <article className="home-card home-feature-episode">
+                  <Link href={`/episodes/${leadVideo.id}`}>
+                    <HomeEpisodeThumb video={leadVideo} priority />
+                  </Link>
+                  <p className="home-kicker mt-5">{HOME_LATEST_EPISODE_KICKER}</p>
                   <h3 className="home-display mt-3 text-3xl">{leadVideo.title}</h3>
                   <p className="mt-3 text-sm">
                     <time dateTime={leadVideo.publishedAt}>
@@ -349,96 +403,86 @@ export default async function HomePage() {
                       </Link>
                     ) : null}
                   </p>
-                </div>
-              </article>
-            </ScrollReveal>
-          ) : (
-            <FeedEmpty
-              message="Videos from the channel feed will show here."
-              href={site.youtubeUrl}
-              label="Watch on YouTube"
-            />
-          )}
+                </article>
+              </ScrollReveal>
+            ) : (
+              <FeedEmpty
+                message="Videos from the channel feed will show here."
+                href={site.youtubeUrl}
+                label="Watch on YouTube"
+              />
+            )}
 
-          {secondaryVideos.length > 0 ? (
-            <ul className="mt-5 grid gap-5 md:grid-cols-3">
-              {secondaryVideos.map((video, index) => (
-                <li key={video.id}>
-                  <ScrollReveal delayMs={70 + index * 40}>
-                    <article className="home-card h-full">
-                      <Link href={`/episodes/${video.id}`}>
-                        <HomeEpisodeThumb video={video} />
-                      </Link>
-                      <h3 className="home-display mt-4 text-xl">{video.title}</h3>
-                      <p className="mt-2 text-sm">
-                        <time dateTime={video.publishedAt}>
-                          {formatPublishedDate(video.publishedAt)}
-                        </time>
-                      </p>
-                      <p className="mt-4">
+            <div className="home-magazine-stack">
+              <ScrollReveal delayMs={70}>
+                <p className="home-kicker">{HOME_MORE_EPISODES}</p>
+                {secondaryVideos.length > 0 ? (
+                  <ul className="home-text-stack">
+                    {secondaryVideos.map((video) => (
+                      <li key={video.id}>
                         <Link
                           className="home-text-link font-semibold"
                           href={`/episodes/${video.id}`}
                         >
-                          {HOME_VIEW_EPISODE}
+                          {video.title}
                         </Link>
-                      </p>
-                    </article>
-                  </ScrollReveal>
-                </li>
-              ))}
-            </ul>
-          ) : null}
+                        <time className="text-sm" dateTime={video.publishedAt}>
+                          {formatPublishedDate(video.publishedAt)}
+                        </time>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+                <p className="mt-4">
+                  <Link className="home-text-link font-semibold" href="/episodes">
+                    {HOME_ALL_EPISODES}
+                  </Link>
+                </p>
+              </ScrollReveal>
 
-          <p className="mt-6">
-            <Link className="home-text-link font-semibold" href="/episodes">
-              {HOME_ALL_EPISODES}
-            </Link>
-          </p>
-
-          <div className="mt-12">
-            <h3 className="home-display text-2xl">{HOME_FROM_THE_BLOG}</h3>
-            {recentPosts.length > 0 ? (
-              <ul className="mt-4 divide-y divide-[#e6e0d6] border-y border-[#e6e0d6]">
-                {recentPosts.map((post) => (
-                  <li key={post.slug} className="flex flex-wrap items-baseline justify-between gap-3 py-3">
-                    <Link className="home-text-link font-semibold" href={`/blog/${post.slug}`}>
-                      {post.title}
-                    </Link>
-                    <time className="text-sm" dateTime={post.date}>
-                      {formatPublishedDate(post.date)}
-                    </time>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-            <p className="mt-4">
-              <Link className="home-text-link font-semibold" href="/blog">
-                {HOME_ALL_ESSAYS}
-              </Link>
-            </p>
+              <ScrollReveal delayMs={110}>
+                <p className="home-kicker mt-8">{HOME_FROM_THE_BLOG}</p>
+                {recentPosts.length > 0 ? (
+                  <ul className="home-text-stack">
+                    {recentPosts.map((post) => (
+                      <li key={post.slug}>
+                        <Link
+                          className="home-text-link font-semibold"
+                          href={`/blog/${post.slug}`}
+                        >
+                          {post.title}
+                        </Link>
+                        <time className="text-sm" dateTime={post.date}>
+                          {formatPublishedDate(post.date)}
+                        </time>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+                <p className="mt-4">
+                  <Link className="home-text-link font-semibold" href="/blog">
+                    {HOME_ALL_ESSAYS}
+                  </Link>
+                </p>
+              </ScrollReveal>
+            </div>
           </div>
 
           <aside className="home-podcast-bar">
-            <span className="home-kicker">{HOME_PODCAST_LABEL}</span>
-            {latestPodcast ? (
-              <span>
-                {latestPodcast.title}
-                {" · "}
-                <time dateTime={latestPodcast.publishedAt}>
-                  {formatPublishedDate(latestPodcast.publishedAt)}
-                </time>
-              </span>
-            ) : null}
-            <a
-              className="home-text-link font-semibold"
-              href={site.spotifyUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {HOME_SPOTIFY_LINK}
-              <span className="sr-only"> (opens in a new tab)</span>
-            </a>
+            <span>
+              {HOME_PODCAST_STRIP_PREFIX}
+              {latestPodcast ? ` · ${latestPodcast.title}` : ""}
+              {" · "}
+              <a
+                className="home-text-link font-semibold"
+                href={site.spotifyUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {HOME_PODCAST_LISTEN}
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </span>
             <Link className="home-text-link font-semibold" href="/podcast">
               {HOME_ALL_PODCAST}
             </Link>
@@ -448,7 +492,7 @@ export default async function HomePage() {
 
       <section className="home-band home-navy" aria-labelledby="why-heading">
         <div className="home-wrap">
-          <p className="home-section-label">05 / THE DAD</p>
+          <p className="home-section-label">{HOME_DAD_LABEL}</p>
           <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
             <ScrollReveal>
               <h2 id="why-heading" className="text-4xl sm:text-5xl">
@@ -466,11 +510,12 @@ export default async function HomePage() {
               </p>
             </ScrollReveal>
             <ScrollReveal delayMs={80}>
-              <aside className="home-card">
+              <aside className="home-card home-audit-card">
                 <h3 className="home-display text-3xl">{HOME_CONVERT_HEADING}</h3>
+                <p className="mt-4 text-lg text-slate-100">{HOME_CONVERT_LINE}</p>
                 <p className="mt-6">
                   <Link className="home-button home-button-brass" href="/rate-audit">
-                    {HOME_PRIMARY_CTA}
+                    {HOME_CONVERT_CTA}
                   </Link>
                 </p>
                 <p className="mt-4 text-sm text-[#B8C0D4]">{HOME_CONVERT_NOTE}</p>
@@ -500,9 +545,22 @@ export default async function HomePage() {
             </ul>
           </section>
 
-          <div className="mt-12">
-            <FaqSection faqs={homeFaqs} heading={HOME_FAQ_H2} />
-          </div>
+          <section className="mt-12 max-w-2xl" aria-labelledby="faq-heading">
+            <h2
+              id="faq-heading"
+              className="text-2xl font-semibold tracking-tight sm:text-3xl"
+            >
+              {HOME_FAQ_H2}
+            </h2>
+            <div className="home-faq-list mt-6">
+              {homeFaqs.map((faq) => (
+                <details key={faq.question} className="home-faq">
+                  <summary>{faq.question}</summary>
+                  <p>{faq.answer}</p>
+                </details>
+              ))}
+            </div>
+          </section>
 
           <p className="mt-10 max-w-xl text-sm leading-relaxed">
             Dad Kit Check: household gear and checklists live at{" "}
