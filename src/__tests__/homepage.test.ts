@@ -1,79 +1,91 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   HOME_DAD_KIT_LINE,
+  HOME_DISCLOSURE,
+  HOME_DOORS,
   HOME_ENTITY_SUMMARY,
+  HOME_FIND_H2,
+  HOME_GUIDE_CARDS,
+  HOME_GUIDES_H2,
   HOME_H1,
-  HOME_HERO_BEAT,
-  HOME_MINI_LEAK_BOXES,
+  HOME_HERO_SUBHEAD,
+  HOME_KICKER,
+  HOME_LATEST_H2,
+  HOME_MEET_H2,
+  HOME_PRIMARY_CTA,
+  HOME_SECONDARY_CTA,
   HOME_SERIES_FEATURE,
   HOME_WHY_STORY,
 } from "@/data/homepage-copy";
 import { homeFaqs } from "@/data/page-faqs";
 import {
-  contrastForStartAge,
   defaultClockInputs,
   formatClockUsd,
-  openingContrast,
   snapshotClock,
 } from "@/lib/compounding-clock";
-import {
-  calculateSavingsYieldGap,
-  formatUsdExact,
-  SAVINGS_YIELD_DEFAULTS,
-} from "@/lib/savings-yield-gap";
 import { site } from "@/lib/site";
 
 function readSrc(relativePath: string): string {
   return readFileSync(path.join(process.cwd(), relativePath), "utf8");
 }
 
-describe("homepage revamp", () => {
-  it("keeps the approved hero, bio, and series copy", () => {
-    expect(HOME_H1).toBe("The clock does the heavy lifting.");
-    expect(HOME_HERO_BEAT).toBe("Same $1,000. Same return. Just 25 more years.");
+const HOMEPAGE_FILES = [
+  "src/app/page.tsx",
+  "src/data/homepage-copy.ts",
+  "src/app/homepage.css",
+  "src/components/scroll-reveal.tsx",
+  "src/components/animated-number.tsx",
+] as const;
+
+describe("simplified homepage", () => {
+  it("keeps the approved front-door copy and verified bio", () => {
+    expect(HOME_H1).toBe(
+      "Plain-language money for dads building their kids' future.",
+    );
+    expect(HOME_KICKER).toBe("THE DAD LEDGER · DADS TEACHING DADS");
+    expect(HOME_HERO_SUBHEAD).toBe(
+      "Weekly video breakdowns, sourced guides, and free calculators on family wealth, Tesla, SpaceX, and household money — no hype, no jargon.",
+    );
+    expect(HOME_PRIMARY_CTA).toBe("Watch the Show");
+    expect(HOME_SECONDARY_CTA).toBe("Explore Free Tools");
+    expect(HOME_FIND_H2).toBe("What you'll find here");
+    expect(HOME_DOORS.map((door) => door.title)).toEqual([
+      "Watch",
+      "Read",
+      "Run the Numbers",
+    ]);
+    expect(HOME_GUIDES_H2).toBe("Start with these guides");
+    expect(HOME_LATEST_H2).toBe("Latest episodes & essays");
+    expect(HOME_MEET_H2).toBe("Meet Ryan");
     expect(HOME_ENTITY_SUMMARY.split(/\s+/)).toHaveLength(46);
-    expect(HOME_WHY_STORY).toHaveLength(2);
+    expect(HOME_WHY_STORY.join(" ")).toContain("Ryan Fields-Spack");
     expect(HOME_WHY_STORY.join(" ")).toContain("Community College of Aurora");
-    expect(HOME_WHY_STORY.join(" ")).toContain("27 years in EMS, fire, emergency, and crisis management");
+    expect(HOME_WHY_STORY.join(" ")).toContain(
+      "27 years in EMS, fire, emergency, and crisis management",
+    );
     expect(HOME_WHY_STORY.join(" ")).toContain("13 of them as a paramedic");
+    expect(HOME_WHY_STORY.join(" ")).toContain("former Aurora Fire Captain");
+    expect(HOME_WHY_STORY.join(" ")).toContain("debt-free home");
     expect(HOME_WHY_STORY.join(" ")).not.toContain("20+ year paramedic");
     expect(HOME_WHY_STORY.join(" ")).not.toContain("Aurora Community College");
     expect(HOME_SERIES_FEATURE.title).toContain("SpaceX Shares");
     expect(HOME_SERIES_FEATURE.title).toContain("Trump Accounts");
     expect(HOME_SERIES_FEATURE.dek).toContain("SpaceX shares");
     expect(HOME_SERIES_FEATURE.dek).toContain("Trump Accounts");
+    expect(HOME_GUIDE_CARDS.map((card) => card.kicker)).toEqual([
+      "Tesla for Dads",
+      "Cybercab Fleet Math",
+      "The $100,000 Silent Tax",
+    ]);
     expect(HOME_DAD_KIT_LINE).toContain("dadkitcheck.com");
-    expect(HOME_MINI_LEAK_BOXES).toHaveLength(3);
+    expect(HOME_DISCLOSURE).toBe("Education, not financial advice.");
   });
 
-  it("computes homepage figures from the live math helpers", () => {
-    const contrast = openingContrast();
-    expect(contrast.birthDisplay).toBe(81_273);
-    expect(contrast.delayedDisplay).toBe(14_974);
-    expect(contrast.ratioDisplay).toBe(5.4);
-
-    const hero = contrastForStartAge(25);
-    expect(hero.birthDisplay).toBe(81_273);
-    expect(hero.delayedDisplay).toBe(14_974);
-    expect(hero.ratioDisplay).toBe(5.4);
-
-    const birthStart = contrastForStartAge(0);
-    expect(birthStart.delayedDisplay).toBe(81_273);
-    expect(birthStart.ratioDisplay).toBe(1);
-
+  it("reads the compounding clock default balance from snapshotClock", () => {
     const clock = snapshotClock(defaultClockInputs());
     expect(formatClockUsd(clock.at65.balance)).toBe("$1,238,569");
-
-    const savings = calculateSavingsYieldGap({
-      balance: SAVINGS_YIELD_DEFAULTS.balance,
-      currentApyPercent: SAVINGS_YIELD_DEFAULTS.currentApyPercent,
-      targetApyPercent: SAVINGS_YIELD_DEFAULTS.targetApyPercent,
-      monthlyContribution: SAVINGS_YIELD_DEFAULTS.monthlyContribution,
-      years: SAVINGS_YIELD_DEFAULTS.years,
-    });
-    expect(formatUsdExact(savings.annualGap)).toBe("$385.00");
   });
 
   it("keeps homepage FAQ text identical to the locked homeFaqs", () => {
@@ -82,48 +94,45 @@ describe("homepage revamp", () => {
     expect(homeFaqs[1]?.answer).toContain("Community College of Aurora");
   });
 
-  it("keeps the SSR entity summary, hero math, and no Coming soon text", () => {
-    const files = [
-      "src/app/page.tsx",
-      "src/data/homepage-copy.ts",
-      "src/components/home-hero-stage.tsx",
-      "src/components/home-mini-leak-finder.tsx",
-      "src/components/scroll-reveal.tsx",
-      "src/components/animated-number.tsx",
-    ];
-    for (const file of files) {
+  it("keeps SSR entity summary, native FAQ details, and no quiz or clock-hero duplication", () => {
+    expect(
+      existsSync(
+        path.join(process.cwd(), "src/components/home-household-ledger.tsx"),
+      ),
+    ).toBe(false);
+
+    for (const file of HOMEPAGE_FILES) {
       const source = readSrc(file);
       expect(source).not.toContain("Coming soon");
       expect(source).not.toContain("20+ year paramedic");
+      expect(source).not.toContain("The clock does the heavy lifting.");
+      expect(source).not.toContain("$81,273");
+      expect(source).not.toContain("$14,974");
+      expect(source).not.toContain("81273");
+      expect(source).not.toContain("14974");
+      expect(source).not.toContain("home-household-ledger");
+      expect(source).not.toContain('role="switch"');
     }
 
     const page = readSrc("src/app/page.tsx");
     expect(page).toContain("HOME_ENTITY_SUMMARY");
-    expect(page).toContain("contrastForStartAge");
     expect(page).toContain("snapshotClock");
-    expect(page).toContain("calculateSavingsYieldGap");
+    expect(page).toContain("HomeEpisodeThumb");
     expect(page).toContain("homeFaqs");
     expect(page).toContain("faqPageSchema(homeFaqs)");
-    expect(page).toContain("05 / THE DAD");
+    expect(page).toContain("HOME_MEET_H2");
+    expect(page).toContain("<details");
+    expect(page).toContain("<summary>");
+    expect(page).toContain("/rate-audit");
+    expect(page).not.toContain("FaqSection");
     expect(page).not.toContain("SignupForm");
-    expect(page).not.toContain("Illustrative monthly estimate");
-    expect(page.lastIndexOf("HOME_ENTITY_SUMMARY")).toBeGreaterThan(
-      page.indexOf("HOME_IN_SHORT_LABEL") - 1,
-    );
+    expect(page).not.toContain("HomeHouseholdLedger");
+    expect(page).not.toContain("contrastForStartAge");
+    expect(page).not.toContain("HomeHeroStage");
+    expect(page).not.toContain("HomeMiniLeakFinder");
+    expect(page).not.toContain("home-audit-card");
     expect(page.lastIndexOf("{HOME_ENTITY_SUMMARY}")).toBeGreaterThan(
-      page.indexOf("why-heading"),
+      page.indexOf("meet-heading"),
     );
-
-    const hero = readSrc("src/components/home-hero-stage.tsx");
-    expect(hero).toContain("contrastForStartAge");
-    expect(hero).toContain("HOME_HERO_SLIDER_LABEL");
-    expect(readSrc("src/data/homepage-copy.ts")).toContain(
-      "Drag starting age: 0 → 25",
-    );
-    expect(hero).toContain("monthly=${CLOCK_DEFAULT_MONTHLY}");
-
-    const leak = readSrc("src/components/home-mini-leak-finder.tsx");
-    expect(leak).toContain("Boxes checked:");
-    expect(leak).not.toContain("$[estimate]");
   });
 });
