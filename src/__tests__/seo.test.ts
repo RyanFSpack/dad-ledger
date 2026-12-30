@@ -251,7 +251,7 @@ describe("SEO and AEO helpers", () => {
     vi.restoreAllMocks();
   });
 
-  it("removes dadkitcheck.com from the 14 audited pages", () => {
+  it("removes dadkitcheck.com from the audited pages", () => {
     const files = [
       "src/app/page.tsx",
       "src/app/privacy/page.tsx",
@@ -267,6 +267,7 @@ describe("SEO and AEO helpers", () => {
       "content/blog/your-kid-owns-spacex-now-2-shares.md",
       "content/blog/starship-flight-16-double-catch-flywheel.md",
       "content/blog/spacex-shares-trump-accounts-app.md",
+      "content/blog/mkbhd-cybercab-see-the-future.md",
     ];
 
     for (const file of files) {
@@ -308,6 +309,8 @@ describe("SEO and AEO helpers", () => {
     expect(post?.date).toBe("2026-12-29");
     expect(post?.content).toContain('<LiteYouTube id="bddvoJ-Thk8"');
     expect(post?.content).toContain("Education, not financial advice.");
+    expect(post?.content).toContain("Rate & Bill Check");
+    expect(post?.content.toLowerCase()).not.toContain("dadkitcheck.com");
     expect(post?.content).not.toContain("SITE BUILDER NOTE");
     expect(post?.content).not.toContain("EPISODE-DETAILS");
     expect(post?.content).not.toContain("FAQ JSON-LD");
