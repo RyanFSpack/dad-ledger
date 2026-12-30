@@ -259,6 +259,33 @@ export const blogPostFaqs: Record<string, FaqItem[]> = {
         "The three rules that survived, as Dad Ledger principles, are: keep a cash buffer, avoid high-interest leverage, and own steadily. Past market history is not a prediction; not financial advice.",
     },
   ],
+  "mkbhd-cybercab-see-the-future": [
+    {
+      question: "What did Marques Brownlee say about his Tesla Cybercab?",
+      answer:
+        'On December 29, 2026, Marques Brownlee posted an eight-minute walkthrough of his Tesla Cybercab on X, with the caption "The state of the third privately owned Cybercab." He called the car "a fascinating glimpse into the future" and "a very obviously buggy, not really ready for regular people type of product."',
+    },
+    {
+      question: "How much does a private Tesla Cybercab cost?",
+      answer:
+        "The Cybercab costs $29,990, plus a required $299 monthly autonomy subscription, according to Not a Tesla App and TechCrunch.",
+    },
+    {
+      question: "Where can a private Cybercab operate?",
+      answer:
+        "TechCrunch reported on December 23, 2026, that private Cybercabs are restricted to areas approved for Tesla's robotaxi service, including Austin, Dallas, and Miami. Brownlee said he was told at delivery that his car intentionally avoids highways and doesn't go over 50 miles per hour.",
+    },
+    {
+      question: "Do Waymo's safety results apply to the Tesla Cybercab?",
+      answer:
+        "No. The safety figures in this article come from Waymo's own data and from the Insurance Institute for Highway Safety's July 23, 2026, findings on Waymo. Tesla has not published a comparable safety study for privately owned Cybercabs.",
+    },
+    {
+      question: "What should a family do as self-driving cars spread?",
+      answer:
+        "Learn how these systems work, encourage your kids' curiosity about robotics and software, keep building skills that travel well in your career, don't rush a vehicle purchase, and check in monthly with a few reliable sources, including the regulators themselves.",
+    },
+  ],
 };
 
 export const episodeFaqs: Record<string, FaqItem[]> = {
@@ -271,4 +298,5 @@ export const episodeFaqs: Record<string, FaqItem[]> = {
   pV_wdU7o1FU: blogPostFaqs["raise-a-builder-spacex-ownership-part-3"],
   boU_vijyLLg: blogPostFaqs["100k-silent-tax-money-leaks"],
   "-UKjPJjOPrQ": blogPostFaqs["1929-crash-three-money-rules"],
+  "bddvoJ-Thk8": blogPostFaqs["mkbhd-cybercab-see-the-future"],
 };

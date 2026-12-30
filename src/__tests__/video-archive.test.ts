@@ -33,10 +33,18 @@ afterEach(() => {
 });
 
 describe("youtubeArchive catalog", () => {
-  it("contains all 125 videos (36 long-form, 89 shorts) and required Ep19–Ep33 IDs", () => {
-    expect(youtubeArchive).toHaveLength(125);
-    expect(youtubeArchive.filter((v) => !v.is_short)).toHaveLength(36);
+  it("contains all 126 videos (37 long-form, 89 shorts) and required Ep19–Ep34 IDs", () => {
+    expect(youtubeArchive).toHaveLength(126);
+    expect(youtubeArchive.filter((v) => !v.is_short)).toHaveLength(37);
     expect(youtubeArchive.filter((v) => v.is_short)).toHaveLength(89);
+
+    expect(youtubeArchive.find((entry) => entry.id === "bddvoJ-Thk8")).toMatchObject({
+      id: "bddvoJ-Thk8",
+      title: "The Third Privately Owned Cybercab Changes Everything",
+      published_at: "2026-12-30T04:18:19Z",
+      duration_seconds: 588,
+      is_short: false,
+    });
 
     const ep20 = youtubeArchive.find((entry) => entry.id === "qTmoYc8J_00");
     expect(ep20).toMatchObject({
@@ -132,6 +140,7 @@ describe("youtubeArchive catalog", () => {
 
     const ids = new Set(youtubeArchive.map((v) => v.id));
     for (const requiredId of [
+      "bddvoJ-Thk8",
       "4V4CFtoBgZU",
       "-UKjPJjOPrQ",
       "boU_vijyLLg",
@@ -263,9 +272,10 @@ describe("getAllYouTubeVideos with mocked RSS fetch", () => {
 
     const videos = await getAllYouTubeVideos();
     expect(videos).toHaveLength(youtubeArchive.length);
-    expect(videos[0]?.id).toBe("-UKjPJjOPrQ");
+    expect(videos[0]?.id).toBe("bddvoJ-Thk8");
     expect(videos[videos.length - 1]?.id).toBe("SvZRy_vgaVQ");
     expect(videos.some((video) => video.id === "7tVZNc5T0IY")).toBe(false);
+    expect(videos.some((video) => video.id === "bddvoJ-Thk8")).toBe(true);
   });
 
   it("drops unavailable RSS ids from the merged catalog", async () => {

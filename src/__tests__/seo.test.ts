@@ -3,6 +3,9 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
+import { companionPostByVideoId } from "@/data/companions";
+import { episodeDetails } from "@/data/episode-details";
+import { blogPostFaqs, episodeFaqs } from "@/data/page-faqs";
 import { getPost, getPosts } from "@/lib/blog";
 import {
   buildVideoObjectSchema,
@@ -11,7 +14,12 @@ import {
 } from "@/lib/episode-schema";
 import { relatedLinksForEpisode } from "@/lib/episode-related";
 import { clipMetaDescription } from "@/lib/metadata";
-import { iso8601Duration, personSchema, siteGraphSchema } from "@/lib/schema";
+import {
+  faqPageSchema,
+  iso8601Duration,
+  personSchema,
+  siteGraphSchema,
+} from "@/lib/schema";
 import { site } from "@/lib/site";
 import { excerpt } from "@/lib/text";
 import {
@@ -78,6 +86,7 @@ describe("SEO and AEO helpers", () => {
     expect(iso8601Duration(566)).toBe("PT9M26S");
     expect(iso8601Duration(568)).toBe("PT9M28S");
     expect(iso8601Duration(579)).toBe("PT9M39S");
+    expect(iso8601Duration(588)).toBe("PT9M48S");
     expect(iso8601Duration(0)).toBeUndefined();
   });
 
@@ -125,12 +134,16 @@ describe("SEO and AEO helpers", () => {
       expect(file).toContain(
         "https://www.dadledger.com/blog/us-strike-on-cuba-5ws",
       );
+      expect(file).toContain(
+        "https://www.dadledger.com/blog/mkbhd-cybercab-see-the-future",
+      );
       expect(file).toContain("https://www.dadledger.com/episodes/pV_wdU7o1FU");
       expect(file).toContain("https://www.dadledger.com/episodes/N0iNvHJa10U");
       expect(file).toContain("https://www.dadledger.com/episodes/e9bYNmHOjzQ");
       expect(file).toContain("https://www.dadledger.com/episodes/boU_vijyLLg");
       expect(file).toContain("https://www.dadledger.com/episodes/-UKjPJjOPrQ");
       expect(file).toContain("https://www.dadledger.com/episodes/4V4CFtoBgZU");
+      expect(file).toContain("https://www.dadledger.com/episodes/bddvoJ-Thk8");
       expect(file).not.toContain("SITE BUILDER NOTE");
       expect(file).not.toContain("EPISODE-DETAILS");
     }
@@ -284,5 +297,85 @@ describe("SEO and AEO helpers", () => {
     expect(related.some((item) => item.href === `/episodes/${video.id}`)).toBe(
       false,
     );
+  });
+
+  it("publishes the Ep34 companion essay, episode wiring, FAQ JSON-LD, and sitemap URLs", async () => {
+    const post = getPost("mkbhd-cybercab-see-the-future");
+    expect(post).toBeTruthy();
+    expect(post?.title).toBe(
+      "MKBHD's Cybercab and How a Dad Sees the Future: Four Signals to Watch and Five Ways to Prepare Your Family",
+    );
+    expect(post?.date).toBe("2026-12-29");
+    expect(post?.content).toContain('<LiteYouTube id="bddvoJ-Thk8"');
+    expect(post?.content).toContain("Education, not financial advice.");
+    expect(post?.content).not.toContain("SITE BUILDER NOTE");
+    expect(post?.content).not.toContain("EPISODE-DETAILS");
+    expect(post?.content).not.toContain("FAQ JSON-LD");
+
+    expect(companionPostByVideoId["bddvoJ-Thk8"]).toBe(
+      "mkbhd-cybercab-see-the-future",
+    );
+    expect(episodeDetails["bddvoJ-Thk8"]?.directAnswer).toContain(
+      "Marques Brownlee (MKBHD)",
+    );
+    expect(episodeDetails["bddvoJ-Thk8"]?.asOf).toBe("2026-12-29");
+
+    const faqs = blogPostFaqs["mkbhd-cybercab-see-the-future"];
+    expect(faqs).toHaveLength(5);
+    expect(episodeFaqs["bddvoJ-Thk8"]).toBe(faqs);
+    for (const faq of faqs ?? []) {
+      expect(post?.content).toContain(faq.question);
+      expect(post?.content).toContain(faq.answer);
+    }
+
+    const schema = faqPageSchema(faqs ?? []);
+    expect(schema["@type"]).toBe("FAQPage");
+    expect(schema.mainEntity).toEqual(
+      (faqs ?? []).map((faq) => ({
+        "@type": "Question",
+        name: faq.question,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: faq.answer,
+        },
+      })),
+    );
+
+    const blogPage = readFileSync(
+      path.join(process.cwd(), "src/app/blog/[slug]/page.tsx"),
+      "utf8",
+    );
+    const episodePage = readFileSync(
+      path.join(process.cwd(), "src/app/episodes/[slug]/page.tsx"),
+      "utf8",
+    );
+    expect(blogPage).toContain("<JsonLd data={faqPageSchema(faqs)} />");
+    expect(episodePage).toContain("<JsonLd data={faqPageSchema(faqs)} />");
+    const jsonLd = readFileSync(
+      path.join(process.cwd(), "src/components/json-ld.tsx"),
+      "utf8",
+    );
+    expect(jsonLd).toContain('type="application/ld+json"');
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        throw new Error("Network error");
+      }),
+    );
+    const entries = await sitemap();
+    expect(
+      entries.some(
+        (entry) =>
+          entry.url ===
+          "https://www.dadledger.com/blog/mkbhd-cybercab-see-the-future",
+      ),
+    ).toBe(true);
+    expect(
+      entries.some(
+        (entry) =>
+          entry.url === "https://www.dadledger.com/episodes/bddvoJ-Thk8",
+      ),
+    ).toBe(true);
   });
 });
