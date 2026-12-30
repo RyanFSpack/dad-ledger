@@ -39,7 +39,7 @@ describe("youtubeArchive catalog", () => {
     expect(youtubeArchive.filter((v) => v.is_short)).toHaveLength(89);
 
     const ep20 = youtubeArchive.find((entry) => entry.id === "qTmoYc8J_00");
-    expect(ep20).toEqual({
+    expect(ep20).toMatchObject({
       id: "qTmoYc8J_00",
       title: "Dads: Claim This Before Elon's SpaceX Shares Drop",
       published_at: "2026-12-17T15:37:00Z",
@@ -47,83 +47,88 @@ describe("youtubeArchive catalog", () => {
       is_short: false,
     });
 
-    expect(youtubeArchive.find((entry) => entry.id === "-UKjPJjOPrQ")).toEqual({
+    expect(youtubeArchive.find((entry) => entry.id === "-UKjPJjOPrQ")).toMatchObject({
       id: "-UKjPJjOPrQ",
       title: "The 1929 Mistake That Still Destroys Families Today",
       published_at: "2026-12-29T15:00:00Z",
       duration_seconds: 532,
       is_short: false,
     });
-    expect(youtubeArchive.find((entry) => entry.id === "4V4CFtoBgZU")).toEqual({
+    expect(youtubeArchive.find((entry) => entry.id === "4V4CFtoBgZU")).toMatchObject({
       id: "4V4CFtoBgZU",
       title: "U.S. Strike on Cuba: The 5Ws Every Family Should Know",
       published_at: "2026-12-28T00:00:00Z",
       duration_seconds: 447,
       is_short: false,
     });
-    expect(youtubeArchive.find((entry) => entry.id === "boU_vijyLLg")).toEqual({
+    expect(youtubeArchive.find((entry) => entry.id === "boU_vijyLLg")).toMatchObject({
       id: "boU_vijyLLg",
       title: "The $100,000 Silent Tax Most Dads Pay Without Knowing",
       published_at: "2026-12-26T15:00:00Z",
       duration_seconds: 561,
       is_short: false,
     });
-    expect(youtubeArchive.find((entry) => entry.id === "e9bYNmHOjzQ")).toEqual({
+    expect(youtubeArchive.find((entry) => entry.id === "e9bYNmHOjzQ")).toMatchObject({
       id: "e9bYNmHOjzQ",
       title: "Could a Cybercab Fleet Replace a Dad's Paycheck?",
       published_at: "2026-12-26T00:00:00Z",
       duration_seconds: 566,
       is_short: false,
     });
-    expect(youtubeArchive.find((entry) => entry.id === "pV_wdU7o1FU")).toEqual({
+    expect(youtubeArchive.find((entry) => entry.id === "pV_wdU7o1FU")).toMatchObject({
       id: "pV_wdU7o1FU",
       title: "Your Kid Owns SpaceX: Raise an Owner, Not a Consumer",
       published_at: "2026-12-23T15:00:00Z",
       duration_seconds: 791,
       is_short: false,
     });
-    expect(youtubeArchive.find((entry) => entry.id === "N0iNvHJa10U")).toEqual({
+    expect(youtubeArchive.find((entry) => entry.id === "N0iNvHJa10U")).toMatchObject({
       id: "N0iNvHJa10U",
       title: "What Do You Really Own When You Own Tesla?",
       published_at: "2026-12-23T00:00:00Z",
       duration_seconds: 579,
       is_short: false,
     });
-    expect(youtubeArchive.find((entry) => entry.id === "lI5PNVuKODM")).toEqual({
+    expect(youtubeArchive.find((entry) => entry.id === "lI5PNVuKODM")).toMatchObject({
       id: "lI5PNVuKODM",
       title: "SpaceX's Ship Came Home: What Full Reuse Means for Kids",
       published_at: "2026-12-22T20:15:25Z",
       duration_seconds: 277,
       is_short: false,
     });
-    expect(youtubeArchive.find((entry) => entry.id === "0l-u4Hmyudk")).toEqual({
+    expect(youtubeArchive.find((entry) => entry.id === "0l-u4Hmyudk")).toMatchObject({
       id: "0l-u4Hmyudk",
       title: "If SpaceX Hit 100x World GDP, What Are 2 Shares Worth?",
       published_at: "2026-12-22T14:16:11Z",
       duration_seconds: 568,
       is_short: false,
     });
-    expect(youtubeArchive.find((entry) => entry.id === "cKBjxCr8Rgc")).toEqual({
+    expect(youtubeArchive.find((entry) => entry.id === "cKBjxCr8Rgc")).toMatchObject({
       id: "cKBjxCr8Rgc",
       title: "Why SpaceX's Booster Catch Changes Your Kids' Future",
       published_at: "2026-12-22T00:24:38Z",
       duration_seconds: 289,
       is_short: false,
     });
-    expect(youtubeArchive.find((entry) => entry.id === "dJJXRErJwEc")).toEqual({
+    expect(youtubeArchive.find((entry) => entry.id === "dJJXRErJwEc")).toMatchObject({
       id: "dJJXRErJwEc",
       title: "Your Kid Owns SpaceX Now: What 2 Shares Could Become",
       published_at: "2026-12-21T19:46:15Z",
       duration_seconds: 483,
       is_short: false,
     });
-    expect(youtubeArchive.find((entry) => entry.id === "LOO2gwvVM_E")).toEqual({
+    expect(youtubeArchive.find((entry) => entry.id === "LOO2gwvVM_E")).toMatchObject({
       id: "LOO2gwvVM_E",
       title: "SpaceX's Double Catch: The Flywheel Changing Everything",
       published_at: "2026-12-21T04:02:54Z",
       duration_seconds: 600,
       is_short: false,
     });
+
+    expect(youtubeArchive.every((entry) => Boolean(entry.description?.trim()))).toBe(
+      true,
+    );
+    expect(youtubeArchive.some((entry) => entry.id === "7tVZNc5T0IY")).toBe(false);
 
     const ids = new Set(youtubeArchive.map((v) => v.id));
     for (const requiredId of [
@@ -260,5 +265,25 @@ describe("getAllYouTubeVideos with mocked RSS fetch", () => {
     expect(videos).toHaveLength(youtubeArchive.length);
     expect(videos[0]?.id).toBe("-UKjPJjOPrQ");
     expect(videos[videos.length - 1]?.id).toBe("SvZRy_vgaVQ");
+    expect(videos.some((video) => video.id === "7tVZNc5T0IY")).toBe(false);
+  });
+
+  it("drops unavailable RSS ids from the merged catalog", async () => {
+    const atomXml = buildAtomFeed([
+      {
+        id: "7tVZNc5T0IY",
+        title: "Waiting for Mortgage Rates to Drop? Why That Can Backfire #Shorts",
+        published: "2026-12-17T17:00:34Z",
+      },
+    ]);
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(atomXml, { status: 200 })),
+    );
+
+    const videos = await getAllYouTubeVideos();
+    expect(videos.some((video) => video.id === "7tVZNc5T0IY")).toBe(false);
+    expect(videos).toHaveLength(youtubeArchive.length);
   });
 });

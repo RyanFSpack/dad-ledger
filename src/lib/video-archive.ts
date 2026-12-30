@@ -8,14 +8,22 @@ export type ArchiveCatalogEntry = {
   published_at: string;
   duration_seconds: number;
   is_short: boolean;
+  description?: string;
 };
 
 export type ArchivedYouTubeVideo = YouTubeVideo & {
   isShort: boolean;
   durationSeconds?: number;
+  description?: string;
 };
 
+export const UNAVAILABLE_EPISODE_IDS = ["7tVZNc5T0IY"] as const;
+
 export const youtubeArchive: ArchiveCatalogEntry[] = archiveData;
+
+export function isUnavailableEpisodeId(id: string): boolean {
+  return (UNAVAILABLE_EPISODE_IDS as readonly string[]).includes(id);
+}
 
 export function isShortTitle(title: string): boolean {
   return /#short/i.test(title);
@@ -30,6 +38,9 @@ function archiveEntryToVideo(entry: ArchiveCatalogEntry): ArchivedYouTubeVideo {
     thumbnailUrl: `https://i.ytimg.com/vi/${entry.id}/hqdefault.jpg`,
     isShort: entry.is_short,
     durationSeconds: entry.duration_seconds,
+    ...(entry.description?.trim()
+      ? { description: entry.description.trim() }
+      : {}),
   };
 }
 
@@ -40,10 +51,16 @@ export function mergeYouTubeArchive(
   const byId = new Map<string, ArchivedYouTubeVideo>();
 
   for (const entry of archive) {
+    if (isUnavailableEpisodeId(entry.id)) {
+      continue;
+    }
     byId.set(entry.id, archiveEntryToVideo(entry));
   }
 
   for (const rss of rssVideos) {
+    if (isUnavailableEpisodeId(rss.id)) {
+      continue;
+    }
     const existing = byId.get(rss.id);
     if (existing) {
       byId.set(rss.id, {
@@ -53,6 +70,7 @@ export function mergeYouTubeArchive(
         url: rss.url || existing.url,
         thumbnailUrl: rss.thumbnailUrl || existing.thumbnailUrl,
         durationSeconds: existing.durationSeconds,
+        description: existing.description,
       });
     } else {
       byId.set(rss.id, {

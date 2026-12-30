@@ -182,6 +182,6 @@ The first private Cybercab is real. The fleet business is still a maybe, and the
 
 ---
 
-**Keep your own household ledger tight.** If you're looking for leaks in your monthly bills and rates, try our free [Rate & Bill Check](https://www.dadledger.com/rate-audit). And for the gear side of being your family's backup plan, [Dad Kit Check](https://dadkitcheck.com) has you covered.
+**Keep your own household ledger tight.** If you're looking for leaks in your monthly bills and rates, try our free [Rate & Bill Check](https://www.dadledger.com/rate-audit).
 
 *Education, not financial advice. This page is general information for families, not financial, investment, tax or business advice. The Bank of Dad is closed. Go hug your kids.*

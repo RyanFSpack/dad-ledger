@@ -38,6 +38,8 @@ import {
   HOME_SAVINGS_CARD_TITLE,
   HOME_SECONDARY_CTA,
   HOME_SERIES_FEATURE,
+  HOME_START_HERE_LABEL,
+  HOME_START_HERE_LINKS,
   HOME_TITLE,
   HOME_WATCH_EPISODE,
   HOME_WHY_STORY,
@@ -170,6 +172,23 @@ export default async function HomePage() {
               />
             )}
           </div>
+        </div>
+      </section>
+
+      <section className="home-start-here home-cream" aria-labelledby="start-here-heading">
+        <div className="home-wrap">
+          <p id="start-here-heading" className="home-kicker">
+            {HOME_START_HERE_LABEL}
+          </p>
+          <ul className="home-start-here-links">
+            {HOME_START_HERE_LINKS.map((item) => (
+              <li key={item.href}>
+                <Link className="home-text-link font-semibold" href={item.href}>
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
@@ -439,16 +458,6 @@ export default async function HomePage() {
             <Link className="home-text-link font-semibold" href="/rate-audit">
               {HOME_AUDIT_FOOTER_LINK}
             </Link>
-            . Dad Kit Check: household gear and checklists live at{" "}
-            <a
-              className="home-text-link font-semibold"
-              href={site.dadKitCheckUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              dadkitcheck.com
-              <span className="sr-only"> (opens in a new tab)</span>
-            </a>
             . {HOME_DISCLOSURE}
           </p>
         </div>

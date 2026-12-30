@@ -1,6 +1,6 @@
 ---
-title: "SpaceX Shares for Kids: What Changed on December 16, 2026, and How to Claim a Trump Account"
-description: "SpaceX shares for kids moved up: the Dec 16, 2026 lock-up waiver, how to claim a Trump Account, QR gifting, and what 2 shares could be worth."
+title: "SpaceX Shares for Kids: Who Qualifies and How to Claim"
+description: "Kids born by December 31, 2026 may qualify for 2 SpaceX shares if their Trump Account is claimed by December 2028. Here's how to claim and what changed December 16."
 date: "2026-12-17"
 ---
 
@@ -168,6 +168,6 @@ For the original breakdown, see our earlier episode, [Free SpaceX Shares for Kid
 
 ---
 
-**Keep your own household ledger tight.** If you're looking for leaks in your monthly bills and rates, try our free [Rate & Bill Check](https://www.dadledger.com/rate-audit). And for the gear side of being your family's backup plan, [Dad Kit Check](https://dadkitcheck.com) has you covered.
+**Keep your own household ledger tight.** If you're looking for leaks in your monthly bills and rates, try our free [Rate & Bill Check](https://www.dadledger.com/rate-audit).
 
 *Educational only. This page is general information for families, not financial, investment or tax advice. The valuation ladder and compounding examples are hypothetical illustrations, not predictions or promises. The Bank of Dad is closed. Go hug your kids.*

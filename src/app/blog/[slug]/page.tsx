@@ -6,7 +6,9 @@ import { Breadcrumbs } from "@/components/breadcrumbs";
 import { FaqSection } from "@/components/faq-section";
 import { JsonLd } from "@/components/json-ld";
 import { LiteYouTube } from "@/components/lite-youtube";
+import { SpacexSeriesLinks } from "@/components/spacex-series-links";
 import { companionVideoByPostSlug } from "@/data/companions";
+import { isSpacexSeriesPost } from "@/data/spacex-series-links";
 import { blogPostFaqs } from "@/data/page-faqs";
 import { getPost, getPosts } from "@/lib/blog";
 import { formatPublishedDate } from "@/lib/format";
@@ -124,6 +126,9 @@ export default async function BlogPostPage({
           </p>
         ) : null}
       </header>
+      {isSpacexSeriesPost(post.slug) ? (
+        <SpacexSeriesLinks currentPath={`/blog/${post.slug}`} />
+      ) : null}
       <div className="prose mt-8 text-lg leading-relaxed">
         <MDXRemote
           source={post.content}

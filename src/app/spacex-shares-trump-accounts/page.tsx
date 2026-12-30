@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { JsonLd } from "@/components/json-ld";
+import { SpacexSeriesLinks } from "@/components/spacex-series-links";
 import {
   SPACEX_DIRECT_ANSWER,
   SPACEX_FAQS,
@@ -61,6 +62,8 @@ export default function SpacexTrumpAccountsPage() {
           As of <time dateTime="2026-12-22">December 22, 2026</time>
         </p>
       </header>
+
+      <SpacexSeriesLinks currentPath={SPACEX_TRUMP_ACCOUNTS_PATH} />
 
       <section className="note mt-8 max-w-2xl rounded-r-xl">
         <h2 className="kicker">Direct answer</h2>

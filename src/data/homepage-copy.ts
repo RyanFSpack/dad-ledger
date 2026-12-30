@@ -22,6 +22,23 @@ export const HOME_WATCH_EPISODE = "Watch episode →";
 
 export const HOME_COMPANION_ESSAY = "Read the companion essay";
 
+export const HOME_START_HERE_LABEL = "Start here";
+
+export const HOME_START_HERE_LINKS = [
+  {
+    href: "/blog/your-kid-owns-spacex-now-2-shares",
+    label: "How Much Are 2 Shares of SpaceX Worth? Kids' Rules & Math",
+  },
+  {
+    href: "/blog/spacex-100x-world-gdp-compounding",
+    label: "If SpaceX Hit 100x World GDP: What 2 Shares Could Become",
+  },
+  {
+    href: "/blog/spacex-shares-trump-accounts-app",
+    label: "SpaceX Shares for Kids: Who Qualifies and How to Claim",
+  },
+] as const;
+
 export const HOME_FIND_H2 = "What you'll find here";
 
 export const HOME_DOORS = [
@@ -121,8 +138,5 @@ export const HOME_IN_SHORT_TAKEAWAYS = [
 export const HOME_FAQ_H2 = "Questions dads ask";
 
 export const HOME_AUDIT_FOOTER_LINK = "Free Rate & Bill Audit";
-
-export const HOME_DAD_KIT_LINE =
-  "Dad Kit Check: household gear and checklists live at dadkitcheck.com.";
 
 export const HOME_DISCLOSURE = "Education, not financial advice.";

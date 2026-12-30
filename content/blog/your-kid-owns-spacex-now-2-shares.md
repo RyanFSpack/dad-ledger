@@ -1,6 +1,6 @@
 ---
-title: "Your Kid Owns SpaceX Now: The 3 Rules for 2 SpaceX Shares and the Honest Compounding Math"
-description: "SpaceX shares for kids: who qualifies, the holding rule, the tax catch, and what 2 shares worth $308 plus a small monthly habit could grow to. Illustrative math."
+title: "How Much Are 2 Shares of SpaceX Worth? Kids' Rules & Math"
+description: "How much is 2 shares of SpaceX worth? On December 21, 2026, certificates showed 2 shares valued at $308.00. Holding rule, tax catch, and compounding math."
 date: "2026-12-21"
 ---
 
@@ -121,6 +121,6 @@ And if grandparents want to help, the app has a share link they can use to contr
 
 ---
 
-**Keep your own household ledger tight.** If you're looking for leaks in your monthly bills and rates, try our free [Rate & Bill Check](https://www.dadledger.com/rate-audit). And for the gear side of being your family's backup plan, [Dad Kit Check](https://dadkitcheck.com) has you covered.
+**Keep your own household ledger tight.** If you're looking for leaks in your monthly bills and rates, try our free [Rate & Bill Check](https://www.dadledger.com/rate-audit).
 
 *Educational only. This page is general information for families, not financial, investment or tax advice. The compounding examples are hypothetical illustrations, not predictions or promises. The Bank of Dad is closed. Go hug your kids.*

@@ -2,7 +2,6 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
-  HOME_DAD_KIT_LINE,
   HOME_DISCLOSURE,
   HOME_DOORS,
   HOME_ENTITY_SUMMARY,
@@ -17,6 +16,8 @@ import {
   HOME_PRIMARY_CTA,
   HOME_SECONDARY_CTA,
   HOME_SERIES_FEATURE,
+  HOME_START_HERE_LABEL,
+  HOME_START_HERE_LINKS,
   HOME_WHY_STORY,
 } from "@/data/homepage-copy";
 import { homeFaqs } from "@/data/page-faqs";
@@ -79,8 +80,23 @@ describe("simplified homepage", () => {
       "Cybercab Fleet Math",
       "The $100,000 Silent Tax",
     ]);
-    expect(HOME_DAD_KIT_LINE).toContain("dadkitcheck.com");
     expect(HOME_DISCLOSURE).toBe("Education, not financial advice.");
+    expect(HOME_START_HERE_LABEL).toBe("Start here");
+    expect(HOME_START_HERE_LINKS.map((item) => item.href)).toEqual([
+      "/blog/your-kid-owns-spacex-now-2-shares",
+      "/blog/spacex-100x-world-gdp-compounding",
+      "/blog/spacex-shares-trump-accounts-app",
+    ]);
+    expect(HOME_START_HERE_LINKS.map((item) => item.label)).toEqual([
+      "How Much Are 2 Shares of SpaceX Worth? Kids' Rules & Math",
+      "If SpaceX Hit 100x World GDP: What 2 Shares Could Become",
+      "SpaceX Shares for Kids: Who Qualifies and How to Claim",
+    ]);
+    expect(
+      HOME_START_HERE_LINKS.some((item) =>
+        item.label.toLowerCase().includes("deadline"),
+      ),
+    ).toBe(false);
   });
 
   it("reads the compounding clock default balance from snapshotClock", () => {
@@ -124,6 +140,8 @@ describe("simplified homepage", () => {
     expect(page).toContain("<details");
     expect(page).toContain("<summary>");
     expect(page).toContain("/rate-audit");
+    expect(page).toContain("HOME_START_HERE_LINKS");
+    expect(page).not.toContain("dadkitcheck.com");
     expect(page).not.toContain("FaqSection");
     expect(page).not.toContain("SignupForm");
     expect(page).not.toContain("HomeHouseholdLedger");

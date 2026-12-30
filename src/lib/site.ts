@@ -16,7 +16,6 @@ export const site = {
     "https://www.youtube.com/feeds/videos.xml?channel_id=UCg2-WgvQz3n6laeNgGa732g",
   podcastFeedUrl: "https://anchor.fm/s/106963c94/podcast/rss",
   spotifyUrl: "https://open.spotify.com/show/2ZAp5zuAneDUscecVumX1F",
-  dadKitCheckUrl: "https://dadkitcheck.com",
   canonicalOrigin: "https://www.dadledger.com",
   bio: "Ryan Fields-Spack has 27 years in EMS, fire, emergency, and crisis management, 13 of them as a paramedic. He is a former Aurora Fire Captain and ran the EMT Basic program at Community College of Aurora.",
 } as const;

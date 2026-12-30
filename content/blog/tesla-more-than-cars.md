@@ -171,7 +171,7 @@ Part 2 of the Tesla for Dads series, The Robotaxi and Optimus Bet, and Part 3, R
 
 ---
 
-**Keep your own household ledger tight.** If you're looking for leaks in your monthly bills and rates, try our free [Rate & Bill Check](https://www.dadledger.com/rate-audit). And for the gear side of being your family's backup plan, [Dad Kit Check](https://dadkitcheck.com) has you covered.
+**Keep your own household ledger tight.** If you're looking for leaks in your monthly bills and rates, try our free [Rate & Bill Check](https://www.dadledger.com/rate-audit).
 
 *Education, not financial advice. This page is general information for families, not financial, investment or tax advice. The Bank of Dad is closed. Go hug your kids.*
 
