@@ -27,15 +27,15 @@ export const HOME_START_HERE_LABEL = "Start here";
 export const HOME_START_HERE_LINKS = [
   {
     href: "/blog/your-kid-owns-spacex-now-2-shares",
-    label: "How Much Is 2 Shares of SpaceX Worth?",
+    label: "How Much Are 2 Shares of SpaceX Worth? Kids' Rules & Math",
   },
   {
     href: "/blog/spacex-100x-world-gdp-compounding",
-    label: "If SpaceX Hit 100x World GDP",
+    label: "If SpaceX Hit 100x World GDP: What 2 Shares Could Become",
   },
   {
     href: "/blog/spacex-shares-trump-accounts-app",
-    label: "Deadline for SpaceX Trump Account",
+    label: "SpaceX Shares for Kids: Who Qualifies and How to Claim",
   },
 ] as const;
 

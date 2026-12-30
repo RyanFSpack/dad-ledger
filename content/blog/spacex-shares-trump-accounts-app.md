@@ -1,6 +1,6 @@
 ---
-title: "Deadline for SpaceX Trump Account Claims"
-description: "Deadline for SpaceX Trump Account shares: eligible kids born on or before December 31, 2026. How to claim, the December 16, 2026 change, and what to check."
+title: "SpaceX Shares for Kids: Who Qualifies and How to Claim"
+description: "Kids born by December 31, 2026 may qualify for 2 SpaceX shares if their Trump Account is claimed by December 2028. Here's how to claim and what changed December 16."
 date: "2026-12-17"
 ---
 

@@ -1,5 +1,5 @@
 ---
-title: "If SpaceX Hit 100x World GDP: Compounding"
+title: "If SpaceX Hit 100x World GDP: What 2 Shares Could Become"
 description: "If SpaceX hit 100x world GDP, 2 shares worth $308 would equal about $1,885,033 before dilution. A thought experiment, plus a 7% compounding habit for kids."
 date: "2026-12-22"
 ---

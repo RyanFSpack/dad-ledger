@@ -10,6 +10,7 @@ import {
   videoObjectDescription,
 } from "@/lib/episode-schema";
 import { relatedLinksForEpisode } from "@/lib/episode-related";
+import { clipMetaDescription } from "@/lib/metadata";
 import { iso8601Duration, personSchema, siteGraphSchema } from "@/lib/schema";
 import { site } from "@/lib/site";
 import { excerpt } from "@/lib/text";
@@ -138,27 +139,46 @@ describe("SEO and AEO helpers", () => {
   it("gives the three SpaceX posts distinct query-first titles and metas", () => {
     const twoShares = getPost("your-kid-owns-spacex-now-2-shares");
     const hundredX = getPost("spacex-100x-world-gdp-compounding");
-    const deadline = getPost("spacex-shares-trump-accounts-app");
+    const claimPost = getPost("spacex-shares-trump-accounts-app");
 
-    expect(twoShares?.title).toBe("How Much Is 2 Shares of SpaceX Worth? Rules");
-    expect(hundredX?.title).toBe("If SpaceX Hit 100x World GDP: Compounding");
-    expect(deadline?.title).toBe("Deadline for SpaceX Trump Account Claims");
+    expect(twoShares?.title).toBe(
+      "How Much Are 2 Shares of SpaceX Worth? Kids' Rules & Math",
+    );
+    expect(hundredX?.title).toBe(
+      "If SpaceX Hit 100x World GDP: What 2 Shares Could Become",
+    );
+    expect(claimPost?.title).toBe(
+      "SpaceX Shares for Kids: Who Qualifies and How to Claim",
+    );
 
-    const titles = [twoShares?.title, hundredX?.title, deadline?.title];
+    const titles = [twoShares?.title, hundredX?.title, claimPost?.title];
     expect(new Set(titles).size).toBe(3);
     expect(twoShares?.title.toLowerCase()).toContain(
-      "how much is 2 shares of spacex worth",
+      "how much are 2 shares of spacex worth",
     );
     expect(hundredX?.title.toLowerCase()).toContain(
       "if spacex hit 100x world gdp",
     );
-    expect(deadline?.title.toLowerCase()).toContain(
-      "deadline for spacex trump account",
+    expect(claimPost?.title.toLowerCase()).toContain(
+      "spacex shares for kids",
     );
 
-    for (const post of [twoShares, hundredX, deadline]) {
-      expect(post?.description.length).toBeGreaterThanOrEqual(150);
-      expect(post?.description.length).toBeLessThanOrEqual(160);
+    expect(twoShares?.description).toBe(
+      "How much is 2 shares of SpaceX worth? On December 21, 2026, certificates showed 2 shares valued at $308.00. Holding rule, tax catch, and compounding math.",
+    );
+    expect(hundredX?.description).toBe(
+      "If SpaceX hit 100x world GDP, 2 shares worth $308 would equal about $1,885,033 before dilution. A thought experiment, plus a 7% compounding habit for kids.",
+    );
+    expect(claimPost?.description).toBe(
+      "Kids born by December 31, 2026 may qualify for 2 SpaceX shares if their Trump Account is claimed by December 2028. Here's how to claim and what changed December 16.",
+    );
+    expect(clipMetaDescription(claimPost?.description ?? "")).toBe(
+      claimPost?.description,
+    );
+
+    for (const post of [twoShares, hundredX, claimPost]) {
+      expect(post?.title.toLowerCase()).not.toContain("deadline");
+      expect(post?.description.toLowerCase()).not.toContain("deadline");
     }
   });
 

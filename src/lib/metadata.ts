@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { excerpt } from "@/lib/text";
 import { canonicalUrl } from "@/lib/site-url";
 
-export function clipMetaDescription(value: string, max = 155): string {
+export function clipMetaDescription(value: string, max = 164): string {
   const clipped = excerpt(value, max);
   return clipped.endsWith("…") ? clipped : clipped;
 }

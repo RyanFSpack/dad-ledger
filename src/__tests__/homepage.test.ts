@@ -87,6 +87,16 @@ describe("simplified homepage", () => {
       "/blog/spacex-100x-world-gdp-compounding",
       "/blog/spacex-shares-trump-accounts-app",
     ]);
+    expect(HOME_START_HERE_LINKS.map((item) => item.label)).toEqual([
+      "How Much Are 2 Shares of SpaceX Worth? Kids' Rules & Math",
+      "If SpaceX Hit 100x World GDP: What 2 Shares Could Become",
+      "SpaceX Shares for Kids: Who Qualifies and How to Claim",
+    ]);
+    expect(
+      HOME_START_HERE_LINKS.some((item) =>
+        item.label.toLowerCase().includes("deadline"),
+      ),
+    ).toBe(false);
   });
 
   it("reads the compounding clock default balance from snapshotClock", () => {

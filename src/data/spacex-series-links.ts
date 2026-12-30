@@ -6,15 +6,15 @@ export const SPACEX_SERIES_HUB = {
 export const SPACEX_SERIES_POSTS = [
   {
     href: "/blog/your-kid-owns-spacex-now-2-shares",
-    title: "How Much Is 2 Shares of SpaceX Worth? Rules",
+    title: "How Much Are 2 Shares of SpaceX Worth? Kids' Rules & Math",
   },
   {
     href: "/blog/spacex-100x-world-gdp-compounding",
-    title: "If SpaceX Hit 100x World GDP: Compounding",
+    title: "If SpaceX Hit 100x World GDP: What 2 Shares Could Become",
   },
   {
     href: "/blog/spacex-shares-trump-accounts-app",
-    title: "Deadline for SpaceX Trump Account Claims",
+    title: "SpaceX Shares for Kids: Who Qualifies and How to Claim",
   },
 ] as const;
 

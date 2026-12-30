@@ -1,5 +1,5 @@
 ---
-title: "How Much Is 2 Shares of SpaceX Worth? Rules"
+title: "How Much Are 2 Shares of SpaceX Worth? Kids' Rules & Math"
 description: "How much is 2 shares of SpaceX worth? On December 21, 2026, certificates showed 2 shares valued at $308.00. Holding rule, tax catch, and compounding math."
 date: "2026-12-21"
 ---
