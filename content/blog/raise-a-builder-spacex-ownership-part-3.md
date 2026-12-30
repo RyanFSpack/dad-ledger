@@ -195,7 +195,7 @@ Those habits compound too. And unlike a stock price, nobody can take that mindse
 
 ---
 
-**Keep your own household ledger tight.** If you're looking for leaks in your monthly bills and rates, try our free [Rate & Bill Check](https://www.dadledger.com/rate-audit). And for the gear side of being your family's backup plan, [Dad Kit Check](https://dadkitcheck.com) has you covered.
+**Keep your own household ledger tight.** If you're looking for leaks in your monthly bills and rates, try our free [Rate & Bill Check](https://www.dadledger.com/rate-audit).
 
 *Educational only. This page is general information for families, not financial, investment or tax advice. Follow all kit safety instructions and local rules for model rockets, and keep adults in charge of electricity, sharp blades, and pressure during home repairs. The Bank of Dad is closed. Go hug your kids.*
 

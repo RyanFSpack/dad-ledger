@@ -156,7 +156,7 @@ You don't have to fix everything at once. Find one leak, plug it, and let time d
 
 ---
 
-**Keep your own household ledger tight.** If you're looking for leaks in your monthly bills and rates, try our free [Rate & Bill Check](https://www.dadledger.com/rate-audit). And for the gear side of being your family's backup plan, [Dad Kit Check](https://dadkitcheck.com) has you covered.
+**Keep your own household ledger tight.** If you're looking for leaks in your monthly bills and rates, try our free [Rate & Bill Check](https://www.dadledger.com/rate-audit).
 
 *Educational only. This page is general information for families, not financial, investment or tax advice. All growth figures are illustrations using a flat 7% annual return, not forecasts. The Bank of Dad is closed. Go hug your kids.*
 

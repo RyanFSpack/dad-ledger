@@ -5,7 +5,6 @@ import { Breadcrumbs } from "@/components/breadcrumbs";
 import { FaqSection } from "@/components/faq-section";
 import { JsonLd } from "@/components/json-ld";
 import { LiteYouTube } from "@/components/lite-youtube";
-import { companionPostByVideoId } from "@/data/companions";
 import { episodeDetails } from "@/data/episode-details";
 import { episodeFaqs } from "@/data/page-faqs";
 import {
@@ -17,6 +16,8 @@ import {
   buildBreadcrumbSchema,
   buildVideoObjectSchema,
 } from "@/lib/episode-schema";
+import { getPosts } from "@/lib/blog";
+import { relatedLinksForEpisode } from "@/lib/episode-related";
 import { getAllYouTubeVideos } from "@/lib/video-archive";
 import { formatPublishedDate } from "@/lib/format";
 import { pageMeta } from "@/lib/metadata";
@@ -86,7 +87,7 @@ export default async function EpisodePage({
         .filter(Boolean)
     : undefined;
   const faqs = episodeFaqs[video.id] ?? [];
-  const companionSlug = companionPostByVideoId[video.id];
+  const related = relatedLinksForEpisode(video, videos, getPosts());
   const fallbackAnswer = video.publishedAt
     ? `${video.title} is a Dad Ledger episode hosted by ${site.host}, published ${formatPublishedDate(video.publishedAt)}. Watch the film on this page or on YouTube. The episode is educational and is not personal financial, tax, or legal advice.`
     : `${video.title} is a Dad Ledger episode hosted by ${site.host}. Watch the film on this page or on YouTube. The episode is educational and is not personal financial, tax, or legal advice.`;
@@ -254,28 +255,20 @@ export default async function EpisodePage({
 
       {faqs.length > 0 ? <FaqSection faqs={faqs} /> : null}
 
-      <aside className="mt-12 rounded-2xl border border-line bg-white p-6">
-        <h2 className="text-xl font-semibold tracking-tight">Related on this site</h2>
-        <ul className="mt-4 space-y-2 text-sm">
-          {companionSlug ? (
-            <li>
-              <Link className="text-link font-semibold" href={`/blog/${companionSlug}`}>
-                Read the companion essay
-              </Link>
-            </li>
-          ) : null}
-          <li>
-            <Link className="text-link font-semibold" href="/episodes">
-              All episodes
-            </Link>
-          </li>
-          <li>
-            <Link className="text-link font-semibold" href="/rate-audit">
-              Free Rate and Bill Audit
-            </Link>
-          </li>
-        </ul>
-      </aside>
+      {related.length > 0 ? (
+        <aside className="mt-12 rounded-2xl border border-line bg-white p-6">
+          <h2 className="text-xl font-semibold tracking-tight">Related</h2>
+          <ul className="mt-4 space-y-2 text-sm">
+            {related.map((item) => (
+              <li key={item.href}>
+                <Link className="text-link font-semibold" href={item.href}>
+                  {item.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      ) : null}
     </article>
   );
 }

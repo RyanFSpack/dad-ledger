@@ -1,18 +1,44 @@
 import type { EpisodeDetails } from "@/data/episode-details";
 import type { YouTubeVideo } from "@/lib/feeds";
 import { iso8601Duration, organizationId, personId } from "@/lib/schema";
+import { site } from "@/lib/site";
 import { canonicalUrl } from "@/lib/site-url";
+import { excerpt } from "@/lib/text";
 import type { ArchivedYouTubeVideo } from "@/lib/video-archive";
 
 export { serializeJsonLd } from "@/lib/schema";
+
+const VIDEO_OBJECT_DESCRIPTION_MAX = 500;
+
+export function titleBasedEpisodeDescription(title: string): string {
+  return `${title}. A Dad Ledger episode hosted by ${site.host}. Educational only, not financial advice.`;
+}
+
+export function videoObjectDescription(
+  video: YouTubeVideo | ArchivedYouTubeVideo,
+  details?: EpisodeDetails,
+): string {
+  const archiveDescription =
+    "description" in video ? video.description?.trim() : undefined;
+  if (archiveDescription) {
+    return excerpt(archiveDescription, VIDEO_OBJECT_DESCRIPTION_MAX);
+  }
+
+  const detailsDescription =
+    details?.description?.trim() || details?.directAnswer?.trim();
+  if (detailsDescription) {
+    return detailsDescription;
+  }
+
+  return titleBasedEpisodeDescription(video.title);
+}
 
 export function buildVideoObjectSchema(
   video: YouTubeVideo | ArchivedYouTubeVideo,
   details?: EpisodeDetails,
 ): Record<string, unknown> {
   const pageUrl = canonicalUrl(`/episodes/${video.id}`);
-  const description =
-    details?.description?.trim() || details?.directAnswer?.trim() || undefined;
+  const description = videoObjectDescription(video, details);
   const clips = details?.clips;
   const durationSeconds =
     "durationSeconds" in video ? video.durationSeconds : undefined;

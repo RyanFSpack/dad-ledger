@@ -68,4 +68,3 @@ The XML sitemap is at https://www.dadledger.com/sitemap.xml
 
 - [YouTube channel](https://www.youtube.com/@TheDadLedger): @TheDadLedger
 - [Spotify show](https://open.spotify.com/show/2ZAp5zuAneDUscecVumX1F): The Dad Ledger podcast
-- [Dad Kit Check](https://dadkitcheck.com): Separate household gear site linked from the home page.

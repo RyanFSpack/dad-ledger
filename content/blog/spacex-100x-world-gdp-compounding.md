@@ -1,6 +1,6 @@
 ---
-title: "If SpaceX Hit 100x World GDP, What Are 2 Shares Worth? The Moonshot, the Dilution Check, and the Compounding Habit"
-description: "At 100x world GDP, 2 SpaceX shares worth $308 would equal about $1,885,033 before dilution. A best-case thought experiment, plus the grounded 7%, 10% and 15% compounding playbook for kids."
+title: "If SpaceX Hit 100x World GDP: Compounding"
+description: "If SpaceX hit 100x world GDP, 2 shares worth $308 would equal about $1,885,033 before dilution. A thought experiment, plus a 7% compounding habit for kids."
 date: "2026-12-22"
 ---
 
@@ -90,7 +90,7 @@ One detail matters here. Family contributions are cash, and that cash is investe
 
 *Illustrative math, not a prediction or financial advice.*
 
-Look at where the thirty-year number at $25 a month comes from. The family puts in about $9,308. Growth adds about $23,536. By then, most of the balance is growth, not deposits. That's compounding doing the heavy lifting.
+Look at where the thirty-year number at $25 a month comes from. The family puts in about $9,308. Growth adds about $23,536. By then, most of the balance is growth, not deposits. That's compounding doing the heavy lifting. See the [Compounding & Trump Account Clock](/tools/compounding-clock).
 
 It doesn't have to be monthly. If grandparents send $500 every birthday into the account, plus the two shares, that's about $18,041 in eighteen years at 7%.
 
@@ -154,6 +154,6 @@ And if $25 a month feels impossible right now, that's okay. Even a small birthda
 
 ---
 
-**Keep your own household ledger tight.** If cash is sitting at a low savings rate, run the [Savings Yield Gap Calculator](/tools/savings-yield-gap-calculator). If you're looking for leaks in your monthly bills and rates, try our free [Rate & Bill Check](https://www.dadledger.com/rate-audit). And for the gear side of being your family's backup plan, [Dad Kit Check](https://dadkitcheck.com) has you covered.
+**Keep your own household ledger tight.** If cash is sitting at a low savings rate, run the [Savings Yield Gap Calculator](/tools/savings-yield-gap-calculator). If you're looking for leaks in your monthly bills and rates, try our free [Rate & Bill Check](https://www.dadledger.com/rate-audit).
 
 *Educational only. This page is general information for families, not financial, investment or tax advice. All growth rates (7%, 10%, 15%) and moonshot scenarios are hypothetical examples, not predictions. The Bank of Dad is closed. Go hug your kids.*

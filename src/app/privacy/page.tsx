@@ -54,9 +54,8 @@ export default function PrivacyPage() {
         <p>
           Video titles and thumbnails come from YouTube. Watching a film happens
           on YouTube. Podcast audio is loaded from the show&apos;s podcast host
-          when you press play. Links to Spotify and{" "}
-          <a href={site.dadKitCheckUrl}>Dad Kit Check</a> leave this site. Those
-          sites have their own privacy practices.
+          when you press play. Links to Spotify leave this site. Spotify has its
+          own privacy practices.
         </p>
         <h2>Contact</h2>
         <p>
