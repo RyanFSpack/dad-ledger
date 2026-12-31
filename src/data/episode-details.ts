@@ -149,6 +149,92 @@ export const episodeDetails: Record<string, EpisodeDetails> = {
       },
     ],
   },
+  ABFYUYvoQWo: {
+    directAnswer:
+      "On Thursday, December 31, 2026, Tesla posted a video of Optimus Gen 3 robots playing soccer, carrying a couch, and sorting groceries, and said everything shown was autonomous, with no one remotely controlling the robots. Tesla began early production of Optimus in Fremont, California, in October 2026. As of December 31, 2026, Tesla has announced no sale price and no rental rate, and we found no Tesla spec sheet for Optimus Gen 3. Tesla's delivery timelines are projections, not promises.",
+    keyNumbers: [
+      {
+        label: "Tesla Optimus Gen 3 video",
+        value: "December 31, 2026",
+        note: "Tesla says everything shown is autonomous with no teleoperation; not independently verified",
+      },
+      {
+        label: "Early production announced",
+        value: "October 21, 2026",
+        note: "Fremont, California",
+      },
+      {
+        label: "Sale price or rental rate",
+        value: "Not announced",
+        note: "As of December 31, 2026; not available for sale",
+      },
+      {
+        label: "Official Optimus Gen 3 spec sheet",
+        value: "None found",
+        note: "As of December 31, 2026",
+      },
+      {
+        label: "Projected weekly production",
+        value: "20,000 robots a week",
+        note: "Projection, not a promise; Elon Musk on October 21, 2026, for the end of 2027",
+      },
+      {
+        label: "Projected scale",
+        value: "Roughly Q4 2027",
+        note: "Projection, not a promise; Elon Musk in early December 2026",
+      },
+      {
+        label: "Projected deliveries outside Tesla",
+        value: "Around the end of 2027",
+        note: "Projection, not a promise; no firm schedule confirmed",
+      },
+    ],
+    asOf: "2026-12-31",
+    sources: [
+      {
+        label:
+          "Tesla on X, December 31, 2026, Optimus Gen 3 post and demonstration video",
+        url: "https://x.com/Tesla/status/2138675713834365309",
+      },
+      {
+        label: "Forbes, December 31, 2026, Tesla shows Optimus Gen 3",
+        url: "https://www.forbes.com/sites/johnkoetsier/2026/12/31/tesla-finally-shows-optimus-gen-3-soccer-sofas-and-sorting-groceries/",
+      },
+      {
+        label:
+          "Teslarati, December 31, 2026, report on the Optimus Gen 3 demonstration",
+        url: "https://www.teslarati.com/tesla-optimus-gen-3-autonomous/",
+      },
+      {
+        label:
+          "TechCrunch, October 21, 2026, Tesla starts Optimus robot production in California",
+        url: "https://techcrunch.com/2026/10/21/tesla-stars-optimus-robot-production-in-california-as-profit-falls-43/",
+      },
+      {
+        label: "Not a Tesla App, December 4, 2026, Tesla shareholder meeting recap",
+        url: "https://www.notateslaapp.com/news/5131/2026-tesla-shareholder-meeting-recap-optimus-fsd-cybercab-more",
+      },
+      {
+        label: "Not a Tesla App, October 22, 2026, Tesla begins Optimus production",
+        url: "https://www.notateslaapp.com/news/4866/tesla-officially-begins-optimus-robot-production",
+      },
+      {
+        label:
+          "Volts & Bots, Musk remarks at the Baron Investment Conference, November 6, 2026",
+        url: "https://voltsandbots.com/optimus/tesla-optimus-production-fremont-deliveries-2027",
+      },
+      {
+        label:
+          "Ashok Elluswamy on X, December 31, 2026, Optimus 3 and planned deployments",
+        url: "https://x.com/aelluswamy/status/2138713381699715213",
+      },
+      {
+        label:
+          "The Dad Ledger, Episode 36, December 31, 2026, four signals and five family preparation steps",
+        url: "https://youtu.be/ABFYUYvoQWo",
+      },
+    ],
+  },
   "4V4CFtoBgZU": {
     directAnswer:
       "Early Monday, December 28, 2026, the United States struck Cuba, an island about 90 miles from Florida. Both governments confirm the strike. President Trump called it a precision strike on a military facility and naval shipyard in the Port of Havana that he said was tied to Cuba's drone and missile program. Cuba's President Miguel Díaz-Canel called it limited but completely unjustified, said one person was injured, and denied that Cuba has offensive weapons aimed at the U.S. Cuba later cut diplomatic relations with the United States. In early Monday trading, oil briefly spiked and then stabilized, and AAA's national average for regular gas was slightly lower than on Sunday, December 27, 2026. This is a developing story; facts as of the morning of Monday, December 28, 2026 (Mountain Time). Education, not financial advice.",
