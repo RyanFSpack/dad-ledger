@@ -10,6 +10,7 @@ export type BlogPost = {
   title: string;
   description: string;
   date: string;
+  youtubeId?: string;
   content: string;
 };
 
@@ -63,11 +64,14 @@ function readPostFile(fileName: string): BlogPost | null {
   const title = data.title || titleFromSlug(slug);
   const description = data.description || excerpt(plainText(body), 160);
 
+  const youtubeId = data.youtubeId?.trim();
+
   return {
     slug,
     title,
     description,
     date: data.date || "",
+    ...(youtubeId ? { youtubeId } : {}),
     content: body,
   };
 }
