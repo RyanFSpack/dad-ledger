@@ -286,9 +286,37 @@ export const blogPostFaqs: Record<string, FaqItem[]> = {
         "Learn how these systems work, encourage your kids' curiosity about robotics and software, keep building skills that travel well in your career, don't rush a vehicle purchase, and check in monthly with a few reliable sources, including the regulators themselves.",
     },
   ],
+  "optimus-gen-3": [
+    {
+      question: "Is Optimus Gen 3 autonomous?",
+      answer:
+        'Tesla says so. In its December 31, 2026, post, Tesla wrote, "Everything you see is autonomous & no teleop, running fully based on the cameras & the AI compute on the bot itself." That claim has not been independently verified.',
+    },
+    {
+      question: "How much does Optimus Gen 3 cost, and can families buy one?",
+      answer:
+        "As of December 31, 2026, Tesla has announced no sale price and no rental rate for Optimus. The fine print in Tesla's December 31, 2026, video says the product is not currently available for sale.",
+    },
+    {
+      question: "What are the official specifications of Optimus Gen 3?",
+      answer:
+        "As of December 31, 2026, we found no Tesla spec sheet for Optimus Gen 3 giving an official height, weight, payload, runtime, or walking speed. Tesla's Ashok Elluswamy said Optimus 3 has many more degrees of freedom in the torso and hands, without giving a number.",
+    },
+    {
+      question: "When will Tesla deliver Optimus to customers?",
+      answer:
+        "Tesla's projection, not a promise, is that deliveries to companies outside Tesla start around the end of 2027. Tesla has not confirmed a firm schedule. Ashok Elluswamy said Tesla plans to start with heavy work in manufacturing, construction, and mining before moving into people's homes.",
+    },
+    {
+      question: "How can a family prepare for humanoid robots?",
+      answer:
+        "Learn how these machines work, encourage your kids' curiosity about robotics and coding, keep building skills that travel well in your career, don't plan your budget around a robot you can't buy, and check reliable sources monthly.",
+    },
+  ],
 };
 
 export const episodeFaqs: Record<string, FaqItem[]> = {
+  ABFYUYvoQWo: blogPostFaqs["optimus-gen-3"],
   dJJXRErJwEc: blogPostFaqs["your-kid-owns-spacex-now-2-shares"],
   "0l-u4Hmyudk": blogPostFaqs["spacex-100x-world-gdp-compounding"],
   qTmoYc8J_00: blogPostFaqs["spacex-shares-trump-accounts-app"],
