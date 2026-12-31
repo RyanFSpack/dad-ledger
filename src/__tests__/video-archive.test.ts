@@ -33,10 +33,22 @@ afterEach(() => {
 });
 
 describe("youtubeArchive catalog", () => {
-  it("contains all 126 videos (37 long-form, 89 shorts) and required Ep19–Ep34 IDs", () => {
-    expect(youtubeArchive).toHaveLength(126);
-    expect(youtubeArchive.filter((v) => !v.is_short)).toHaveLength(37);
+  it("contains all 127 videos (38 long-form, 89 shorts) and required Ep19–Ep35 IDs", () => {
+    expect(youtubeArchive).toHaveLength(127);
+    expect(youtubeArchive.filter((v) => !v.is_short)).toHaveLength(38);
     expect(youtubeArchive.filter((v) => v.is_short)).toHaveLength(89);
+
+    expect(youtubeArchive.find((entry) => entry.id === "F_G7bxlDMbA")).toMatchObject({
+      id: "F_G7bxlDMbA",
+      title: "January 4: 2,000+ Banks Unlock a New Way to Move Money",
+      published_at: "2027-01-02T15:00:00Z",
+      duration_seconds: 579,
+      is_short: false,
+    });
+    expect(
+      youtubeArchive.find((entry) => entry.id === "F_G7bxlDMbA")?.description?.trim() ??
+        "",
+    ).toBe("");
 
     expect(youtubeArchive.find((entry) => entry.id === "bddvoJ-Thk8")).toMatchObject({
       id: "bddvoJ-Thk8",
@@ -133,13 +145,16 @@ describe("youtubeArchive catalog", () => {
       is_short: false,
     });
 
-    expect(youtubeArchive.every((entry) => Boolean(entry.description?.trim()))).toBe(
-      true,
-    );
+    expect(
+      youtubeArchive
+        .filter((entry) => entry.id !== "F_G7bxlDMbA")
+        .every((entry) => Boolean(entry.description?.trim())),
+    ).toBe(true);
     expect(youtubeArchive.some((entry) => entry.id === "7tVZNc5T0IY")).toBe(false);
 
     const ids = new Set(youtubeArchive.map((v) => v.id));
     for (const requiredId of [
+      "F_G7bxlDMbA",
       "bddvoJ-Thk8",
       "4V4CFtoBgZU",
       "-UKjPJjOPrQ",
@@ -232,7 +247,11 @@ describe("mergeYouTubeArchive", () => {
     const newShort = merged.find((v) => v.id === "newShort999");
     expect(newLong?.isShort).toBe(false);
     expect(newShort?.isShort).toBe(true);
-    expect(merged[0]?.id).toBe("newLongEp999");
+    expect(merged[0]?.publishedAt).toBe(
+      [...merged]
+        .map((video) => video.publishedAt)
+        .sort((a, b) => Date.parse(b) - Date.parse(a))[0],
+    );
   });
 });
 
@@ -258,8 +277,15 @@ describe("getAllYouTubeVideos with mocked RSS fetch", () => {
 
     const videos = await getAllYouTubeVideos();
     expect(videos).toHaveLength(youtubeArchive.length + 1);
-    expect(videos[0]?.id).toBe("rssOnly1234");
-    expect(videos[0]?.isShort).toBe(true);
+    expect(videos.some((video) => video.id === "rssOnly1234")).toBe(true);
+    expect(videos.find((video) => video.id === "rssOnly1234")?.isShort).toBe(
+      true,
+    );
+    expect(videos[0]?.publishedAt).toBe(
+      [...videos]
+        .map((video) => video.publishedAt)
+        .sort((a, b) => Date.parse(b) - Date.parse(a))[0],
+    );
   });
 
   it("returns the full archive when RSS fetch fails", async () => {
@@ -272,10 +298,11 @@ describe("getAllYouTubeVideos with mocked RSS fetch", () => {
 
     const videos = await getAllYouTubeVideos();
     expect(videos).toHaveLength(youtubeArchive.length);
-    expect(videos[0]?.id).toBe("bddvoJ-Thk8");
+    expect(videos[0]?.id).toBe("F_G7bxlDMbA");
     expect(videos[videos.length - 1]?.id).toBe("SvZRy_vgaVQ");
     expect(videos.some((video) => video.id === "7tVZNc5T0IY")).toBe(false);
     expect(videos.some((video) => video.id === "bddvoJ-Thk8")).toBe(true);
+    expect(videos.some((video) => video.id === "F_G7bxlDMbA")).toBe(true);
   });
 
   it("drops unavailable RSS ids from the merged catalog", async () => {

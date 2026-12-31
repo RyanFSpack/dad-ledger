@@ -259,6 +259,33 @@ export const blogPostFaqs: Record<string, FaqItem[]> = {
         "The three rules that survived, as Dad Ledger principles, are: keep a cash buffer, avoid high-interest leverage, and own steadily. Past market history is not a prediction; not financial advice.",
     },
   ],
+  "fednow-january-4-2027": [
+    {
+      question: "What is FedNow?",
+      answer:
+        "FedNow is the Federal Reserve's instant payment service. Participating banks and credit unions use it to send and receive money for their customers within seconds, at any time of day, every day of the year. Customers reach it through their own bank or credit union, if that institution offers it.",
+    },
+    {
+      question: "What changes with FedNow on January 4, 2027?",
+      answer:
+        "Starting Monday, January 4, 2027, enrolled banks and credit unions can use intermediary banks to send and receive cross-border payments involving FedNow. FedNow carries only the U.S. part of those payments. The international part still moves through correspondent banks.",
+    },
+    {
+      question: "Will my bank automatically offer FedNow international payments on January 4, 2027?",
+      answer:
+        "Not necessarily. Participation in FedNow is voluntary, and institutions must enroll to send or receive cross-border payments. The Federal Reserve Banks intend to keep cross-border participation optional until at least 2028. Ask your bank or credit union what it offers and what it charges.",
+    },
+    {
+      question: "Is FedNow a digital currency, and does it use XRP?",
+      answer:
+        'No. The Federal Reserve says, "The FedNow Service is not related to a digital currency." The Federal Reserve\'s announcements and rules for the January 4, 2027, change do not mention blockchain or XRP. Ripple\'s payout guide lists FedNow as one way to pay out U.S. dollars, which means Ripple can use bank payment systems.',
+    },
+    {
+      question: "Can I cancel a FedNow payment after it settles?",
+      answer:
+        "Treat a settled FedNow payment as final. The Federal Reserve describes settlement as final and irrevocable. Before sending money, confirm the recipient, and if someone claiming to be a family member urgently asks for money, call that family member at a number you already know.",
+    },
+  ],
   "mkbhd-cybercab-see-the-future": [
     {
       question: "What did Marques Brownlee say about his Tesla Cybercab?",
@@ -299,4 +326,5 @@ export const episodeFaqs: Record<string, FaqItem[]> = {
   boU_vijyLLg: blogPostFaqs["100k-silent-tax-money-leaks"],
   "-UKjPJjOPrQ": blogPostFaqs["1929-crash-three-money-rules"],
   "bddvoJ-Thk8": blogPostFaqs["mkbhd-cybercab-see-the-future"],
+  F_G7bxlDMbA: blogPostFaqs["fednow-january-4-2027"],
 };

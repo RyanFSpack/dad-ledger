@@ -36,6 +36,7 @@ The XML sitemap is at https://www.dadledger.com/sitemap.xml
 
 ## Recent essays
 
+- [FedNow on January 4, 2027: What Changes, Who It Affects, and Five Moves for Your Family](https://www.dadledger.com/blog/fednow-january-4-2027): FedNow is the Federal Reserve's instant payment service. On Monday, January 4, 2027, enrolled banks can begin using it for the U.S. part of international payments. Here's what that means for your family.
 - [MKBHD's Cybercab and How a Dad Sees the Future](https://www.dadledger.com/blog/mkbhd-cybercab-see-the-future): Marques Brownlee posted a walkthrough of his Tesla Cybercab on December 29, 2026. Here's what that early, rough moment tells dads, what the safety data does and doesn't show, and how a family can prepare.
 - [The 1929 Crash and the 3 Money Rules That Survived](https://www.dadledger.com/blog/1929-crash-three-money-rules): Cash buffer, high-interest leverage, and steady ownership after 1929.
 - [U.S. Strike on Cuba: The 5Ws Every Family Should Know](https://www.dadledger.com/blog/us-strike-on-cuba-5ws): Both governments confirm the U.S. strike on Cuba early Monday, December 28, 2026. The reason is disputed. Here's the 5Ws, attributed claim by claim, and what the early market moves mean for a family budget.
@@ -52,6 +53,7 @@ The XML sitemap is at https://www.dadledger.com/sitemap.xml
 
 ## Recent episodes
 
+- [January 4: 2,000+ Banks Unlock a New Way to Move Money](https://www.dadledger.com/episodes/F_G7bxlDMbA): FedNow is the Federal Reserve's instant payment service. On Monday, January 4, 2027, enrolled banks can begin using it for the U.S. part of international payments. Here's what that means for your family.
 - [The Third Privately Owned Cybercab Changes Everything](https://www.dadledger.com/episodes/bddvoJ-Thk8): Marques Brownlee posted a walkthrough of his Tesla Cybercab on December 29, 2026. Here's what that early, rough moment tells dads, what the safety data does and doesn't show, and how a family can prepare.
 - [The 1929 Mistake](https://www.dadledger.com/episodes/-UKjPJjOPrQ): Margin, cash buffers, and the three money rules that survived.
 - [U.S. Strike on Cuba: The 5Ws Every Family Should Know](https://www.dadledger.com/episodes/4V4CFtoBgZU): Both governments confirm the strike. The reason is disputed. Early Monday market reaction in oil, futures, gold, yields, and gas.

@@ -251,6 +251,9 @@ describe("SEO and AEO helpers", () => {
       expect(file).toContain(
         "https://www.dadledger.com/blog/mkbhd-cybercab-see-the-future",
       );
+      expect(file).toContain(
+        "https://www.dadledger.com/blog/fednow-january-4-2027",
+      );
       expect(file).toContain("https://www.dadledger.com/episodes/pV_wdU7o1FU");
       expect(file).toContain("https://www.dadledger.com/episodes/N0iNvHJa10U");
       expect(file).toContain("https://www.dadledger.com/episodes/e9bYNmHOjzQ");
@@ -258,6 +261,7 @@ describe("SEO and AEO helpers", () => {
       expect(file).toContain("https://www.dadledger.com/episodes/-UKjPJjOPrQ");
       expect(file).toContain("https://www.dadledger.com/episodes/4V4CFtoBgZU");
       expect(file).toContain("https://www.dadledger.com/episodes/bddvoJ-Thk8");
+      expect(file).toContain("https://www.dadledger.com/episodes/F_G7bxlDMbA");
       expect(file).not.toContain("SITE BUILDER NOTE");
       expect(file).not.toContain("EPISODE-DETAILS");
     }
@@ -386,6 +390,7 @@ describe("SEO and AEO helpers", () => {
       "content/blog/starship-flight-16-double-catch-flywheel.md",
       "content/blog/spacex-shares-trump-accounts-app.md",
       "content/blog/mkbhd-cybercab-see-the-future.md",
+      "content/blog/fednow-january-4-2027.md",
     ];
 
     for (const file of files) {
@@ -498,5 +503,137 @@ describe("SEO and AEO helpers", () => {
           entry.url === "https://www.dadledger.com/episodes/bddvoJ-Thk8",
       ),
     ).toBe(true);
+  });
+
+  it("publishes the Ep35 companion essay, episode wiring, FAQ JSON-LD, and sitemap URLs", async () => {
+    const post = getPost("fednow-january-4-2027");
+    expect(post).toBeTruthy();
+    expect(post?.title).toBe(
+      "FedNow on January 4, 2027: What Changes, Who It Affects, and Five Moves for Your Family",
+    );
+    expect(post?.date).toBe("2027-01-02");
+    expect(post?.youtubeId).toBe("F_G7bxlDMbA");
+    expect(post?.content).toContain(
+      '<LiteYouTube id="F_G7bxlDMbA" title="January 4: 2,000+ Banks Unlock a New Way to Move Money" />',
+    );
+    expect(post?.content).toContain("Education, not financial advice.");
+    expect(post?.content).toContain("Rate & Bill Check");
+    expect(post?.content.toLowerCase()).not.toContain("dadkitcheck.com");
+    expect(post?.content).not.toContain("SITE BUILDER NOTE");
+    expect(post?.content).not.toContain("EPISODE-DETAILS");
+    expect(post?.content).not.toContain("FAQ JSON-LD");
+    expect(post?.content).not.toContain("VIDEO PLACEHOLDER");
+    expect(post?.content).not.toContain("TBD");
+
+    expect(companionPostByVideoId.F_G7bxlDMbA).toBe("fednow-january-4-2027");
+    expect(episodeDetails.F_G7bxlDMbA?.directAnswer).toContain(
+      "Starting Monday, January 4, 2027",
+    );
+    expect(episodeDetails.F_G7bxlDMbA?.asOf).toBe("2026-12-31");
+    expect(episodeDetails.F_G7bxlDMbA?.sources).toHaveLength(19);
+
+    const faqs = blogPostFaqs["fednow-january-4-2027"];
+    expect(faqs).toHaveLength(5);
+    expect(episodeFaqs.F_G7bxlDMbA).toBe(faqs);
+    for (const faq of faqs ?? []) {
+      expect(post?.content).toContain(faq.question);
+      expect(post?.content).toContain(faq.answer);
+    }
+
+    const schema = faqPageSchema(faqs ?? []);
+    expect(schema["@type"]).toBe("FAQPage");
+    expect(schema.mainEntity).toEqual(
+      (faqs ?? []).map((faq) => ({
+        "@type": "Question",
+        name: faq.question,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: faq.answer,
+        },
+      })),
+    );
+
+    const blogPage = readFileSync(
+      path.join(process.cwd(), "src/app/blog/[slug]/page.tsx"),
+      "utf8",
+    );
+    const episodePage = readFileSync(
+      path.join(process.cwd(), "src/app/episodes/[slug]/page.tsx"),
+      "utf8",
+    );
+    expect(blogPage).toContain("<JsonLd data={faqPageSchema(faqs)} />");
+    expect(episodePage).toContain("<JsonLd data={faqPageSchema(faqs)} />");
+    const jsonLd = readFileSync(
+      path.join(process.cwd(), "src/components/json-ld.tsx"),
+      "utf8",
+    );
+    expect(jsonLd).toContain('type="application/ld+json"');
+
+    const archived = youtubeArchive.find((entry) => entry.id === "F_G7bxlDMbA");
+    expect(archived).toMatchObject({
+      id: "F_G7bxlDMbA",
+      title: "January 4: 2,000+ Banks Unlock a New Way to Move Money",
+      published_at: "2027-01-02T15:00:00Z",
+      duration_seconds: 579,
+      is_short: false,
+    });
+    expect(archived?.description?.trim() ?? "").toBe("");
+
+    const video = mergeYouTubeArchive(youtubeArchive, []).find(
+      (entry) => entry.id === "F_G7bxlDMbA",
+    );
+    expect(video).toBeTruthy();
+    if (!video) {
+      throw new Error("missing Ep35 archive video");
+    }
+    expect(videoObjectDescription(video)).toBe(
+      titleBasedEpisodeDescription(video.title),
+    );
+    expect(
+      videoObjectDescription(video, episodeDetails.F_G7bxlDMbA),
+    ).toBe(episodeDetails.F_G7bxlDMbA?.directAnswer);
+    expect(buildVideoObjectSchema(video).description).toBe(
+      titleBasedEpisodeDescription(video.title),
+    );
+    expect(
+      buildVideoObjectSchema(video, episodeDetails.F_G7bxlDMbA).description,
+    ).toBe(episodeDetails.F_G7bxlDMbA?.directAnswer);
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        throw new Error("Network error");
+      }),
+    );
+    const entries = await sitemap();
+    expect(
+      entries.some(
+        (entry) =>
+          entry.url ===
+          "https://www.dadledger.com/blog/fednow-january-4-2027",
+      ),
+    ).toBe(true);
+    expect(
+      entries.some(
+        (entry) =>
+          entry.url === "https://www.dadledger.com/episodes/F_G7bxlDMbA",
+      ),
+    ).toBe(true);
+
+    const llms = readFileSync(
+      path.join(process.cwd(), "public/llms.txt"),
+      "utf8",
+    );
+    const full = readFileSync(
+      path.join(process.cwd(), "public/llms-full.txt"),
+      "utf8",
+    );
+    for (const file of [llms, full]) {
+      expect(file).toContain(
+        "https://www.dadledger.com/blog/fednow-january-4-2027",
+      );
+      expect(file).toContain("https://www.dadledger.com/episodes/F_G7bxlDMbA");
+      expect(file.toLowerCase()).not.toContain("dadkitcheck.com");
+    }
   });
 });
