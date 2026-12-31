@@ -9,9 +9,20 @@ import type { ArchivedYouTubeVideo } from "@/lib/video-archive";
 export { serializeJsonLd } from "@/lib/schema";
 
 const VIDEO_OBJECT_DESCRIPTION_MAX = 500;
+const OFF_BRAND_MENTION = /dadkitcheck\.com|dad kit check/i;
 
 export function titleBasedEpisodeDescription(title: string): string {
   return `${title}. A Dad Ledger episode hosted by ${site.host}. Educational only, not financial advice.`;
+}
+
+export function stripOffBrandMentions(value: string): string {
+  return value
+    .split(/\n+/)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0 && !OFF_BRAND_MENTION.test(line))
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 export function videoObjectDescription(
@@ -21,13 +32,19 @@ export function videoObjectDescription(
   const archiveDescription =
     "description" in video ? video.description?.trim() : undefined;
   if (archiveDescription) {
-    return excerpt(archiveDescription, VIDEO_OBJECT_DESCRIPTION_MAX);
+    const cleaned = stripOffBrandMentions(archiveDescription);
+    if (cleaned) {
+      return excerpt(cleaned, VIDEO_OBJECT_DESCRIPTION_MAX);
+    }
   }
 
   const detailsDescription =
     details?.description?.trim() || details?.directAnswer?.trim();
   if (detailsDescription) {
-    return detailsDescription;
+    const cleaned = stripOffBrandMentions(detailsDescription);
+    if (cleaned) {
+      return cleaned;
+    }
   }
 
   return titleBasedEpisodeDescription(video.title);

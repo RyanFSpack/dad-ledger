@@ -14,6 +14,7 @@ import { getPost, getPosts } from "@/lib/blog";
 import { formatPublishedDate } from "@/lib/format";
 import { pageMeta } from "@/lib/metadata";
 import {
+  blogPostImageUrl,
   blogPostingSchema,
   breadcrumbSchema,
   faqPageSchema,
@@ -111,6 +112,7 @@ export default async function BlogPostPage({
           description: post.description,
           path: `/blog/${post.slug}`,
           datePublished: post.date || undefined,
+          image: blogPostImageUrl(post),
         })}
       />
       <JsonLd data={breadcrumbSchema(crumbs)} />

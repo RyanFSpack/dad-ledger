@@ -1,4 +1,6 @@
+import { companionVideoByPostSlug } from "@/data/companions";
 import { site, siteSameAs } from "@/lib/site";
+import { shareImageSize } from "@/lib/share-image";
 import { canonicalOrigin, canonicalUrl } from "@/lib/site-url";
 
 export type FaqItem = {
@@ -54,6 +56,25 @@ export function personSchema(): Record<string, unknown> {
   };
 }
 
+export function organizationLogoUrl(): string {
+  return canonicalUrl("/opengraph-image");
+}
+
+export function youtubeThumbnailUrl(videoId: string): string {
+  return `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+}
+
+export function blogPostImageUrl(post: {
+  slug: string;
+  youtubeId?: string;
+}): string {
+  const videoId = post.youtubeId || companionVideoByPostSlug[post.slug];
+  if (videoId) {
+    return youtubeThumbnailUrl(videoId);
+  }
+  return organizationLogoUrl();
+}
+
 export function organizationSchema(): Record<string, unknown> {
   return {
     "@type": "Organization",
@@ -61,6 +82,12 @@ export function organizationSchema(): Record<string, unknown> {
     name: site.name,
     url: canonicalOrigin,
     description: site.seoDescription,
+    logo: {
+      "@type": "ImageObject",
+      url: organizationLogoUrl(),
+      width: shareImageSize.width,
+      height: shareImageSize.height,
+    },
     founder: { "@id": personId },
     sameAs: [...siteSameAs],
   };
@@ -132,11 +159,13 @@ export function blogPostingSchema({
   description,
   path,
   datePublished,
+  image,
 }: {
   title: string;
   description: string;
   path: string;
   datePublished?: string;
+  image: string;
 }): Record<string, unknown> {
   const url = canonicalUrl(path);
   return {
@@ -144,6 +173,7 @@ export function blogPostingSchema({
     "@type": "BlogPosting",
     headline: title,
     description,
+    image,
     url,
     mainEntityOfPage: url,
     inLanguage: "en-US",

@@ -9,15 +9,19 @@ import { blogPostFaqs, episodeFaqs } from "@/data/page-faqs";
 import { getPost, getPosts } from "@/lib/blog";
 import {
   buildVideoObjectSchema,
+  stripOffBrandMentions,
   titleBasedEpisodeDescription,
   videoObjectDescription,
 } from "@/lib/episode-schema";
 import { relatedLinksForEpisode } from "@/lib/episode-related";
 import { clipMetaDescription } from "@/lib/metadata";
 import {
+  blogPostImageUrl,
+  blogPostingSchema,
   faqPageSchema,
   iso8601Duration,
   personSchema,
+  serializeJsonLd,
   siteGraphSchema,
 } from "@/lib/schema";
 import { site } from "@/lib/site";
@@ -58,6 +62,18 @@ describe("SEO and AEO helpers", () => {
         ]),
       );
     }
+    expect(agents).not.toContain("GrokAgent");
+    expect(agents).not.toContain("GrokBot");
+  });
+
+  it("keeps preview robots closed without adding a verified-agent bypass", () => {
+    vi.stubEnv("VERCEL_ENV", "preview");
+    const result = robots();
+    const rules = Array.isArray(result.rules) ? result.rules : [result.rules];
+    expect(rules).toHaveLength(1);
+    expect(rules[0]?.userAgent).toBe("*");
+    expect(rules[0]?.disallow).toBe("/");
+    expect(result.sitemap).toBeUndefined();
   });
 
   it("uses the verified host bio and only repo social profiles", () => {
@@ -78,6 +94,104 @@ describe("SEO and AEO helpers", () => {
 
     const graph = siteGraphSchema();
     expect(graph["@graph"]).toHaveLength(3);
+    const parsed = JSON.parse(serializeJsonLd(graph)) as {
+      "@graph": Array<Record<string, unknown>>;
+    };
+    const organization = parsed["@graph"].find(
+      (node) => node["@type"] === "Organization",
+    );
+    const website = parsed["@graph"].find((node) => node["@type"] === "WebSite");
+    expect(organization).toMatchObject({
+      name: "The Dad Ledger",
+      url: "https://www.dadledger.com",
+    });
+    expect(organization?.logo).toMatchObject({
+      "@type": "ImageObject",
+      url: "https://www.dadledger.com/opengraph-image",
+    });
+    expect(website).toMatchObject({
+      name: "The Dad Ledger",
+      url: "https://www.dadledger.com",
+      publisher: { "@id": "https://www.dadledger.com/#organization" },
+    });
+    expect(JSON.stringify(parsed).toLowerCase()).not.toContain("dadkitcheck.com");
+    expect(JSON.stringify(parsed)).not.toContain("LLC");
+  });
+
+  it("emits valid BlogPosting JSON-LD and FAQPage only when a FAQ exists", () => {
+    const posts = getPosts();
+    expect(posts.length).toBeGreaterThan(0);
+
+    for (const post of posts) {
+      const schema = blogPostingSchema({
+        title: post.title,
+        description: post.description,
+        path: `/blog/${post.slug}`,
+        datePublished: post.date || undefined,
+        image: blogPostImageUrl(post),
+      });
+      const parsed = JSON.parse(serializeJsonLd(schema)) as Record<
+        string,
+        unknown
+      >;
+      expect(parsed["@type"]).toBe("BlogPosting");
+      expect(parsed.headline).toBe(post.title);
+      expect(parsed.description).toBe(post.description);
+      expect(parsed.image).toEqual(expect.stringMatching(/^https:\/\//));
+      expect(parsed.url).toBe(`https://www.dadledger.com/blog/${post.slug}`);
+      expect(parsed.datePublished).toBe(post.date);
+      expect(parsed.author).toEqual({
+        "@id": "https://www.dadledger.com/about#person",
+      });
+      expect(parsed.publisher).toEqual({
+        "@id": "https://www.dadledger.com/#organization",
+      });
+      expect(JSON.stringify(parsed).toLowerCase()).not.toContain(
+        "dadkitcheck.com",
+      );
+
+      const faqs = blogPostFaqs[post.slug] ?? [];
+      if (faqs.length > 0) {
+        const faq = faqPageSchema(faqs);
+        expect(faq["@type"]).toBe("FAQPage");
+        expect(faq.mainEntity).toHaveLength(faqs.length);
+      } else {
+        expect(blogPostFaqs[post.slug]).toBeUndefined();
+      }
+    }
+  });
+
+  it("emits required VideoObject fields from existing archive data", () => {
+    const videos = mergeYouTubeArchive(youtubeArchive, []);
+    expect(videos.length).toBeGreaterThan(0);
+
+    for (const video of videos) {
+      const schema = buildVideoObjectSchema(video);
+      const parsed = JSON.parse(serializeJsonLd(schema)) as Record<
+        string,
+        unknown
+      >;
+      expect(parsed["@type"]).toBe("VideoObject");
+      expect(parsed.name).toBe(video.title);
+      expect(parsed.description).toEqual(expect.stringMatching(/\S/));
+      expect(parsed.thumbnailUrl).toBe(video.thumbnailUrl);
+      expect(parsed.uploadDate).toBe(video.publishedAt);
+      expect(parsed.embedUrl).toBe(
+        `https://www.youtube-nocookie.com/embed/${video.id}`,
+      );
+      expect(parsed.contentUrl).toBe(video.url);
+      if (typeof video.durationSeconds === "number" && video.durationSeconds > 0) {
+        expect(parsed.duration).toBe(iso8601Duration(video.durationSeconds));
+        expect(String(parsed.duration)).toMatch(
+          /^PT(?:\d+H)?(?:\d+M)?(?:\d+S)?$/,
+        );
+      } else {
+        expect(parsed.duration).toBeUndefined();
+      }
+      expect(String(parsed.description).toLowerCase()).not.toContain(
+        "dadkitcheck.com",
+      );
+    }
   });
 
   it("formats archive durations without inventing values", () => {
@@ -208,7 +322,10 @@ describe("SEO and AEO helpers", () => {
     }
 
     const description = videoObjectDescription(video);
-    expect(description).toBe(excerpt(archived.description, 500));
+    expect(description).toBe(
+      excerpt(stripOffBrandMentions(archived.description), 500),
+    );
+    expect(description.toLowerCase()).not.toContain("dadkitcheck.com");
     expect(buildVideoObjectSchema(video).description).toBe(description);
 
     const untitled = {
@@ -247,6 +364,7 @@ describe("SEO and AEO helpers", () => {
   });
 
   afterEach(() => {
+    vi.unstubAllEnvs();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
