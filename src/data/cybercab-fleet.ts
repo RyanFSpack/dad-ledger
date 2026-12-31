@@ -23,10 +23,13 @@ export const FLEET_TITLE =
   "Cybercab Fleet Calculator: Costs, Earnings & Payback | The Dad Ledger";
 export const FLEET_META_DESCRIPTION =
   "Free Cybercab fleet calculator. See how 1 to 25 cars could earn, what they cost, and how many it could take to replace a paycheck.";
-export const FLEET_H1 = "Build your fleet. See what your family keeps.";
+export const FLEET_H1 = "What if you owned a fleet of Tesla Cybercabs?";
 export const FLEET_EYEBROW = "Cybercab Fleet Calculator";
-export const FLEET_DIRECT_ANSWER =
-  "This free calculator turns Ep32's Cybercab fleet math into numbers you can change. Pick 1 to 25 cars, set paid miles, fare, Tesla's share, and insurance, then see illustrative monthly net, costs, and payback. Owner earnings still need Tesla's written authorization. Education, not financial advice.";
+export const FLEET_SUBTITLE =
+  "Pick 1 to 25 cars, tweak the numbers, and see what it really takes to replace a paycheck.";
+export const FLEET_DIRECT_ANSWER = FLEET_SUBTITLE;
+export const FLEET_PAGE_DISCLAIMER =
+  "Illustrative model only: assumes Tesla allows private owner fleets and depends on your inputs. Educational tool from The Dad Ledger, not financial, tax or investment advice, and not affiliated with Tesla.";
 
 export const FLEET_PERSONAL_USE_NOTE =
   "As of December 26, 2026, the personal Cybercab agreement requires Tesla's written authorization for Robotaxi, ride-hail, delivery, or rental use.";
@@ -177,7 +180,7 @@ export type FleetInputs = {
   cars: number;
   price: number;
   extraPurchaseCosts: number;
-  destinationFeeOn: boolean;
+  includeDestinationFee: boolean;
   purchaseMode: FleetPurchaseMode;
   downPaymentPct: number;
   apr: number;
@@ -212,7 +215,7 @@ export const FLEET_DEFAULTS: FleetInputs = {
   cars: 1,
   price: 29_990,
   extraPurchaseCosts: 0,
-  destinationFeeOn: false,
+  includeDestinationFee: false,
   purchaseMode: "financed",
   downPaymentPct: 0,
   apr: 0.0714,

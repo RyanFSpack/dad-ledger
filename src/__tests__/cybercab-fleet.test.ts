@@ -6,10 +6,11 @@ import {
   CYBERCAB_FLEET_PATH,
   FLEET_DEFAULTS,
   FLEET_DESTINATION_FEE,
-  FLEET_DIRECT_ANSWER,
   FLEET_DISCLAIMER,
   FLEET_H1,
   FLEET_META_DESCRIPTION,
+  FLEET_PAGE_DISCLAIMER,
+  FLEET_SUBTITLE,
   FLEET_TITLE,
 } from "@/data/cybercab-fleet";
 import {
@@ -18,10 +19,13 @@ import {
   decodeFleetSearchParams,
   defaultFleetInputs,
   encodeFleetSearchParams,
+  annualFleetNet,
+  fleetWaterfall,
   formatFleetUsd,
   monthlyLoanPayment,
   resetToEp32Base,
   roundDisplay,
+  sensitivityMilesFareGrid,
   snapshotFleet,
   toggleDestinationFee,
 } from "@/lib/cybercab-fleet";
@@ -84,7 +88,8 @@ describe("cybercab fleet math", () => {
     expect(roundDisplay(cash.payback.fullCostMonths ?? 0, 1)).toBe(11.5);
     expect(roundDisplay(financed.returns.cashYield, 3)).toBe(0.805);
     expect(roundDisplay(cash.returns.cashYield, 3)).toBe(1.044);
-    expect(financed.returns.cashOnCashLabel).toBe("N/A — $0 down");
+    expect(financed.returns.cashOnCash).toBeNull();
+    expect(financed.upfrontCash).toBe(0);
     expect(down.upfrontCash).toBe(5_998);
     expect(down.monthlyLoanPayment).toBeCloseTo(476.66, 2);
     expect(roundDisplay(down.fleet.netCashFlow, 0)).toBe(25_586);
@@ -121,9 +126,18 @@ describe("cybercab fleet math", () => {
     expect(roundDisplay(fullDown.fleet.netCashFlow, 0)).toBe(31_305);
 
     const dest = snapshotFleet(toggleDestinationFee(defaultFleetInputs(), true));
-    expect(dest.extraPurchaseCosts).toBe(FLEET_DESTINATION_FEE);
+    expect(dest.inputs.includeDestinationFee).toBe(true);
+    expect(dest.extraPurchaseCosts).toBe(0);
+    expect(dest.destinationFee).toBe(FLEET_DESTINATION_FEE);
     expect(dest.purchaseCost).toBe(29_990 + 1_390);
     expect(dest.monthlyLoanPayment).toBeGreaterThan(595.82);
+
+    const destPlusExtras = snapshotFleet({
+      includeDestinationFee: true,
+      extraPurchaseCosts: 500,
+    });
+    expect(destPlusExtras.extraPurchaseCosts).toBe(500);
+    expect(destPlusExtras.purchaseCost).toBe(29_990 + 500 + 1_390);
 
     const overhead = snapshotFleet({ cars: 5, overheadMonthly: 100 });
     const baseFive = snapshotFleet({ cars: 5 });
@@ -163,8 +177,8 @@ describe("cybercab fleet math", () => {
       purchaseMode: "cash",
       paidMilesPerDay: 120,
       farePerPaidMile: 2.4,
-      destinationFeeOn: true,
-      extraPurchaseCosts: FLEET_DESTINATION_FEE,
+      includeDestinationFee: true,
+      extraPurchaseCosts: 250,
       paycheckAmount: 5_000,
       paycheckPeriod: "month",
       includePaycheckInLink: true,
@@ -178,8 +192,8 @@ describe("cybercab fleet math", () => {
     expect(decoded.purchaseMode).toBe("cash");
     expect(decoded.paidMilesPerDay).toBe(120);
     expect(decoded.farePerPaidMile).toBe(2.4);
-    expect(decoded.destinationFeeOn).toBe(true);
-    expect(decoded.extraPurchaseCosts).toBe(FLEET_DESTINATION_FEE);
+    expect(decoded.includeDestinationFee).toBe(true);
+    expect(decoded.extraPurchaseCosts).toBe(250);
     expect(decoded.paycheckAmount).toBe(5_000);
     expect(decoded.paycheckPeriod).toBe("month");
     expect(decoded.remainingValuePct).toBe(0.2);
@@ -213,6 +227,80 @@ describe("cybercab fleet math", () => {
     expect(csv).not.toContain("dadkitcheck.com");
   });
 
+  it("keeps sensitivity axes aligned and uses annual net", () => {
+    const grid = sensitivityMilesFareGrid(defaultFleetInputs(), 5);
+    expect(grid.milesAxis).toHaveLength(5);
+    expect(grid.fareAxis).toHaveLength(5);
+    expect(new Set(grid.fareAxis).size).toBe(5);
+    expect(new Set(grid.milesAxis).size).toBe(5);
+    expect(grid.cells).toHaveLength(5);
+    expect(grid.cells[2]?.[2]).toBeCloseTo(annualFleetNet(), 6);
+    expect(grid.milesAxis[2]).toBe(100);
+    expect(grid.fareAxis[2]).toBe(2.2);
+  });
+
+  it("puts tax into the monthly schedule, payback, and horizon ROI", () => {
+    const taxed = snapshotFleet({ taxEnabled: true, taxRate: 0.2 });
+    const plain = snapshotFleet();
+    expect(taxed.fleet.headlineNet).toBeCloseTo(plain.fleet.netCashFlow * 0.8, 4);
+    expect(taxed.schedule[0]?.month).toBe(0);
+    const yearTax = taxed.schedule
+      .slice(1, 13)
+      .reduce((sum, row) => sum + (plain.schedule[row.month]?.netCashFlow ?? 0) - row.netCashFlow, 0);
+    expect(yearTax).toBeGreaterThan(0);
+    expect(taxed.payback.fullCostMonths ?? 0).toBeGreaterThan(
+      plain.payback.fullCostMonths ?? 0,
+    );
+    expect(taxed.returns.horizonRoi).toBeLessThan(plain.returns.horizonRoi);
+  });
+
+  it("exposes month 0 on the payback schedule", () => {
+    const snap = snapshotFleet();
+    expect(snap.schedule[0]?.month).toBe(0);
+    expect(snap.schedule[0]?.cumulativePosition).toBeCloseTo(-29_990, 6);
+    expect(snap.schedule[12]?.month).toBe(12);
+  });
+
+  it("balances the waterfall from gross fares to headline net", () => {
+    const snap = snapshotFleet({
+      otherMonthly: 40,
+      overheadMonthly: 25,
+      taxEnabled: true,
+      taxRate: 0.1,
+    });
+    const steps = fleetWaterfall(snap);
+    const gross = steps[0]?.amount ?? 0;
+    const deductions = steps
+      .slice(1, -1)
+      .reduce((sum, step) => sum + step.amount, 0);
+    expect(steps.some((step) => step.id === "other")).toBe(true);
+    expect(steps.some((step) => step.id === "overhead")).toBe(true);
+    expect(steps.some((step) => step.id === "tax")).toBe(true);
+    expect(gross + deductions).toBeCloseTo(snap.fleet.headlineNet, 6);
+  });
+
+  it("caps ride-mode paid miles at 300", () => {
+    const snap = snapshotFleet({
+      rideMode: "rides",
+      ridesPerDay: 100,
+      milesPerRide: 20,
+    });
+    expect(snap.paidMilesPerDay).toBe(300);
+  });
+
+  it("returns null break-even values instead of NaN or Infinity", () => {
+    const snap = snapshotFleet({
+      paidMilesPerDay: 0,
+      operatingDays: 0,
+      farePerPaidMile: 0,
+    });
+    expect(snap.breakEven.paidMilesPerDay).toBeNull();
+    expect(snap.breakEven.farePerPaidMile).toBeNull();
+    expect(snap.breakEven.maxTeslaShare).toBeNull();
+    expect(Number.isFinite(snap.returns.cashYield)).toBe(true);
+    expect(Number.isFinite(snap.returns.horizonRoi)).toBe(true);
+  });
+
   it("formats signed dollars for losses", () => {
     expect(formatFleetUsd(-12333, 0)).toContain("12,333");
     expect(formatFleetUsd(-12333, 0).startsWith("−")).toBe(true);
@@ -236,11 +324,17 @@ describe("cybercab fleet page wiring", () => {
       expect(faq.question.length).toBeGreaterThan(0);
       expect(faq.answer.length).toBeGreaterThan(0);
     }
-    expect(FLEET_DIRECT_ANSWER.split(/\s+/).length).toBeGreaterThanOrEqual(40);
-    expect(FLEET_DIRECT_ANSWER.split(/\s+/).length).toBeLessThanOrEqual(60);
     expect(page).toContain("FLEET_H1");
-    expect(FLEET_H1).toBe("Build your fleet. See what your family keeps.");
-    expect(page).toContain("FLEET_DIRECT_ANSWER");
+    expect(FLEET_H1).toBe("What if you owned a fleet of Tesla Cybercabs?");
+    expect(page).toContain("FLEET_SUBTITLE");
+    expect(FLEET_SUBTITLE).toBe(
+      "Pick 1 to 25 cars, tweak the numbers, and see what it really takes to replace a paycheck.",
+    );
+    expect(page).toContain("FLEET_PAGE_DISCLAIMER");
+    expect(FLEET_PAGE_DISCLAIMER).toBe(
+      "Illustrative model only: assumes Tesla allows private owner fleets and depends on your inputs. Educational tool from The Dad Ledger, not financial, tax or investment advice, and not affiliated with Tesla.",
+    );
+    expect(page).toContain("noscript");
     expect(page).toContain("WebApplication");
     expect(page).toContain("faqPageSchema(cybercabFleetFaqs)");
     expect(page).toContain("FLEET_DISCLAIMER");

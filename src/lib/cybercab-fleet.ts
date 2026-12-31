@@ -60,6 +60,7 @@ export type FleetSnapshot = {
   inputs: FleetInputs;
   purchaseCost: number;
   extraPurchaseCosts: number;
+  destinationFee: number;
   upfrontCash: number;
   loanAmount: number;
   monthlyLoanPayment: number;
@@ -177,30 +178,38 @@ export function monthlyLoanPayment(
 }
 
 export function extraPurchaseCostsFromInputs(inputs: FleetInputs): number {
-  const extras = clampNumber(
+  return clampNumber(
     inputs.extraPurchaseCosts,
     FLEET_RANGES.extraPurchaseCosts.min,
     FLEET_RANGES.extraPurchaseCosts.max,
   );
-  if (inputs.destinationFeeOn && extras === 0) {
-    return FLEET_DESTINATION_FEE;
-  }
-  return extras;
+}
+
+export function destinationFeeFromInputs(inputs: FleetInputs): number {
+  return inputs.includeDestinationFee ? FLEET_DESTINATION_FEE : 0;
+}
+
+export function rideMilesPerDayUncapped(inputs: FleetInputs): number {
+  return (
+    clampNumber(
+      inputs.ridesPerDay,
+      FLEET_RANGES.ridesPerDay.min,
+      FLEET_RANGES.ridesPerDay.max,
+    ) *
+    clampNumber(
+      inputs.milesPerRide,
+      FLEET_RANGES.milesPerRide.min,
+      FLEET_RANGES.milesPerRide.max,
+    )
+  );
 }
 
 export function paidMilesPerDayFromInputs(inputs: FleetInputs): number {
   if (inputs.rideMode === "rides") {
-    return (
-      clampNumber(
-        inputs.ridesPerDay,
-        FLEET_RANGES.ridesPerDay.min,
-        FLEET_RANGES.ridesPerDay.max,
-      ) *
-      clampNumber(
-        inputs.milesPerRide,
-        FLEET_RANGES.milesPerRide.min,
-        FLEET_RANGES.milesPerRide.max,
-      )
+    return clampNumber(
+      rideMilesPerDayUncapped(inputs),
+      FLEET_RANGES.paidMilesPerDay.min,
+      FLEET_RANGES.paidMilesPerDay.max,
     );
   }
   return clampNumber(
@@ -313,7 +322,10 @@ export function sanitizeFleetInputs(raw: Partial<FleetInputs>): FleetInputs {
       FLEET_RANGES.extraPurchaseCosts.min,
       FLEET_RANGES.extraPurchaseCosts.max,
     ),
-    destinationFeeOn: Boolean(merged.destinationFeeOn),
+    includeDestinationFee: Boolean(
+      merged.includeDestinationFee ??
+        (merged as { destinationFeeOn?: boolean }).destinationFeeOn,
+    ),
     purchaseMode,
     downPaymentPct: clampNumber(
       merged.downPaymentPct,
@@ -416,10 +428,6 @@ export function sanitizeFleetInputs(raw: Partial<FleetInputs>): FleetInputs {
     preset: merged.preset,
   };
 
-  if (next.destinationFeeOn && next.extraPurchaseCosts === 0) {
-    next.extraPurchaseCosts = FLEET_DESTINATION_FEE;
-  }
-
   next.preset = detectPreset(next);
   return next;
 }
@@ -441,6 +449,17 @@ function interpolatePayback(
   }
   const frac = (0 - previous) / span;
   return month - 1 + frac;
+}
+
+function safeRatio(numerator: number, denominator: number): number | null {
+  if (!Number.isFinite(numerator) || !Number.isFinite(denominator)) {
+    return null;
+  }
+  if (denominator === 0) {
+    return null;
+  }
+  const value = numerator / denominator;
+  return Number.isFinite(value) ? value : null;
 }
 
 export function buildLoanSchedule({
@@ -501,7 +520,8 @@ function remainingValueAmount(inputs: FleetInputs, purchaseCost: number): number
 export function snapshotFleet(raw: Partial<FleetInputs> = {}): FleetSnapshot {
   const inputs = sanitizeFleetInputs(raw);
   const extraPurchaseCosts = extraPurchaseCostsFromInputs(inputs);
-  const purchaseCost = inputs.price + extraPurchaseCosts;
+  const destinationFee = destinationFeeFromInputs(inputs);
+  const purchaseCost = inputs.price + extraPurchaseCosts + destinationFee;
   const financed = inputs.purchaseMode === "financed";
   const upfrontPerCar = financed
     ? purchaseCost * inputs.downPaymentPct
@@ -536,9 +556,9 @@ export function snapshotFleet(raw: Partial<FleetInputs> = {}): FleetSnapshot {
   const cars = inputs.cars;
   const overheadYear = inputs.overheadMonthly * 12;
   const fleetNet = cars * netCashFlow - overheadYear;
-  const taxReserve = inputs.taxEnabled
-    ? Math.max(0, fleetNet) * inputs.taxRate
-    : 0;
+  const taxRate =
+    inputs.taxEnabled && inputs.taxRate < 1 ? inputs.taxRate : 0;
+  const taxReserve = inputs.taxEnabled ? Math.max(0, fleetNet) * taxRate : 0;
   const afterTaxNet = fleetNet - taxReserve;
   const headlineNet = inputs.taxEnabled ? afterTaxNet : fleetNet;
 
@@ -553,19 +573,30 @@ export function snapshotFleet(raw: Partial<FleetInputs> = {}): FleetSnapshot {
   const monthlyOperating = (cars * operatingCashFlow) / 12;
   const upfrontCash = upfrontPerCar * cars;
   let cumulativeNet = 0;
-  const schedule: FleetMonthRow[] = [];
+  const schedule: FleetMonthRow[] = [
+    {
+      month: 0,
+      loanPayment: 0,
+      interest: 0,
+      principal: 0,
+      remainingBalance: loanPerCar * cars,
+      operatingCashFlow: 0,
+      netCashFlow: 0,
+      cumulativeNetCashFlow: 0,
+      cumulativePosition: -upfrontCash - loanPerCar * cars,
+    },
+  ];
   let fullCostMonths: number | null = null;
-  let upfrontCashMonths: number | null = upfrontCash <= 0 ? null : null;
+  let upfrontCashMonths: number | null = null;
   let previousPosition = -upfrontCash - loanPerCar * cars;
   let previousUpfrontCum = 0;
 
-  if (upfrontCash <= 0) {
-    upfrontCashMonths = null;
-  }
-
   for (let i = 0; i < scheduleMonths; i += 1) {
     const loan = loanRows[i];
-    const net = monthlyOperating - (loan?.payment ?? 0) - inputs.overheadMonthly;
+    const beforeTax =
+      monthlyOperating - (loan?.payment ?? 0) - inputs.overheadMonthly;
+    const monthTax = inputs.taxEnabled ? Math.max(0, beforeTax) * taxRate : 0;
+    const net = beforeTax - monthTax;
     cumulativeNet += net;
     const remaining = loan?.remainingBalance ?? 0;
     const position = -upfrontCash + cumulativeNet - remaining;
@@ -607,30 +638,29 @@ export function snapshotFleet(raw: Partial<FleetInputs> = {}): FleetSnapshot {
   const fiveYearInterest = fiveYearRows.reduce((sum, row) => sum + row.interest, 0);
 
   const remainingLoanAtHorizon =
-    schedule[horizonMonths - 1]?.remainingBalance ?? 0;
-  const horizonNet = schedule[horizonMonths - 1]?.cumulativeNetCashFlow ?? 0;
+    schedule[horizonMonths]?.remainingBalance ?? 0;
+  const horizonNet = schedule[horizonMonths]?.cumulativeNetCashFlow ?? 0;
   const remainingCarValue = remainingValueAmount(inputs, purchaseCost) * cars;
   const remainingValueAssumedZero = inputs.remainingValuePct === null;
+  const capital = cars * purchaseCost;
   const horizonRoi =
-    cars * purchaseCost === 0
-      ? 0
-      : (-upfrontCash +
-          horizonNet -
-          remainingLoanAtHorizon +
-          remainingCarValue) /
-        (cars * purchaseCost);
+    safeRatio(
+      -upfrontCash + horizonNet - remainingLoanAtHorizon + remainingCarValue,
+      capital,
+    ) ?? 0;
 
   const cashOnCash =
-    upfrontCash > 0 ? headlineNet / upfrontCash : null;
-  const cashYield =
-    cars * purchaseCost === 0 ? 0 : fleetNet / (cars * purchaseCost);
+    upfrontCash > 0 ? safeRatio(headlineNet, upfrontCash) : null;
+  const cashYield = safeRatio(fleetNet, capital) ?? 0;
 
   const annualDepreciation =
     inputs.remainingValuePct === null
       ? 0
       : (purchaseCost * (1 - inputs.remainingValuePct)) / inputs.horizonYears;
   const yearOneInterest =
-    loanRows.slice(0, 12).reduce((sum, row) => sum + row.interest, 0) / cars;
+    cars > 0
+      ? loanRows.slice(0, 12).reduce((sum, row) => sum + row.interest, 0) / cars
+      : 0;
   const economicProfit =
     operatingCashFlow -
     yearOneInterest -
@@ -648,8 +678,8 @@ export function snapshotFleet(raw: Partial<FleetInputs> = {}): FleetSnapshot {
     annualTarget: paycheckAnnual,
     perCarNet: perCarNetBeforeOverhead,
     overheadAnnual: overheadYear,
-    taxEnabled: inputs.taxEnabled,
-    taxRate: inputs.taxRate,
+    taxEnabled: inputs.taxEnabled && taxRate < 1,
+    taxRate,
     fleetNet: headlineNet,
   });
 
@@ -686,6 +716,7 @@ export function snapshotFleet(raw: Partial<FleetInputs> = {}): FleetSnapshot {
     inputs,
     purchaseCost,
     extraPurchaseCosts,
+    destinationFee,
     upfrontCash,
     loanAmount: loanPerCar * cars,
     monthlyLoanPayment: monthlyPayment,
@@ -880,9 +911,11 @@ function breakEvenFromSnapshot({
   grossFares: number;
   operatingCosts: number;
 }): FleetBreakEven {
+  const emptyDenom = 1 - emptyShare;
   const contributionPerPaidMile =
-    farePerPaidMile * (1 - teslaShare) -
-    electricityPerMile / (1 - emptyShare);
+    emptyDenom > 0
+      ? farePerPaidMile * (1 - teslaShare) - electricityPerMile / emptyDenom
+      : Number.NEGATIVE_INFINITY;
   const fleetFixed =
     cars *
       (subscription +
@@ -893,31 +926,37 @@ function breakEvenFromSnapshot({
         cleaning) +
     overheadYear;
   const denomMiles = cars * operatingDays * contributionPerPaidMile;
-  const paidMilesPerDay =
-    denomMiles > 0 ? fleetFixed / denomMiles : null;
+  const paidMilesPerDay = safeRatio(fleetFixed, denomMiles);
+  const safePaidMiles =
+    paidMilesPerDay !== null && paidMilesPerDay >= 0 ? paidMilesPerDay : null;
 
   const fareDenom = paidMilesYear * (1 - teslaShare);
+  const fareBreakEven = safeRatio(
+    operatingCosts + cars * loanPaymentsYear + overheadYear,
+    fareDenom,
+  );
   const farePerPaidMileBreakEven =
-    fareDenom > 0
-      ? (operatingCosts + cars * loanPaymentsYear + overheadYear) / fareDenom
-      : null;
+    fareBreakEven !== null && fareBreakEven >= 0 ? fareBreakEven : null;
 
+  const teslaShareRaw = safeRatio(
+    operatingCosts + cars * loanPaymentsYear + overheadYear,
+    grossFares,
+  );
   const maxTeslaShare =
-    grossFares > 0
-      ? 1 - (operatingCosts + cars * loanPaymentsYear + overheadYear) / grossFares
-      : null;
+    teslaShareRaw === null ? null : 1 - teslaShareRaw;
 
   const blocked =
-    paidMilesPerDay === null ||
+    safePaidMiles === null ||
     farePerPaidMileBreakEven === null ||
     contributionPerPaidMile <= 0;
 
   return {
-    paidMilesPerDay,
+    paidMilesPerDay: safePaidMiles,
     farePerPaidMile: farePerPaidMileBreakEven,
-    maxTeslaShare:
-      maxTeslaShare !== null && maxTeslaShare < 0 ? maxTeslaShare : maxTeslaShare,
-    contributionPerPaidMile,
+    maxTeslaShare,
+    contributionPerPaidMile: Number.isFinite(contributionPerPaidMile)
+      ? contributionPerPaidMile
+      : 0,
     message: blocked ? FLEET_CANT_BREAK_EVEN : null,
   };
 }
@@ -926,7 +965,6 @@ export function applyFirstBuyerExtras(inputs: FleetInputs): FleetInputs {
   return sanitizeFleetInputs({
     ...inputs,
     extraPurchaseCosts: FLEET_FIRST_BUYER_EXTRAS,
-    destinationFeeOn: false,
   });
 }
 
@@ -934,23 +972,9 @@ export function toggleDestinationFee(
   inputs: FleetInputs,
   on: boolean,
 ): FleetInputs {
-  if (on) {
-    return sanitizeFleetInputs({
-      ...inputs,
-      destinationFeeOn: true,
-      extraPurchaseCosts:
-        inputs.extraPurchaseCosts === 0
-          ? FLEET_DESTINATION_FEE
-          : inputs.extraPurchaseCosts,
-    });
-  }
   return sanitizeFleetInputs({
     ...inputs,
-    destinationFeeOn: false,
-    extraPurchaseCosts:
-      inputs.extraPurchaseCosts === FLEET_DESTINATION_FEE
-        ? 0
-        : inputs.extraPurchaseCosts,
+    includeDestinationFee: on,
   });
 }
 
@@ -1016,10 +1040,9 @@ export function encodeFleetSearchParams(inputs: FleetInputs): URLSearchParams {
     params,
     URL_KEYS.extra,
     String(clean.extraPurchaseCosts),
-    nearlyEqual(clean.extraPurchaseCosts, FLEET_DEFAULTS.extraPurchaseCosts) &&
-      !clean.destinationFeeOn,
+    nearlyEqual(clean.extraPurchaseCosts, FLEET_DEFAULTS.extraPurchaseCosts),
   );
-  setIfChanged(params, URL_KEYS.dest, "1", !clean.destinationFeeOn);
+  setIfChanged(params, URL_KEYS.dest, "1", !clean.includeDestinationFee);
   setIfChanged(
     params,
     URL_KEYS.buy,
@@ -1188,7 +1211,7 @@ export function decodeFleetSearchParams(
   if (price !== undefined) next.price = price;
   const extra = readNumber(params, URL_KEYS.extra);
   if (extra !== undefined) next.extraPurchaseCosts = extra;
-  if (params.get(URL_KEYS.dest) === "1") next.destinationFeeOn = true;
+  if (params.get(URL_KEYS.dest) === "1") next.includeDestinationFee = true;
   const buy = params.get(URL_KEYS.buy);
   if (buy === "cash" || buy === "financed") next.purchaseMode = buy;
   const down = readNumber(params, URL_KEYS.down);
@@ -1273,7 +1296,8 @@ export function buildFleetCsv(snapshot: FleetSnapshot): string {
     `input,preset,${inputs.preset}`,
     `input,price,${inputs.price}`,
     `input,extraPurchaseCosts,${snapshot.extraPurchaseCosts}`,
-    `input,destinationFeeOn,${inputs.destinationFeeOn}`,
+    `input,includeDestinationFee,${inputs.includeDestinationFee}`,
+    `input,destinationFee,${snapshot.destinationFee}`,
     `input,purchaseMode,${inputs.purchaseMode}`,
     `input,downPaymentPct,${inputs.downPaymentPct}`,
     `input,apr,${inputs.apr}`,
@@ -1297,7 +1321,7 @@ export function buildFleetCsv(snapshot: FleetSnapshot): string {
     `result,fullCostPaybackMonths,${snapshot.payback.fullCostMonths ?? ""}`,
     "month,loanPayment,interest,principal,remainingBalance,operatingCashFlow,netCashFlow,cumulativeNetCashFlow,cumulativePosition",
   ];
-  for (const row of snapshot.schedule.slice(0, inputs.horizonYears * 12)) {
+  for (const row of snapshot.schedule.filter((item) => item.month > 0).slice(0, inputs.horizonYears * 12)) {
     lines.push(
       [
         row.month,
@@ -1338,37 +1362,136 @@ export function buildFleetPlanSummary(snapshot: FleetSnapshot): string {
     .join("\n");
 }
 
+export function annualFleetNet(raw: Partial<FleetInputs> = {}): number {
+  const inputs = sanitizeFleetInputs(raw);
+  const extraPurchaseCosts = extraPurchaseCostsFromInputs(inputs);
+  const purchaseCost =
+    inputs.price + extraPurchaseCosts + destinationFeeFromInputs(inputs);
+  const financed = inputs.purchaseMode === "financed";
+  const upfrontPerCar = financed
+    ? purchaseCost * inputs.downPaymentPct
+    : purchaseCost;
+  const loanPerCar = financed ? purchaseCost - upfrontPerCar : 0;
+  const monthlyPayment = monthlyLoanPayment(
+    loanPerCar,
+    inputs.apr,
+    inputs.termMonths,
+  );
+  const paidMilesPerDay = paidMilesPerDayFromInputs(inputs);
+  const paidMilesYear = paidMilesPerDay * inputs.operatingDays;
+  const emptyShare = inputs.emptyShare;
+  const totalMilesYear =
+    emptyShare >= 1 ? paidMilesYear : paidMilesYear / (1 - emptyShare);
+  const elecPerMile = electricityCostPerMile(
+    inputs.mpge,
+    inputs.electricityPrice,
+  );
+  const grossFares = paidMilesYear * inputs.farePerPaidMile;
+  const ownerRevenue = grossFares * (1 - inputs.teslaShare);
+  const operatingCosts =
+    inputs.subscriptionMonthly * 12 +
+    inputs.insuranceAnnual +
+    totalMilesYear * elecPerMile +
+    inputs.cleaningPerDay * inputs.operatingDays +
+    inputs.registrationAnnual +
+    inputs.otherMonthly * 12;
+  const netCashFlow = ownerRevenue - operatingCosts - monthlyPayment * 12;
+  const fleetNet = inputs.cars * netCashFlow - inputs.overheadMonthly * 12;
+  if (!inputs.taxEnabled || inputs.taxRate >= 1) {
+    return fleetNet;
+  }
+  return fleetNet - Math.max(0, fleetNet) * inputs.taxRate;
+}
+
 export function sensitivityMilesFareGrid(
   inputs: FleetInputs,
   size: 3 | 5,
-): Array<{ miles: number; fare: number; net: number }> {
+): {
+  milesAxis: number[];
+  fareAxis: number[];
+  cells: number[][];
+} {
   const milesCenter = paidMilesPerDayFromInputs(inputs);
   const fareCenter = inputs.farePerPaidMile;
-  const milesOffsets = size === 5 ? [-0.4, -0.2, 0, 0.2, 0.4] : [-0.2, 0, 0.2];
-  const fareOffsets = milesOffsets;
-  const cells = [];
-  for (const fareOff of fareOffsets) {
-    for (const milesOff of milesOffsets) {
-      const miles = clampNumber(
-        milesCenter * (1 + milesOff),
-        FLEET_RANGES.paidMilesPerDay.min,
-        FLEET_RANGES.paidMilesPerDay.max,
-      );
-      const fare = clampNumber(
-        fareCenter * (1 + fareOff),
-        FLEET_RANGES.farePerPaidMile.min,
-        FLEET_RANGES.farePerPaidMile.max,
-      );
-      const snap = snapshotFleet({
+  const offsets = size === 5 ? [-0.4, -0.2, 0, 0.2, 0.4] : [-0.2, 0, 0.2];
+  const milesAxis = offsets.map((offset) =>
+    clampNumber(
+      milesCenter * (1 + offset),
+      FLEET_RANGES.paidMilesPerDay.min,
+      FLEET_RANGES.paidMilesPerDay.max,
+    ),
+  );
+  const fareAxis = offsets.map((offset) =>
+    clampNumber(
+      fareCenter * (1 + offset),
+      FLEET_RANGES.farePerPaidMile.min,
+      FLEET_RANGES.farePerPaidMile.max,
+    ),
+  );
+  const cells = milesAxis.map((miles) =>
+    fareAxis.map((fare) =>
+      annualFleetNet({
         ...inputs,
         rideMode: "miles",
         paidMilesPerDay: miles,
         farePerPaidMile: fare,
-      });
-      cells.push({ miles, fare, net: snap.fleet.headlineNet });
+      }),
+    ),
+  );
+  return { milesAxis, fareAxis, cells };
+}
+
+export type FleetWaterfallStep = {
+  id: string;
+  label: string;
+  amount: number;
+  start: number;
+  end: number;
+};
+
+export function fleetWaterfall(snapshot: FleetSnapshot): FleetWaterfallStep[] {
+  const cars = snapshot.inputs.cars;
+  const deductions: Array<[string, string, number]> = [
+    ["tesla", "Tesla cut", snapshot.fleet.teslaShare],
+    ["subscription", "Subscription", snapshot.perCar.subscription * cars],
+    ["loan", "Loan", snapshot.fleet.loanPayments],
+    ["insurance", "Insurance", snapshot.perCar.insurance * cars],
+    ["electricity", "Electricity", snapshot.perCar.electricity * cars],
+    ["cleaning", "Cleaning", snapshot.perCar.cleaning * cars],
+    ["registration", "Registration", snapshot.perCar.registration * cars],
+    ["other", "Other costs", snapshot.perCar.otherCosts * cars],
+    ["overhead", "Fleet overhead", snapshot.fleet.overhead],
+    ["tax", "Tax reserve", snapshot.fleet.taxReserve],
+  ];
+  const steps: FleetWaterfallStep[] = [
+    {
+      id: "gross",
+      label: "Gross fares",
+      amount: snapshot.fleet.grossFares,
+      start: 0,
+      end: snapshot.fleet.grossFares,
+    },
+  ];
+  let cursor = snapshot.fleet.grossFares;
+  for (const [id, label, amount] of deductions) {
+    if (amount === 0 && id !== "tax") {
+      continue;
     }
+    if (amount === 0) {
+      continue;
+    }
+    const start = cursor;
+    cursor -= amount;
+    steps.push({ id, label, amount: -amount, start, end: cursor });
   }
-  return cells;
+  steps.push({
+    id: "net",
+    label: cursor < 0 ? "Loss" : "Net",
+    amount: snapshot.fleet.headlineNet,
+    start: 0,
+    end: snapshot.fleet.headlineNet,
+  });
+  return steps;
 }
 
 export function sensitivityTornado(inputs: FleetInputs): Array<{
@@ -1377,7 +1500,7 @@ export function sensitivityTornado(inputs: FleetInputs): Array<{
   low: number;
   high: number;
 }> {
-  const base = snapshotFleet(inputs).fleet.headlineNet;
+  const base = annualFleetNet(inputs);
   const fields: Array<{
     id: keyof FleetInputs;
     label: string;
@@ -1408,8 +1531,8 @@ export function sensitivityTornado(inputs: FleetInputs): Array<{
       return {
         id: field.id,
         label: field.label,
-        low: snapshotFleet(lowInputs).fleet.headlineNet - base,
-        high: snapshotFleet(highInputs).fleet.headlineNet - base,
+        low: annualFleetNet(lowInputs) - base,
+        high: annualFleetNet(highInputs) - base,
       };
     })
     .sort(
@@ -1425,6 +1548,6 @@ export function presetComparison(
   return (["conservative", "base", "optimistic"] as const).map((id) => ({
     id,
     label: FLEET_PRESETS[id].label,
-    net: snapshotFleet(applyPreset(inputs, id)).fleet.headlineNet,
+    net: annualFleetNet(applyPreset(inputs, id)),
   }));
 }

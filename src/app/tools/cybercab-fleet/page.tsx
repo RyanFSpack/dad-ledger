@@ -7,16 +7,12 @@ import {
   cybercabFleetFaqs,
   CYBERCAB_FLEET_PATH,
   EP32_EPISODE_PATH,
-  FLEET_DIRECT_ANSWER,
   FLEET_DISCLAIMER,
   FLEET_EYEBROW,
   FLEET_H1,
   FLEET_META_DESCRIPTION,
-  FLEET_NOT_AFFILIATED,
-  FLEET_PERSONAL_USE_DETAIL,
-  FLEET_PERSONAL_USE_NOTE,
-  FLEET_PRICE_NOTES,
-  FLEET_Q2_2027_NOTE,
+  FLEET_PAGE_DISCLAIMER,
+  FLEET_SUBTITLE,
   FLEET_TITLE,
 } from "@/data/cybercab-fleet";
 import {
@@ -29,8 +25,6 @@ import { canonicalUrl } from "@/lib/site-url";
 
 const pageUrl = canonicalUrl(CYBERCAB_FLEET_PATH);
 const defaults = snapshotFleet();
-const fiveCars = snapshotFleet({ cars: 5 });
-const tenCars = snapshotFleet({ cars: 10 });
 
 export const metadata: Metadata = {
   title: { absolute: FLEET_TITLE },
@@ -73,6 +67,8 @@ const appSchema = {
 };
 
 export default function CybercabFleetPage() {
+  const summary = `Default Base case, one financed car: ${formatFleetUsd(roundDisplay(defaults.fleet.netCashFlow, 0))} a year, ${formatFleetUsd(roundDisplay(defaults.fleet.netCashFlow / 12, 0))} a month, full-cost payback ${defaults.payback.fullCostLabel}, break-even about ${roundDisplay(defaults.breakEven.paidMilesPerDay ?? 0, 1)} paid miles a day.`;
+
   return (
     <div className="cybercab-fleet">
       <JsonLd data={appSchema} />
@@ -82,82 +78,29 @@ export default function CybercabFleetPage() {
       <section className="cf-hero cf-navy" aria-labelledby="fleet-hero-heading">
         <div className="cf-wrap">
           <Breadcrumbs items={crumbs} />
-          <p className="cf-kicker mt-8">{FLEET_EYEBROW}</p>
+          <p className="cf-kicker mt-4">{FLEET_EYEBROW}</p>
           <h1 id="fleet-hero-heading">{FLEET_H1}</h1>
-          <p className="cf-hero-answer">{FLEET_DIRECT_ANSWER}</p>
-          <p className="cf-quiet">{FLEET_PERSONAL_USE_NOTE}</p>
-          <details className="cf-quiet">
-            <summary>Owner terms</summary>
-            <p className="mt-2">{FLEET_PERSONAL_USE_DETAIL}</p>
-            <p className="mt-2">{FLEET_Q2_2027_NOTE}</p>
-            <p className="mt-2">{FLEET_PRICE_NOTES}</p>
-          </details>
+          <p className="cf-hero-answer">{FLEET_SUBTITLE}</p>
+          <p className="cf-quiet">{FLEET_PAGE_DISCLAIMER}</p>
+          <p className="cf-quiet">{FLEET_DISCLAIMER}</p>
         </div>
       </section>
 
-      <section className="cf-band cf-cream" aria-labelledby="default-results-heading">
-        <div className="cf-wrap">
-          <h2 id="default-results-heading" className="text-3xl">
-            Default Base results
-          </h2>
-          <p className="mt-3 max-w-3xl leading-relaxed">
-            One financed car in the Base case nets{" "}
-            {formatFleetUsd(roundDisplay(defaults.fleet.netCashFlow, 0))} a year,
-            or {formatFleetUsd(roundDisplay(defaults.fleet.netCashFlow / 12, 0))} a
-            month, before income tax. Five cars net{" "}
-            {formatFleetUsd(roundDisplay(fiveCars.fleet.netCashFlow, 0))} a year. Ten cars net{" "}
-            {formatFleetUsd(roundDisplay(tenCars.fleet.netCashFlow, 0))} a year. Full-cost payback is{" "}
-            {defaults.payback.fullCostLabel}. Break-even is about{" "}
-            {roundDisplay(defaults.breakEven.paidMilesPerDay ?? 0, 1)} paid miles
-            a day. Illustrative only.
-          </p>
-          <div className="cf-table-wrap mt-6">
-            <table>
-              <caption>Worked Base case, one car, illustrative</caption>
-              <thead>
-                <tr>
-                  <th>Line</th>
-                  <th>Per year</th>
-                  <th>Per month</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th>Gross fares</th>
-                  <td>{formatFleetUsd(defaults.perCar.grossFares)}</td>
-                  <td>{formatFleetUsd(defaults.perCar.grossFares / 12)}</td>
-                </tr>
-                <tr>
-                  <th>Tesla&apos;s assumed 35%</th>
-                  <td>{formatFleetUsd(-defaults.perCar.teslaShare)}</td>
-                  <td>{formatFleetUsd(-defaults.perCar.teslaShare / 12)}</td>
-                </tr>
-                <tr>
-                  <th>Owner revenue</th>
-                  <td>{formatFleetUsd(defaults.perCar.ownerRevenue)}</td>
-                  <td>{formatFleetUsd(defaults.perCar.ownerRevenue / 12)}</td>
-                </tr>
-                <tr>
-                  <th>Net, before income tax</th>
-                  <td>{formatFleetUsd(roundDisplay(defaults.perCar.netCashFlow, 0))}</td>
-                  <td>
-                    {formatFleetUsd(roundDisplay(defaults.perCar.netCashFlow / 12, 0))}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+      <noscript>
+        <section className="cf-band cf-cream">
+          <div className="cf-wrap">
+            <p>{summary}</p>
           </div>
-        </div>
-      </section>
+        </section>
+      </noscript>
+      <p className="sr-only">{summary}</p>
 
       <CybercabFleetApp />
 
       <section className="cf-band cf-cream">
         <div className="cf-wrap">
           <FaqSection faqs={cybercabFleetFaqs} />
-          <p className="mt-8 text-sm text-[#3e4a45]">
-            {FLEET_DISCLAIMER} {FLEET_NOT_AFFILIATED}
-          </p>
+          <p className="mt-6 text-sm text-[#0B132B]">{FLEET_DISCLAIMER}</p>
         </div>
       </section>
     </div>
