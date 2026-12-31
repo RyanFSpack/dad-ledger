@@ -1,4 +1,5 @@
 export const companionPostByVideoId: Record<string, string> = {
+  ABFYUYvoQWo: "optimus-gen-3",
   qTmoYc8J_00: "spacex-shares-trump-accounts-app",
   LOO2gwvVM_E: "starship-flight-16-double-catch-flywheel",
   dJJXRErJwEc: "your-kid-owns-spacex-now-2-shares",

@@ -33,9 +33,9 @@ afterEach(() => {
 });
 
 describe("youtubeArchive catalog", () => {
-  it("contains all 127 videos (38 long-form, 89 shorts) and required Ep19–Ep35 IDs", () => {
-    expect(youtubeArchive).toHaveLength(127);
-    expect(youtubeArchive.filter((v) => !v.is_short)).toHaveLength(38);
+  it("contains all 128 videos (39 long-form, 89 shorts) and required Ep19–Ep36 IDs", () => {
+    expect(youtubeArchive).toHaveLength(128);
+    expect(youtubeArchive.filter((v) => !v.is_short)).toHaveLength(39);
     expect(youtubeArchive.filter((v) => v.is_short)).toHaveLength(89);
 
     expect(youtubeArchive.find((entry) => entry.id === "F_G7bxlDMbA")).toMatchObject({
@@ -57,6 +57,17 @@ describe("youtubeArchive catalog", () => {
       duration_seconds: 588,
       is_short: false,
     });
+
+    expect(youtubeArchive.find((entry) => entry.id === "ABFYUYvoQWo")).toMatchObject({
+      id: "ABFYUYvoQWo",
+      title: "20,000 Robots a Week? Optimus Gen 3 Is Here",
+      published_at: "2026-12-31T22:08:32Z",
+      duration_seconds: 598,
+      is_short: false,
+    });
+    expect(
+      youtubeArchive.find((entry) => entry.id === "ABFYUYvoQWo")?.description,
+    ).toContain("Tesla just dropped its Optimus Gen 3 video");
 
     const ep20 = youtubeArchive.find((entry) => entry.id === "qTmoYc8J_00");
     expect(ep20).toMatchObject({
@@ -155,6 +166,7 @@ describe("youtubeArchive catalog", () => {
     const ids = new Set(youtubeArchive.map((v) => v.id));
     for (const requiredId of [
       "F_G7bxlDMbA",
+      "ABFYUYvoQWo",
       "bddvoJ-Thk8",
       "4V4CFtoBgZU",
       "-UKjPJjOPrQ",
@@ -222,14 +234,14 @@ describe("mergeYouTubeArchive", () => {
         id: "newLongEp999",
         title: "Ep 20: Brand New Long Episode",
         url: "https://www.youtube.com/watch?v=newLongEp999",
-        publishedAt: "2026-12-30T18:00:00Z",
+        publishedAt: "2027-01-03T18:00:00Z",
         thumbnailUrl: "https://i.ytimg.com/vi/newLongEp999/hqdefault.jpg",
       },
       {
         id: "newShort999",
         title: "Brand New Short #Shorts",
         url: "https://www.youtube.com/watch?v=newShort999",
-        publishedAt: "2026-12-30T17:00:00Z",
+        publishedAt: "2027-01-03T17:00:00Z",
         thumbnailUrl: "https://i.ytimg.com/vi/newShort999/hqdefault.jpg",
       },
       ...overlapping13,
@@ -261,7 +273,7 @@ describe("getAllYouTubeVideos with mocked RSS fetch", () => {
       {
         id: "rssOnly1234",
         title: "Live RSS Upload #short",
-        published: "2026-12-30T12:00:00Z",
+        published: "2027-01-03T12:00:00Z",
       },
       {
         id: "eY425SxglvE",
@@ -301,6 +313,7 @@ describe("getAllYouTubeVideos with mocked RSS fetch", () => {
     expect(videos[0]?.id).toBe("F_G7bxlDMbA");
     expect(videos[videos.length - 1]?.id).toBe("SvZRy_vgaVQ");
     expect(videos.some((video) => video.id === "7tVZNc5T0IY")).toBe(false);
+    expect(videos.some((video) => video.id === "ABFYUYvoQWo")).toBe(true);
     expect(videos.some((video) => video.id === "bddvoJ-Thk8")).toBe(true);
     expect(videos.some((video) => video.id === "F_G7bxlDMbA")).toBe(true);
   });
