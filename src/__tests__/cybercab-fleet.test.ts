@@ -1,0 +1,275 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import {
+  cybercabFleetFaqs,
+  CYBERCAB_FLEET_PATH,
+  FLEET_DEFAULTS,
+  FLEET_DESTINATION_FEE,
+  FLEET_DIRECT_ANSWER,
+  FLEET_DISCLAIMER,
+  FLEET_H1,
+  FLEET_META_DESCRIPTION,
+  FLEET_TITLE,
+} from "@/data/cybercab-fleet";
+import {
+  applyPreset,
+  buildFleetCsv,
+  decodeFleetSearchParams,
+  defaultFleetInputs,
+  encodeFleetSearchParams,
+  formatFleetUsd,
+  monthlyLoanPayment,
+  resetToEp32Base,
+  roundDisplay,
+  snapshotFleet,
+  toggleDestinationFee,
+} from "@/lib/cybercab-fleet";
+import { faqPageSchema } from "@/lib/schema";
+import sitemap from "@/app/sitemap";
+
+function readSrc(relativePath: string): string {
+  return readFileSync(path.join(process.cwd(), relativePath), "utf8");
+}
+
+describe("cybercab fleet math", () => {
+  it("matches the Ep32 financed Base case for one car", () => {
+    const snap = snapshotFleet();
+    expect(snap.monthlyLoanPayment).toBeCloseTo(595.82, 2);
+    expect(snap.fiveYearInterest).toBeCloseTo(5759.25, 2);
+    expect(snap.paidMilesYear).toBe(34_500);
+    expect(snap.totalMilesYear).toBe(46_000);
+    expect(snap.perCar.grossFares).toBe(75_900);
+    expect(snap.perCar.teslaShare).toBe(26_565);
+    expect(snap.perCar.ownerRevenue).toBe(49_335);
+    expect(snap.perCar.subscription).toBe(3_588);
+    expect(snap.perCar.loanPayments).toBeCloseTo(7_149.85, 1);
+    expect(snap.perCar.insurance).toBe(6_000);
+    expect(roundDisplay(snap.perCar.electricity, 0)).toBe(4_880);
+    expect(snap.perCar.cleaning).toBe(2_760);
+    expect(snap.perCar.registration).toBe(802);
+    expect(roundDisplay(snap.perCar.netCashFlow, 0)).toBe(24_156);
+    expect(roundDisplay(snap.perCar.netCashFlow / 12, 0)).toBe(2_013);
+    expect(roundDisplay(snap.electricityPerMile, 3)).toBe(0.106);
+  });
+
+  it("matches the nine Ep32 scenario and fleet combinations", () => {
+    const cases = [
+      { preset: "conservative" as const, cars: 1, net: -12_333 },
+      { preset: "conservative" as const, cars: 5, net: -61_663 },
+      { preset: "conservative" as const, cars: 10, net: -123_326 },
+      { preset: "base" as const, cars: 1, net: 24_156 },
+      { preset: "base" as const, cars: 5, net: 120_778 },
+      { preset: "base" as const, cars: 10, net: 241_555 },
+      { preset: "optimistic" as const, cars: 1, net: 79_610 },
+      { preset: "optimistic" as const, cars: 5, net: 398_050 },
+      { preset: "optimistic" as const, cars: 10, net: 796_100 },
+    ];
+    for (const row of cases) {
+      const snap = snapshotFleet(
+        applyPreset(defaultFleetInputs({ cars: row.cars }), row.preset),
+      );
+      expect(roundDisplay(snap.fleet.netCashFlow, 0)).toBe(row.net);
+    }
+  });
+
+  it("matches cash, 20% down, payback, yield, and break-even from the plan", () => {
+    const financed = snapshotFleet();
+    const cash = snapshotFleet({ purchaseMode: "cash" });
+    const down = snapshotFleet({ downPaymentPct: 0.2 });
+
+    expect(roundDisplay(cash.fleet.netCashFlow, 0)).toBe(31_305);
+    expect(cash.upfrontCash).toBe(29_990);
+    expect(roundDisplay(financed.payback.fullCostMonths ?? 0, 1)).toBe(12.3);
+    expect(roundDisplay(cash.payback.fullCostMonths ?? 0, 1)).toBe(11.5);
+    expect(roundDisplay(financed.returns.cashYield, 3)).toBe(0.805);
+    expect(roundDisplay(cash.returns.cashYield, 3)).toBe(1.044);
+    expect(financed.returns.cashOnCashLabel).toBe("N/A — $0 down");
+    expect(down.upfrontCash).toBe(5_998);
+    expect(down.monthlyLoanPayment).toBeCloseTo(476.66, 2);
+    expect(roundDisplay(down.fleet.netCashFlow, 0)).toBe(25_586);
+    expect(roundDisplay((down.returns.cashOnCash ?? 0) * 100, 1)).toBe(426.6);
+
+    expect(roundDisplay(financed.breakEven.paidMilesPerDay ?? 0, 1)).toBe(45.7);
+    expect(roundDisplay(financed.breakEven.farePerPaidMile ?? 0, 2)).toBe(1.12);
+    expect(roundDisplay(financed.breakEven.maxTeslaShare ?? 0, 2)).toBe(0.67);
+
+    const conservative = snapshotFleet(applyPreset(defaultFleetInputs(), "conservative"));
+    const optimistic = snapshotFleet(applyPreset(defaultFleetInputs(), "optimistic"));
+    expect(roundDisplay(conservative.breakEven.paidMilesPerDay ?? 0, 1)).toBe(108.7);
+    expect(roundDisplay(optimistic.breakEven.paidMilesPerDay ?? 0, 1)).toBe(26.0);
+
+    const paycheck = snapshotFleet({ paycheckAmount: 60_000, paycheckPeriod: "year" });
+    expect(paycheck.paycheck.carsNeeded).toBe(3);
+    const conservativePay = snapshotFleet({
+      ...applyPreset(defaultFleetInputs(), "conservative"),
+      paycheckAmount: 60_000,
+      paycheckPeriod: "year",
+    });
+    expect(conservativePay.paycheck.message).toContain("won't replace");
+  });
+
+  it("handles zero APR, cash, down payment, destination fee, and overhead", () => {
+    expect(monthlyLoanPayment(29_990, 0, 60)).toBeCloseTo(29_990 / 60, 8);
+    const zeroApr = snapshotFleet({ apr: 0 });
+    expect(zeroApr.monthlyLoanPayment).toBeCloseTo(29_990 / 60, 8);
+    expect(zeroApr.fiveYearInterest).toBe(0);
+
+    const fullDown = snapshotFleet({ downPaymentPct: 1 });
+    expect(fullDown.loanAmount).toBe(0);
+    expect(fullDown.monthlyLoanPayment).toBe(0);
+    expect(roundDisplay(fullDown.fleet.netCashFlow, 0)).toBe(31_305);
+
+    const dest = snapshotFleet(toggleDestinationFee(defaultFleetInputs(), true));
+    expect(dest.extraPurchaseCosts).toBe(FLEET_DESTINATION_FEE);
+    expect(dest.purchaseCost).toBe(29_990 + 1_390);
+    expect(dest.monthlyLoanPayment).toBeGreaterThan(595.82);
+
+    const overhead = snapshotFleet({ cars: 5, overheadMonthly: 100 });
+    const baseFive = snapshotFleet({ cars: 5 });
+    expect(overhead.fleet.netCashFlow).toBeCloseTo(
+      baseFive.fleet.netCashFlow - 1_200,
+      6,
+    );
+  });
+
+  it("clamps edge cases and keeps a 25-car garage", () => {
+    const zeroMiles = snapshotFleet({ paidMilesPerDay: 0 });
+    expect(zeroMiles.perCar.grossFares).toBe(0);
+    expect(zeroMiles.fleet.netCashFlow).toBeLessThan(0);
+
+    const negative = snapshotFleet({
+      cars: -4,
+      paidMilesPerDay: -10,
+      farePerPaidMile: -1,
+    });
+    expect(negative.inputs.cars).toBe(1);
+    expect(negative.inputs.paidMilesPerDay).toBe(0);
+    expect(negative.inputs.farePerPaidMile).toBe(0);
+
+    const maxed = snapshotFleet({ cars: 99 });
+    expect(maxed.inputs.cars).toBe(25);
+    expect(maxed.schedule.length).toBeGreaterThanOrEqual(60);
+
+    const zeroDays = snapshotFleet({ operatingDays: 0 });
+    expect(zeroDays.paidMilesYear).toBe(0);
+    expect(zeroDays.perCar.cleaning).toBe(0);
+    expect(zeroDays.breakEven.message).toBeTruthy();
+  });
+
+  it("round-trips URL state and ignores unknown versions", () => {
+    const original = defaultFleetInputs({
+      cars: 5,
+      purchaseMode: "cash",
+      paidMilesPerDay: 120,
+      farePerPaidMile: 2.4,
+      destinationFeeOn: true,
+      extraPurchaseCosts: FLEET_DESTINATION_FEE,
+      paycheckAmount: 5_000,
+      paycheckPeriod: "month",
+      includePaycheckInLink: true,
+      remainingValuePct: 0.2,
+      taxEnabled: true,
+      taxRate: 0.22,
+    });
+    const encoded = encodeFleetSearchParams(original);
+    const decoded = decodeFleetSearchParams(encoded);
+    expect(decoded.cars).toBe(5);
+    expect(decoded.purchaseMode).toBe("cash");
+    expect(decoded.paidMilesPerDay).toBe(120);
+    expect(decoded.farePerPaidMile).toBe(2.4);
+    expect(decoded.destinationFeeOn).toBe(true);
+    expect(decoded.extraPurchaseCosts).toBe(FLEET_DESTINATION_FEE);
+    expect(decoded.paycheckAmount).toBe(5_000);
+    expect(decoded.paycheckPeriod).toBe("month");
+    expect(decoded.remainingValuePct).toBe(0.2);
+    expect(decoded.taxEnabled).toBe(true);
+    expect(decoded.taxRate).toBe(0.22);
+
+    const hiddenPay = encodeFleetSearchParams(
+      defaultFleetInputs({ paycheckAmount: 5_000, includePaycheckInLink: false }),
+    );
+    expect(hiddenPay.get("pay")).toBeNull();
+
+    const future = decodeFleetSearchParams("v=9&cars=10");
+    expect(future).toEqual(resetToEp32Base());
+
+    const junk = decodeFleetSearchParams("v=1&cars=nope&fare=abc&buy=lease");
+    expect(junk.cars).toBe(FLEET_DEFAULTS.cars);
+    expect(junk.farePerPaidMile).toBe(FLEET_DEFAULTS.farePerPaidMile);
+    expect(junk.purchaseMode).toBe("financed");
+  });
+
+  it("builds a monthly CSV with inputs and horizon rows", () => {
+    const snap = snapshotFleet({ cars: 2 });
+    const csv = buildFleetCsv(snap);
+    expect(csv).toContain("input,cars,2");
+    expect(csv).toContain("result,fleetNetAnnual,");
+    const monthRows = csv
+      .trim()
+      .split("\n")
+      .filter((line) => /^\d+,/.test(line));
+    expect(monthRows).toHaveLength(60);
+    expect(csv).not.toContain("dadkitcheck.com");
+  });
+
+  it("formats signed dollars for losses", () => {
+    expect(formatFleetUsd(-12333, 0)).toContain("12,333");
+    expect(formatFleetUsd(-12333, 0).startsWith("−")).toBe(true);
+  });
+});
+
+describe("cybercab fleet page wiring", () => {
+  it("keeps FAQ schema identical to the visible FAQ copy", () => {
+    expect(cybercabFleetFaqs).toHaveLength(6);
+    const schema = faqPageSchema(cybercabFleetFaqs);
+    expect(schema.mainEntity).toEqual(
+      cybercabFleetFaqs.map((faq) => ({
+        "@type": "Question",
+        name: faq.question,
+        acceptedAnswer: { "@type": "Answer", text: faq.answer },
+      })),
+    );
+    const page = readSrc("src/app/tools/cybercab-fleet/page.tsx");
+    for (const faq of cybercabFleetFaqs) {
+      expect(page).toContain("cybercabFleetFaqs");
+      expect(faq.question.length).toBeGreaterThan(0);
+      expect(faq.answer.length).toBeGreaterThan(0);
+    }
+    expect(FLEET_DIRECT_ANSWER.split(/\s+/).length).toBeGreaterThanOrEqual(40);
+    expect(FLEET_DIRECT_ANSWER.split(/\s+/).length).toBeLessThanOrEqual(60);
+    expect(page).toContain("FLEET_H1");
+    expect(FLEET_H1).toBe("Build your fleet. See what your family keeps.");
+    expect(page).toContain("FLEET_DIRECT_ANSWER");
+    expect(page).toContain("WebApplication");
+    expect(page).toContain("faqPageSchema(cybercabFleetFaqs)");
+    expect(page).toContain("FLEET_DISCLAIMER");
+    expect(FLEET_DISCLAIMER).toBe("Education, not financial advice.");
+    expect(page).not.toContain("dadkitcheck.com");
+    expect(page).not.toContain("LLC");
+  });
+
+  it("lists the tool in the sitemap and llms files", async () => {
+    const entries = await sitemap();
+    expect(
+      entries.some(
+        (entry) => entry.url === `https://www.dadledger.com${CYBERCAB_FLEET_PATH}`,
+      ),
+    ).toBe(true);
+    const llms = readSrc("public/llms.txt");
+    const full = readSrc("public/llms-full.txt");
+    expect(llms).toContain("https://www.dadledger.com/tools/cybercab-fleet");
+    expect(full).toContain("https://www.dadledger.com/tools/cybercab-fleet");
+    expect(llms.toLowerCase()).not.toContain("dadkitcheck.com");
+    expect(full.toLowerCase()).not.toContain("dadkitcheck.com");
+  });
+
+  it("uses the plan title and meta description", () => {
+    expect(FLEET_TITLE).toBe(
+      "Cybercab Fleet Calculator: Costs, Earnings & Payback | The Dad Ledger",
+    );
+    expect(FLEET_META_DESCRIPTION).toBe(
+      "Free Cybercab fleet calculator. See how 1 to 25 cars could earn, what they cost, and how many it could take to replace a paycheck.",
+    );
+  });
+});

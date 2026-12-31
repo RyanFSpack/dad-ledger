@@ -5,6 +5,7 @@ import { Breadcrumbs } from "@/components/breadcrumbs";
 import { FaqSection } from "@/components/faq-section";
 import { JsonLd } from "@/components/json-ld";
 import { LiteYouTube } from "@/components/lite-youtube";
+import { CYBERCAB_FLEET_PATH } from "@/data/cybercab-fleet";
 import { episodeDetails } from "@/data/episode-details";
 import { episodeFaqs } from "@/data/page-faqs";
 import {
@@ -143,6 +144,14 @@ export default async function EpisodePage({
           </a>
         </p>
       </section>
+
+      {video.id === "e9bYNmHOjzQ" ? (
+        <p className="mt-6 text-sm">
+          <Link className="text-link font-semibold" href={CYBERCAB_FLEET_PATH}>
+            Try these numbers with your own fleet →
+          </Link>
+        </p>
+      ) : null}
 
       {isSpacexRelatedEpisode(video.id) ? (
         <aside className="note mt-10 rounded-r-xl">

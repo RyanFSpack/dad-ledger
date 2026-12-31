@@ -44,6 +44,11 @@ import {
   HOME_WATCH_EPISODE,
   HOME_WHY_STORY,
 } from "@/data/homepage-copy";
+import {
+  CYBERCAB_FLEET_PATH,
+  FLEET_HOME_CARD_LINK,
+  FLEET_HOME_CARD_TITLE,
+} from "@/data/cybercab-fleet";
 import { homeFaqs } from "@/data/page-faqs";
 import { SAVINGS_YIELD_CALCULATOR_PATH } from "@/data/spacex-trump-accounts";
 import { getPosts } from "@/lib/blog";
@@ -223,6 +228,14 @@ export default async function HomePage() {
                         <li>
                           <Link
                             className="home-text-link"
+                            href={CYBERCAB_FLEET_PATH}
+                          >
+                            {FLEET_HOME_CARD_TITLE}
+                          </Link>
+                        </li>
+                        <li>
+                          <Link
+                            className="home-text-link"
                             href={SAVINGS_YIELD_CALCULATOR_PATH}
                           >
                             {HOME_SAVINGS_CARD_TITLE}
@@ -283,6 +296,16 @@ export default async function HomePage() {
                       </Link>
                     </h3>
                     <p className="mt-3 text-slate-100">{card.dek}</p>
+                    {card.kicker === "Cybercab Fleet Math" ? (
+                      <p className="mt-4">
+                        <Link
+                          className="home-text-link font-semibold"
+                          href={CYBERCAB_FLEET_PATH}
+                        >
+                          {FLEET_HOME_CARD_LINK}
+                        </Link>
+                      </p>
+                    ) : null}
                   </article>
                 </ScrollReveal>
               </li>
@@ -315,6 +338,25 @@ export default async function HomePage() {
                 className="home-giant home-giant-navy"
                 value={defaultSnapshot.at65.balance}
               />
+            </article>
+          </ScrollReveal>
+          <ScrollReveal delayMs={140}>
+            <article className="home-card home-clock-callout mt-5">
+              <div>
+                <h3 className="home-display text-2xl sm:text-3xl">
+                  <Link className="home-text-link" href={CYBERCAB_FLEET_PATH}>
+                    {FLEET_HOME_CARD_TITLE}
+                  </Link>
+                </h3>
+                <p className="mt-5">
+                  <Link
+                    className="home-text-link font-semibold"
+                    href={CYBERCAB_FLEET_PATH}
+                  >
+                    {FLEET_HOME_CARD_LINK}
+                  </Link>
+                </p>
+              </div>
             </article>
           </ScrollReveal>
         </div>
