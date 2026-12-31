@@ -27,6 +27,128 @@ export type EpisodeDetails = {
 
 // Keyed by YouTube video id (e.g. "dQw4w9WgXcQ").
 export const episodeDetails: Record<string, EpisodeDetails> = {
+  "bddvoJ-Thk8": {
+    directAnswer:
+      'On Tuesday, December 29, 2026, Marques Brownlee (MKBHD) posted an eight-minute walkthrough of his Tesla Cybercab, a car with no steering wheel and no pedals. His caption called it "The state of the third privately owned Cybercab," six days after Tesla delivered the first private Cybercab to Matt Holm in Austin on December 23, 2026. Brownlee called the car "a fascinating glimpse into the future" and "a very obviously buggy, not really ready for regular people type of product." For a dad, that\'s a reason to watch closely, not a reason to rush out and buy.',
+    keyNumbers: [
+      {
+        label: "Brownlee's Cybercab walkthrough",
+        value: "December 29, 2026",
+        note: 'Caption: "The state of the third privately owned Cybercab"',
+      },
+      {
+        label: "First private Cybercab delivery",
+        value: "December 23, 2026",
+        note: "Matt Holm, Austin",
+      },
+      {
+        label: "Cybercab price",
+        value: "$29,990",
+        note: "Plus a required $299 monthly autonomy subscription",
+      },
+      {
+        label: "Speed limit reported by Brownlee",
+        value: "50 miles per hour",
+        note: "He said he was told at delivery that the car avoids highways and doesn't go over 50 mph",
+      },
+      {
+        label: "Estimated U.S. traffic deaths, 2025",
+        value: "36,640",
+        note: "NHTSA; record low; 39,254 in 2024",
+      },
+      {
+        label: "Crashes with driver assigned the critical reason",
+        value: "94%",
+        note: "NHTSA National Motor Vehicle Crash Causation Survey",
+      },
+      {
+        label: "Waymo miles with no human driver",
+        value: "339.1 million",
+        note: "Through September 2026; Waymo's own data, not Tesla's",
+      },
+      {
+        label: "Waymo crash reductions",
+        value: "84% fewer injury-causing; 95% fewer serious injury or worse",
+        note: "Waymo's own data compared with human drivers; IIHS reported 68% fewer police-reportable crashes per mile on July 23, 2026",
+      },
+      {
+        label: "Chattanooga federal grant",
+        value: "$25 million",
+        note: "Autonomous buses and a learning lab",
+      },
+      {
+        label: "U.S. metro areas",
+        value: "26",
+        note: "Waymo or Tesla Robotaxi carrying the public, announced, or preparing; Robotaxi Report, as of December 28, 2026",
+      },
+    ],
+    asOf: "2026-12-29",
+    sources: [
+      {
+        label:
+          "Marques Brownlee on X, The state of the third privately owned Cybercab; caption and eight-minute walkthrough",
+        url: "https://x.com/MKBHD/status/2138068379009491227",
+      },
+      {
+        label:
+          "Not a Tesla App, October 2024 bet; price and required subscription; expected pickup in personal deliveries and more open ordering",
+        url: "https://www.notateslaapp.com/news/5273/musk-says-mkbhd-has-his-tesla-cybercab-time-to-shave",
+      },
+      {
+        label:
+          "Not a Tesla App, First private Cybercab delivered to Matt Holm in Austin",
+        url: "https://www.notateslaapp.com/news/5245/tesla-makes-history-with-first-personal-cybercab-delivery",
+      },
+      {
+        label:
+          "TechCrunch, Price; private Cybercabs restricted to approved Tesla robotaxi areas",
+        url: "https://techcrunch.com/2026/12/23/tesla-delivers-its-first-cybercab-to-a-private-customer/",
+      },
+      {
+        label: "NHTSA, 2025 early estimate and 2024 annual traffic fatalities",
+        url: "https://www.nhtsa.gov/press-releases/traffic-deaths-2025-early-estimates-2024-annual",
+      },
+      {
+        label:
+          "NHTSA National Motor Vehicle Crash Causation Survey, Critical reason assigned to the driver in 94% of crashes",
+        url: "https://www.govinfo.gov/app/details/GOVPUB-TD8-PURL-gpo172313",
+      },
+      {
+        label:
+          "Waymo Safety Impact, Waymo's own rider-only mileage through September 2026 and crash comparisons",
+        url: "https://waymo.com/safety/impact/",
+      },
+      {
+        label:
+          "Insurance Institute for Highway Safety, Waymo driverless vehicles and police-reportable crashes",
+        url: "https://www.iihs.org/news/detail/waymos-driverless-cars-crash-less-often-than-people",
+      },
+      {
+        label:
+          "NHTSA, Audit Query into Tesla's Cybercab self-certification; rulemakings",
+        url: "https://www.nhtsa.gov/press-releases/investigation-tesla-cybercab-self-certification",
+      },
+      {
+        label: "Recall Gazette, Cybercab audit still listed as open",
+        url: "https://recallgazette.com/investigations/aq26002",
+      },
+      {
+        label:
+          "hklaw.com, U.S. Department of Transportation national strategy for automated vehicles, fiscal years 2026-2030, released September 3, 2026",
+        url: "https://www.hklaw.com/en/insights/publications/2026/09/the-road-ahead-for-driverless-vehicles-dot-unveils-av-5",
+      },
+      {
+        label:
+          "Chattanoogan, Chattanooga transit agency federal grant for autonomous buses and a learning lab",
+        url: "https://www.chattanoogan.com/2026/9/3/522914/CARTA-To-Have-Driver-Less-Shuttle-Buses.aspx",
+      },
+      {
+        label:
+          "Robotaxi Report, Secondary tracker; 26 U.S. metro areas as of December 28, 2026",
+        url: "https://robotaxireport.com/cities/",
+      },
+    ],
+  },
   "4V4CFtoBgZU": {
     directAnswer:
       "Early Monday, December 28, 2026, the United States struck Cuba, an island about 90 miles from Florida. Both governments confirm the strike. President Trump called it a precision strike on a military facility and naval shipyard in the Port of Havana that he said was tied to Cuba's drone and missile program. Cuba's President Miguel Díaz-Canel called it limited but completely unjustified, said one person was injured, and denied that Cuba has offensive weapons aimed at the U.S. Cuba later cut diplomatic relations with the United States. In early Monday trading, oil briefly spiked and then stabilized, and AAA's national average for regular gas was slightly lower than on Sunday, December 27, 2026. This is a developing story; facts as of the morning of Monday, December 28, 2026 (Mountain Time). Education, not financial advice.",
