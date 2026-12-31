@@ -100,6 +100,8 @@ export default async function BlogPostPage({
     { name: post.title, path: `/blog/${post.slug}` },
   ];
   const faqs = blogPostFaqs[post.slug] ?? [];
+  const faqsAlreadyInBody =
+    faqs.length > 0 && faqs.every((faq) => post.content.includes(faq.question));
   const companionVideoId = companionVideoByPostSlug[post.slug];
 
   return (
@@ -145,7 +147,7 @@ export default async function BlogPostPage({
         />
       </div>
 
-      {faqs.length > 0 ? <FaqSection faqs={faqs} /> : null}
+      {faqs.length > 0 && !faqsAlreadyInBody ? <FaqSection faqs={faqs} /> : null}
 
       <aside className="mt-12 max-w-2xl rounded-2xl border border-line bg-white p-6">
         <h2 className="text-xl font-semibold tracking-tight">Keep going</h2>
