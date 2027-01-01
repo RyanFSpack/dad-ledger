@@ -604,11 +604,14 @@ body:has(.cybercab-fleet) {
 
 .cybercab-fleet .cf-result-strip {
   display: none;
+  position: relative;
+  z-index: 4;
   justify-content: space-between;
   gap: 0.75rem;
   align-items: baseline;
   padding: 0.7rem 0.9rem 0.85rem;
   color: #faf8f5;
+  background: #0a1a35;
   border-top: 1px solid rgba(212, 175, 55, 0.28);
 }
 
@@ -624,6 +627,10 @@ body:has(.cybercab-fleet) {
 @media (max-width: 959px) {
   .cybercab-fleet .cf-result-strip {
     display: flex;
+  }
+
+  .cybercab-fleet .cf-road-lane {
+    bottom: 4.7rem;
   }
 }
 

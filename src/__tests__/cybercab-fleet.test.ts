@@ -495,4 +495,11 @@ describe("cybercab fleet v3 state and bugs", () => {
     expect(page).not.toContain("email alert");
     expect(app).not.toContain("dadkitcheck.com");
   });
+
+  it("keeps the mobile result strip on solid garage navy", () => {
+    const css = readSrc("src/app/tools/cybercab-fleet/cybercab-fleet.css");
+    expect(css).toContain(".cybercab-fleet .cf-result-strip");
+    expect(css).toContain("background: #0a1a35");
+    expect(css).toContain("bottom: 4.7rem");
+  });
 });
