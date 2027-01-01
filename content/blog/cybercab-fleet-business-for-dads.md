@@ -106,6 +106,8 @@ Income tax and depot overhead for five or ten cars are excluded, so the multi-ca
 
 *Illustrative math, before income tax. Not a forecast, and not financial advice.*
 
+<p class="note"><a href="/tools/cybercab-fleet">Try these numbers with your own fleet →</a></p>
+
 Read that honestly. One car is a side-hustle test, and in the conservative case it loses money. Five cars, in the base case, is real family income, the zone where a dad could think about replacing a paycheck. Ten cars is a small fleet business, with more cleaning, more downtime, and more risk if the assumptions slip.
 
 And none of it happens until Tesla says owners can earn.
@@ -148,7 +150,7 @@ Now the risks:
 ## The Dad playbook
 
 1. **Don't buy a personal Cybercab expecting income the contract doesn't allow.** As of December 26, 2026, the personal-use agreement requires Tesla's written authorization for commercial use.
-2. **Build the spreadsheet before the fleet.** Change the paid miles, the fare, the owner share, and the insurance, and see where your own break-even sits. In our base assumptions, one car breaks even at about 46 paid miles a day. That's illustrative math.
+2. **Build the spreadsheet before the fleet.** Change the paid miles, the fare, the owner share, and the insurance, and see where your own break-even sits. In our base assumptions, one car breaks even at about 46 paid miles a day. That's illustrative math. [Open the Cybercab Fleet Calculator](/tools/cybercab-fleet).
 3. **Keep the family emergency fund separate from the business.** A fleet is a business loan with wheels, not a savings account.
 4. **Watch for three signals:** written owner terms, a published revenue split, and insurance rules for customer cars.
 
