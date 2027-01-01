@@ -366,4 +366,33 @@ describe("cybercab fleet page wiring", () => {
       "Free Cybercab fleet calculator. See how 1 to 25 cars could earn, what they cost, and how many it could take to replace a paycheck.",
     );
   });
+
+  it("swaps the garage art to the rendered Cybercab photos", () => {
+    const closed = path.join(
+      process.cwd(),
+      "public/tools/cybercab-fleet/cybercab-closed.webp",
+    );
+    const open = path.join(
+      process.cwd(),
+      "public/tools/cybercab-fleet/cybercab-open.webp",
+    );
+    expect(readFileSync(closed).byteLength).toBeGreaterThan(1000);
+    expect(readFileSync(open).byteLength).toBeGreaterThan(1000);
+    const app = readSrc("src/components/cybercab-fleet-app.tsx");
+    const photo = readSrc("src/components/cybercab-photo.tsx");
+    const css = readSrc("src/app/tools/cybercab-fleet/cybercab-fleet.css");
+    const config = readSrc("next.config.ts");
+    expect(app).toContain("CybercabPhoto");
+    expect(app).not.toContain("CybercabCar");
+    expect(app).not.toContain("cybercab-car");
+    expect(photo).toContain("/tools/cybercab-fleet/cybercab-closed.webp");
+    expect(photo).toContain("/tools/cybercab-fleet/cybercab-open.webp");
+    expect(photo).toContain("next/image");
+    expect(photo).not.toContain("unoptimized");
+    expect(css).toContain("#0a1a35");
+    expect(css).toContain("cf-car-photo-open");
+    expect(css).not.toContain(".cf-door");
+    expect(config).toContain("minimumCacheTTL: 2678400");
+    expect(config).toContain('formats: ["image/webp"]');
+  });
 });

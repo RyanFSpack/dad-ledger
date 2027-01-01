@@ -10,7 +10,7 @@ import {
   type ChangeEvent,
 } from "react";
 import Link from "next/link";
-import { CybercabCar } from "@/components/cybercab-car";
+import { CybercabPhoto } from "@/components/cybercab-photo";
 import {
   CYBERCAB_FLEET_PATH,
   EP32_POST_PATH,
@@ -197,6 +197,23 @@ function carSizeToken(count: number): "1" | "2" | "few" | "grid" {
   return "grid";
 }
 
+function carPhotoSizes(token: "1" | "2" | "few" | "grid"): string {
+  switch (token) {
+    case "1":
+      return "(min-width: 960px) 560px, 92vw";
+    case "2":
+      return "(min-width: 960px) 224px, 46vw";
+    case "few":
+      return "(min-width: 960px) 168px, 30vw";
+    case "grid":
+      return "(min-width: 960px) 112px, 18vw";
+    default: {
+      const exhaustive: never = token;
+      return exhaustive;
+    }
+  }
+}
+
 export function CybercabFleetApp() {
   const [inputs, setInputs] = useState<FleetInputs>(defaultFleetInputs);
   const deferredInputs = useDeferredValue(inputs);
@@ -351,7 +368,7 @@ export function CybercabFleetApp() {
   }
 
   function sequenceDoors(index: number) {
-    if (reduced || paused) {
+    if (reduced || paused || !roadActive) {
       return;
     }
     clearDoorTimers();
@@ -401,6 +418,9 @@ export function CybercabFleetApp() {
   const visibleCars = inputs.cars;
   const sizeToken = carSizeToken(visibleCars);
   const compact = visibleCars > 5;
+  const shownCars = compact ? 5 : visibleCars;
+  const extraCars = compact ? visibleCars - 5 : 0;
+  const photoSizes = carPhotoSizes(sizeToken);
   const roadMoving = !paused && !reduced && roadActive;
   const scrub = snapshot.schedule[scrubMonth] ?? snapshot.schedule[0];
   const rideUncapped = rideMilesPerDayUncapped(inputs);
@@ -428,12 +448,12 @@ export function CybercabFleetApp() {
             >
               <div className="cf-road-lane" />
               <div className={visibleCars > 5 ? "cf-fleet-grid" : "cf-fleet-row"}>
-                {Array.from({ length: visibleCars }, (_, index) => (
+                {Array.from({ length: shownCars }, (_, index) => (
                   <button
                     key={index}
                     type="button"
                     className={`cf-car-slot ${
-                      index === visibleCars - 1 && !reduced ? "is-enter" : ""
+                      index === shownCars - 1 && !reduced ? "is-enter" : ""
                     }`}
                     data-size={sizeToken}
                     aria-label={`Cybercab ${index + 1}, doors ${doorOpen[index] ? "open" : "closed"}`}
@@ -444,12 +464,19 @@ export function CybercabFleetApp() {
                       }))
                     }
                   >
-                    <CybercabCar
-                      compact={compact}
+                    <CybercabPhoto
+                      hero={visibleCars === 1 && index === 0}
+                      lazy={visibleCars > 1}
+                      sizes={photoSizes}
                       doorsOpen={Boolean(doorOpen[index])}
                     />
                   </button>
                 ))}
+                {extraCars > 0 ? (
+                  <p className="cf-fleet-more" aria-label={`${extraCars} more cars`}>
+                    +{extraCars}
+                  </p>
+                ) : null}
               </div>
             </div>
 
