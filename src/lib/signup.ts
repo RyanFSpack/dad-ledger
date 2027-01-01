@@ -5,6 +5,11 @@ export type SignupSource =
 
 const EMBED_ID = /^[0-9]+$/;
 
+/** Same Kajabi site origin as the `/rate-audit` embed in `public/kajabi/rate-audit-form.html`. */
+const KAJABI_SITE_ORIGIN = "https://www.ryanfieldsspack.com";
+const NEWSLETTER_FORM_ID = "2149228409";
+const NEWSLETTER_EMBED_SRC = `${KAJABI_SITE_ORIGIN}/forms/${NEWSLETTER_FORM_ID}/embed.js`;
+
 function httpsUrl(value: string | undefined): URL | null {
   if (!value?.trim()) {
     return null;
@@ -22,12 +27,12 @@ function httpsUrl(value: string | undefined): URL | null {
 }
 
 /**
- * Email signup is configured only from the environment.
- * KAJABI_FORM_URL is used as given: an embed.js URL becomes the embed,
- * any other https URL becomes the form action.
+ * Email signup prefers KAJABI_FORM_URL when it is set:
+ * an embed.js URL becomes the embed, any other https URL becomes the form action.
  * KAJABI_EMBED_ID is used only with a site origin in KAJABI_FORM_URL,
  * to build Kajabi's documented /forms/<id>/embed.js path on that origin.
- * No host or endpoint is filled in when those values are empty.
+ * When KAJABI_FORM_URL is empty, fall back to the newsletter embed on the
+ * same Kajabi origin as the rate-audit form.
  */
 export function getSignupSource(): SignupSource {
   const formUrl = httpsUrl(process.env.KAJABI_FORM_URL);
@@ -47,5 +52,5 @@ export function getSignupSource(): SignupSource {
     return { kind: "form", action: formUrl.toString() };
   }
 
-  return { kind: "unset" };
+  return { kind: "script", src: NEWSLETTER_EMBED_SRC };
 }
