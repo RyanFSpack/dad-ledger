@@ -84,7 +84,6 @@ export default function CybercabFleetPage() {
           <h1 id="fleet-hero-heading">{FLEET_H1}</h1>
           <p className="cf-hero-answer">{FLEET_SUBTITLE}</p>
           <p className="cf-quiet">{FLEET_PAGE_DISCLAIMER}</p>
-          <p className="cf-quiet">{FLEET_DISCLAIMER}</p>
         </div>
       </section>
 

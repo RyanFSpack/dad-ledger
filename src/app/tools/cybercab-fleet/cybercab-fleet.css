@@ -166,6 +166,14 @@ body:has(.cybercab-fleet) {
   box-shadow: 0 2px 8px rgba(11, 19, 43, 0.18);
 }
 
+.cybercab-fleet .cf-chip:disabled {
+  cursor: not-allowed;
+  background: #f3efe6;
+  color: #3e4a45;
+  border-color: rgba(62, 74, 69, 0.35);
+  opacity: 1;
+}
+
 .cybercab-fleet .cf-layout {
   display: grid;
   gap: 1.5rem;
@@ -193,6 +201,8 @@ body:has(.cybercab-fleet) {
 .cybercab-fleet .cf-road {
   --cf-garage: #0a1a35;
   position: relative;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
   min-height: 13.5rem;
   border-radius: 16px;
@@ -238,7 +248,8 @@ body:has(.cybercab-fleet) {
   justify-content: center;
   gap: 0.4rem;
   align-items: flex-end;
-  padding: 0.4rem 0.6rem 1.6rem;
+  margin-top: auto;
+  padding: 0.4rem 0.6rem 0.15rem;
 }
 
 .cybercab-fleet .cf-fleet-grid {
@@ -267,6 +278,7 @@ body:has(.cybercab-fleet) {
 .cybercab-fleet .cf-car-photo-wrap {
   display: block;
   width: 100%;
+  margin-bottom: -14%;
   mask-image: radial-gradient(
     ellipse 82% 78% at 50% 54%,
     #000 62%,
@@ -317,12 +329,14 @@ body:has(.cybercab-fleet) {
 }
 
 .cybercab-fleet .cf-fleet-more {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
+  position: absolute;
+  top: 0.55rem;
+  right: 0.7rem;
+  z-index: 4;
+  margin: 0;
   color: #faf8f5;
   font-weight: 700;
+  line-height: 1.2;
 }
 
 .cybercab-fleet .cf-field {
@@ -547,6 +561,22 @@ body:has(.cybercab-fleet) {
   padding: 0.55rem 0.6rem;
 }
 
+.cybercab-fleet button.cf-kpi {
+  display: block;
+  width: 100%;
+  border: 1px solid rgba(138, 109, 31, 0.28);
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+}
+
+.cybercab-fleet .cf-kpi small {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.68rem;
+  color: #3e4a45;
+}
+
 .cybercab-fleet .cf-kpi span {
   display: block;
   font-size: 0.72rem;
@@ -622,15 +652,62 @@ body:has(.cybercab-fleet) {
 .cybercab-fleet .cf-result-strip span {
   font-size: 0.82rem;
   color: #e2e8f0;
+  text-align: right;
+  max-width: 58%;
 }
 
 @media (max-width: 959px) {
+  .cybercab-fleet .cf-hero {
+    padding: 1rem 0 0.75rem;
+  }
+
+  .cybercab-fleet .cf-hero-answer {
+    margin-top: 0.6rem;
+  }
+
+  .cybercab-fleet .cf-hero .cf-quiet {
+    margin-top: 0.5rem;
+  }
+
+  .cybercab-fleet .cf-cockpit {
+    padding-top: 0.75rem;
+  }
+
   .cybercab-fleet .cf-result-strip {
     display: flex;
+    align-items: flex-end;
   }
 
   .cybercab-fleet .cf-road-lane {
     bottom: 4.7rem;
+  }
+
+  .cybercab-fleet .cf-result-strip {
+    min-height: 4.7rem;
+  }
+}
+
+@media (max-width: 719px) {
+  .cybercab-fleet .cf-tornado-row {
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "label value"
+      "track track";
+  }
+
+  .cybercab-fleet .cf-tornado-row > span:first-child {
+    grid-area: label;
+  }
+
+  .cybercab-fleet .cf-tornado-track {
+    grid-area: track;
+    width: 100%;
+  }
+
+  .cybercab-fleet .cf-tornado-row > span:last-child {
+    grid-area: value;
+    text-align: right;
+    font-size: 0.78rem;
   }
 }
 
@@ -638,11 +715,100 @@ body:has(.cybercab-fleet) {
   margin-top: 0.9rem;
 }
 
+.cybercab-fleet .cf-chart-wrap {
+  margin-top: 0.8rem;
+}
+
+.cybercab-fleet .cf-chart-stage {
+  display: grid;
+  grid-template-columns: 3.3rem minmax(0, 1fr);
+  gap: 0.35rem;
+  align-items: stretch;
+}
+
+.cybercab-fleet .cf-chart-y-axis,
+.cybercab-fleet .cf-chart-plot,
+.cybercab-fleet .cf-chart-x-axis {
+  position: relative;
+}
+
+.cybercab-fleet .cf-chart-plot {
+  min-width: 0;
+}
+
 .cybercab-fleet .cf-chart {
   width: 100%;
   height: auto;
   display: block;
-  margin-top: 0.8rem;
+}
+
+.cybercab-fleet .cf-chart-y,
+.cybercab-fleet .cf-chart-x,
+.cybercab-fleet .cf-chart-callout {
+  position: absolute;
+  font-size: 11px;
+  line-height: 1.2;
+  color: #3e4a45;
+  pointer-events: none;
+}
+
+.cybercab-fleet .cf-chart-y {
+  right: 0;
+  width: 100%;
+  text-align: right;
+  transform: translateY(-50%);
+}
+
+.cybercab-fleet .cf-chart-x-axis {
+  height: 1.15rem;
+  margin: 0.55rem 0 0 3.65rem;
+}
+
+.cybercab-fleet .cf-chart-x {
+  top: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.cybercab-fleet .cf-chart-callout {
+  color: #0b132b;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.cybercab-fleet .cf-chart-loan {
+  top: 0.1rem;
+}
+
+.cybercab-fleet .cf-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0.45rem 0 0 3.65rem;
+  font-size: 0.8rem;
+}
+
+.cybercab-fleet .cf-chart-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.cybercab-fleet .cf-chart-legend i {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 2px;
+}
+
+.cybercab-fleet .cf-scrub {
+  padding-left: 3.65rem;
+  padding-right: 0.4rem;
+}
+
+.cybercab-fleet button.cf-kpi strong {
+  font-size: 0.82rem;
+  white-space: nowrap;
 }
 
 .cybercab-fleet .cf-tornado {
@@ -679,6 +845,39 @@ body:has(.cybercab-fleet) {
 
 .cybercab-fleet .cf-tornado-track > span.is-high {
   background: #0b132b;
+}
+
+.cybercab-fleet .cf-tornado-track > span.is-down {
+  background: #b91c1c;
+}
+
+.cybercab-fleet .cf-tornado-track > span.is-up {
+  background: #0b132b;
+}
+
+.cybercab-fleet .cf-tornado-legend {
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.cybercab-fleet .cf-goal-badge {
+  margin-top: 0.45rem;
+  font-weight: 700;
+}
+
+.cybercab-fleet .cf-meter.is-celebrate {
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.55);
+}
+
+.cybercab-fleet .cf-hint,
+.cybercab-fleet .cf-warn {
+  margin-top: 0.45rem;
+  font-size: 0.85rem;
+}
+
+.cybercab-fleet .cf-warn {
+  color: #7f1d1d;
 }
 
 .cybercab-fleet .cf-watch-card {

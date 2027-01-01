@@ -245,7 +245,7 @@ describe("cybercab fleet math", () => {
       .trim()
       .split("\n")
       .filter((line) => /^\d+,/.test(line));
-    expect(monthRows).toHaveLength(60);
+    expect(monthRows).toHaveLength(61);
     expect(csv).not.toContain("dadkitcheck.com");
   });
 
