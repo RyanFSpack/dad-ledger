@@ -50,6 +50,7 @@ import {
   buildFleetPlanSummary,
   decodeFleetSearchParams,
   defaultFleetInputs,
+  dropFareBy25Percent,
   fleetSharePath,
   fleetWaterfall,
   formatFleetPct,
@@ -712,7 +713,9 @@ export function CybercabFleetApp({
       case "fares":
         if (turningOn) {
           stressBackup.current.fares = inputs.farePerPaidMile;
-          update({ farePerPaidMile: inputs.farePerPaidMile * 0.75 });
+          update({
+            farePerPaidMile: dropFareBy25Percent(inputs.farePerPaidMile),
+          });
         } else {
           update({
             farePerPaidMile:
@@ -986,9 +989,11 @@ export function CybercabFleetApp({
               min={FLEET_RANGES.farePerPaidMile.min}
               max={FLEET_RANGES.farePerPaidMile.max}
               step={0.01}
-              value={inputs.farePerPaidMile}
+              value={roundDisplay(inputs.farePerPaidMile, 2)}
               unit="$"
-              onChange={(value) => update({ farePerPaidMile: value })}
+              onChange={(value) =>
+                update({ farePerPaidMile: roundDisplay(value, 2) })
+              }
             />
             <SliderField
               id="tesla"

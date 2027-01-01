@@ -138,6 +138,10 @@ export function roundDisplay(value: number, digits = 0): number {
   return Math.round((value + Number.EPSILON) * factor) / factor;
 }
 
+export function dropFareBy25Percent(farePerPaidMile: number): number {
+  return roundDisplay(farePerPaidMile * 0.75, 2);
+}
+
 export function formatFleetUsd(value: number, digits = 0): string {
   const rounded = roundDisplay(value, digits);
   const abs = Math.abs(rounded).toLocaleString("en-US", {

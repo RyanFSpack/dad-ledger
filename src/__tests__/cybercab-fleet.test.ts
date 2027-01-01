@@ -18,6 +18,7 @@ import {
   buildFleetCsv,
   decodeFleetSearchParams,
   defaultFleetInputs,
+  dropFareBy25Percent,
   encodeFleetSearchParams,
   annualFleetNet,
   fleetWaterfall,
@@ -172,6 +173,24 @@ describe("cybercab fleet math", () => {
     expect(zeroDays.paidMilesYear).toBe(0);
     expect(zeroDays.perCar.cleaning).toBe(0);
     expect(zeroDays.breakEven.message).toBeTruthy();
+  });
+
+  it("rounds the 25% fare stress drop to cents", () => {
+    expect(FLEET_DEFAULTS.farePerPaidMile * 0.75).toBe(1.6500000000000001);
+    expect(dropFareBy25Percent(FLEET_DEFAULTS.farePerPaidMile)).toBe(1.65);
+    expect(dropFareBy25Percent(1.6)).toBe(1.2);
+    expect(dropFareBy25Percent(2.8)).toBe(2.1);
+    expect(String(dropFareBy25Percent(2.2))).toBe("1.65");
+
+    const stressed = defaultFleetInputs({
+      farePerPaidMile: dropFareBy25Percent(FLEET_DEFAULTS.farePerPaidMile),
+    });
+    expect(stressed.farePerPaidMile).toBe(1.65);
+    expect(encodeFleetSearchParams(stressed).get("fare")).toBe("1.65");
+
+    const app = readSrc("src/components/cybercab-fleet-app.tsx");
+    expect(app).toContain("dropFareBy25Percent(inputs.farePerPaidMile)");
+    expect(app).toContain("roundDisplay(inputs.farePerPaidMile, 2)");
   });
 
   it("round-trips URL state and ignores unknown versions", () => {
