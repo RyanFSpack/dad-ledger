@@ -60,6 +60,8 @@ export const FLEET_CARD_HONESTY =
 export const FLEET_NO_VALUE_LEFT = "assuming no value left";
 export const FLEET_NA_ZERO_DOWN = "N/A — $0 down";
 export const FLEET_DOES_NOT_PAY_BACK = "Does not pay back";
+export const FLEET_PAYBACK_20_YEARS = "20+ years";
+export const FLEET_PAYBACK_20_YEARS_STRIP = "Payback 20+ years";
 export const FLEET_CANT_BREAK_EVEN = "Can't break even with these settings.";
 export const FLEET_CARS_WONT_REPLACE =
   "Adding cars won't replace this paycheck under these assumptions.";
@@ -92,6 +94,7 @@ export const FLEET_WATCH_CARD_THUMB =
 export const FLEET_EP32_VIDEO_TITLE =
   "Could a Cybercab Fleet Replace a Dad's Paycheck?";
 export const FLEET_STRESS_TESLA = "Tesla takes 50%";
+export const FLEET_STRESS_TESLA_ALREADY = "Tesla takes 50% (already 50%+)";
 export const FLEET_STRESS_INSURANCE = "Insurance 2×";
 export const FLEET_STRESS_OFFLINE = "3 weeks offline";
 export const FLEET_STRESS_FARES = "Fares drop 25%";
@@ -390,6 +393,7 @@ export const cybercabFleetFaqs: FaqItem[] = [
 ];
 
 export const FLEET_QUICK_PICKS = [1, 5, 10, 25] as const;
+export const FLEET_QUICK_GOALS = [60_000, 90_000, 120_000, 150_000] as const;
 
 export const FLEET_MAIN_SLIDERS = [
   "paidMilesPerDay",

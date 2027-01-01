@@ -11,6 +11,8 @@ import {
   FLEET_DOES_NOT_PAY_BACK,
   FLEET_EPA_KWH_PER_GALLON,
   FLEET_FIRST_BUYER_EXTRAS,
+  FLEET_PAYBACK_20_YEARS,
+  FLEET_PAYBACK_20_YEARS_STRIP,
   FLEET_LOAN_TERMS,
   FLEET_LOSING_MONEY,
   FLEET_NA_ZERO_DOWN,
@@ -521,8 +523,45 @@ function remainingValueAmount(inputs: FleetInputs, purchaseCost: number): number
   return purchaseCost * inputs.remainingValuePct;
 }
 
-export function snapshotFleet(raw: Partial<FleetInputs> = {}): FleetSnapshot {
-  const inputs = sanitizeFleetInputs(raw);
+export type FleetAnnualEconomics = {
+  extraPurchaseCosts: number;
+  destinationFee: number;
+  purchaseCost: number;
+  financed: boolean;
+  upfrontPerCar: number;
+  loanPerCar: number;
+  monthlyPayment: number;
+  paidMilesPerDay: number;
+  paidMilesYear: number;
+  emptyShare: number;
+  totalMilesYear: number;
+  emptyMilesYear: number;
+  elecPerMile: number;
+  grossFares: number;
+  teslaShareAmt: number;
+  ownerRevenue: number;
+  subscription: number;
+  insurance: number;
+  electricity: number;
+  cleaning: number;
+  registration: number;
+  otherCosts: number;
+  operatingCosts: number;
+  operatingCashFlow: number;
+  loanPaymentsYear: number;
+  netCashFlow: number;
+  cars: number;
+  overheadYear: number;
+  fleetNet: number;
+  taxRate: number;
+  taxReserve: number;
+  afterTaxNet: number;
+  headlineNet: number;
+};
+
+export function computeAnnualEconomics(
+  inputs: FleetInputs,
+): FleetAnnualEconomics {
   const extraPurchaseCosts = extraPurchaseCostsFromInputs(inputs);
   const destinationFee = destinationFeeFromInputs(inputs);
   const purchaseCost = inputs.price + extraPurchaseCosts + destinationFee;
@@ -565,6 +604,77 @@ export function snapshotFleet(raw: Partial<FleetInputs> = {}): FleetSnapshot {
   const taxReserve = inputs.taxEnabled ? Math.max(0, fleetNet) * taxRate : 0;
   const afterTaxNet = fleetNet - taxReserve;
   const headlineNet = inputs.taxEnabled ? afterTaxNet : fleetNet;
+  return {
+    extraPurchaseCosts,
+    destinationFee,
+    purchaseCost,
+    financed,
+    upfrontPerCar,
+    loanPerCar,
+    monthlyPayment,
+    paidMilesPerDay,
+    paidMilesYear,
+    emptyShare,
+    totalMilesYear,
+    emptyMilesYear,
+    elecPerMile,
+    grossFares,
+    teslaShareAmt,
+    ownerRevenue,
+    subscription,
+    insurance,
+    electricity,
+    cleaning,
+    registration,
+    otherCosts,
+    operatingCosts,
+    operatingCashFlow,
+    loanPaymentsYear,
+    netCashFlow,
+    cars,
+    overheadYear,
+    fleetNet,
+    taxRate,
+    taxReserve,
+    afterTaxNet,
+    headlineNet,
+  };
+}
+
+export function snapshotFleet(raw: Partial<FleetInputs> = {}): FleetSnapshot {
+  const inputs = sanitizeFleetInputs(raw);
+  const annual = computeAnnualEconomics(inputs);
+  const extraPurchaseCosts = annual.extraPurchaseCosts;
+  const destinationFee = annual.destinationFee;
+  const purchaseCost = annual.purchaseCost;
+  const upfrontPerCar = annual.upfrontPerCar;
+  const loanPerCar = annual.loanPerCar;
+  const monthlyPayment = annual.monthlyPayment;
+  const paidMilesPerDay = annual.paidMilesPerDay;
+  const paidMilesYear = annual.paidMilesYear;
+  const totalMilesYear = annual.totalMilesYear;
+  const emptyMilesYear = annual.emptyMilesYear;
+  const elecPerMile = annual.elecPerMile;
+  const grossFares = annual.grossFares;
+  const teslaShareAmt = annual.teslaShareAmt;
+  const ownerRevenue = annual.ownerRevenue;
+  const subscription = annual.subscription;
+  const insurance = annual.insurance;
+  const electricity = annual.electricity;
+  const cleaning = annual.cleaning;
+  const registration = annual.registration;
+  const otherCosts = annual.otherCosts;
+  const operatingCosts = annual.operatingCosts;
+  const operatingCashFlow = annual.operatingCashFlow;
+  const loanPaymentsYear = annual.loanPaymentsYear;
+  const netCashFlow = annual.netCashFlow;
+  const cars = annual.cars;
+  const overheadYear = annual.overheadYear;
+  const fleetNet = annual.fleetNet;
+  const taxRate = annual.taxRate;
+  const taxReserve = annual.taxReserve;
+  const afterTaxNet = annual.afterTaxNet;
+  const headlineNet = annual.headlineNet;
 
   const horizonMonths = inputs.horizonYears * 12;
   const scheduleMonths = Math.max(horizonMonths, FLEET_PAYBACK_DISPLAY_MONTHS);
@@ -1352,12 +1462,42 @@ export function buildFleetCsv(snapshot: FleetSnapshot): string {
     `input,otherMonthly,${inputs.otherMonthly}`,
     `input,overheadMonthly,${inputs.overheadMonthly}`,
     `input,horizonYears,${inputs.horizonYears}`,
+    `input,rideMode,${inputs.rideMode}`,
+    `input,ridesPerDay,${inputs.ridesPerDay}`,
+    `input,milesPerRide,${inputs.milesPerRide}`,
+    `input,remainingValuePct,${inputs.remainingValuePct ?? ""}`,
+    `input,taxEnabled,${inputs.taxEnabled}`,
+    `input,taxRate,${inputs.taxRate}`,
     `result,fleetNetAnnual,${snapshot.fleet.netCashFlow}`,
     `result,fleetNetMonthly,${snapshot.fleet.netCashFlow / 12}`,
     `result,fullCostPaybackMonths,${snapshot.payback.fullCostMonths ?? ""}`,
+    `result,taxReserveAnnual,${snapshot.fleet.taxReserve}`,
+    `result,headlineNetAnnual,${snapshot.fleet.headlineNet}`,
+    `result,headlineNetMonthly,${snapshot.fleet.headlineNet / 12}`,
+    `result,purchaseCostPerCar,${snapshot.purchaseCost}`,
+    `result,remainingValueAtHorizon,${snapshot.returns.remainingValueUsed}`,
+    `result,beyondHorizon,${snapshot.payback.beyondHorizon}`,
+    `result,todayTermsNet,${snapshot.todayTermsNet}`,
     "month,loanPayment,interest,principal,remainingBalance,operatingCashFlow,netCashFlow,cumulativeNetCashFlow,cumulativePosition",
   ];
-  for (const row of snapshot.schedule.filter((item) => item.month > 0).slice(0, inputs.horizonYears * 12)) {
+  const horizonMonths = inputs.horizonYears * 12;
+  const monthZero = snapshot.schedule[0];
+  if (monthZero) {
+    lines.push(
+      [
+        monthZero.month,
+        monthZero.loanPayment,
+        monthZero.interest,
+        monthZero.principal,
+        monthZero.remainingBalance,
+        monthZero.operatingCashFlow,
+        monthZero.netCashFlow,
+        monthZero.cumulativeNetCashFlow,
+        monthZero.cumulativePosition,
+      ].join(","),
+    );
+  }
+  for (const row of snapshot.schedule.filter((item) => item.month > 0).slice(0, horizonMonths)) {
     lines.push(
       [
         row.month,
@@ -1400,43 +1540,47 @@ export function buildFleetPlanSummary(snapshot: FleetSnapshot): string {
 
 export function annualFleetNet(raw: Partial<FleetInputs> = {}): number {
   const inputs = sanitizeFleetInputs(raw);
-  const extraPurchaseCosts = extraPurchaseCostsFromInputs(inputs);
-  const purchaseCost =
-    inputs.price + extraPurchaseCosts + destinationFeeFromInputs(inputs);
-  const financed = inputs.purchaseMode === "financed";
-  const upfrontPerCar = financed
-    ? purchaseCost * inputs.downPaymentPct
-    : purchaseCost;
-  const loanPerCar = financed ? purchaseCost - upfrontPerCar : 0;
-  const monthlyPayment = monthlyLoanPayment(
-    loanPerCar,
-    inputs.apr,
-    inputs.termMonths,
-  );
-  const paidMilesPerDay = paidMilesPerDayFromInputs(inputs);
-  const paidMilesYear = paidMilesPerDay * inputs.operatingDays;
-  const emptyShare = inputs.emptyShare;
-  const totalMilesYear =
-    emptyShare >= 1 ? paidMilesYear : paidMilesYear / (1 - emptyShare);
-  const elecPerMile = electricityCostPerMile(
-    inputs.mpge,
-    inputs.electricityPrice,
-  );
-  const grossFares = paidMilesYear * inputs.farePerPaidMile;
-  const ownerRevenue = grossFares * (1 - inputs.teslaShare);
-  const operatingCosts =
-    inputs.subscriptionMonthly * 12 +
-    inputs.insuranceAnnual +
-    totalMilesYear * elecPerMile +
-    inputs.cleaningPerDay * inputs.operatingDays +
-    inputs.registrationAnnual +
-    inputs.otherMonthly * 12;
-  const netCashFlow = ownerRevenue - operatingCosts - monthlyPayment * 12;
-  const fleetNet = inputs.cars * netCashFlow - inputs.overheadMonthly * 12;
-  if (!inputs.taxEnabled || inputs.taxRate >= 1) {
-    return fleetNet;
+  return computeAnnualEconomics(inputs).headlineNet;
+}
+
+export function fleetPaybackDisplayLabel(snapshot: FleetSnapshot): string {
+  if (snapshot.payback.fullCostMonths !== null) {
+    return snapshot.payback.fullCostLabel;
   }
-  return fleetNet - Math.max(0, fleetNet) * inputs.taxRate;
+  const last = snapshot.schedule[snapshot.schedule.length - 1];
+  if (last && last.netCashFlow > 0) {
+    return FLEET_PAYBACK_20_YEARS;
+  }
+  return FLEET_DOES_NOT_PAY_BACK;
+}
+
+export function fleetPresetDisplayLabel(inputs: FleetInputs): string {
+  return inputs.preset === "custom"
+    ? "Custom"
+    : FLEET_PRESETS[inputs.preset].label;
+}
+
+export function fleetPaybackStripLabel(snapshot: FleetSnapshot): string {
+  const preset = fleetPresetDisplayLabel(snapshot.inputs);
+  if (snapshot.payback.fullCostMonths !== null) {
+    return `${preset} · ${roundDisplay(snapshot.payback.fullCostMonths, 1)} mo payback`;
+  }
+  const display = fleetPaybackDisplayLabel(snapshot);
+  if (display === FLEET_PAYBACK_20_YEARS) {
+    return `${preset} · ${FLEET_PAYBACK_20_YEARS_STRIP}`;
+  }
+  return `${preset} · ${FLEET_DOES_NOT_PAY_BACK}`;
+}
+
+export function applyPaycheckQuickGoal(
+  inputs: FleetInputs,
+  annualAmount: number,
+): FleetInputs {
+  return sanitizeFleetInputs({
+    ...inputs,
+    paycheckAmount: annualAmount,
+    paycheckPeriod: "year",
+  });
 }
 
 export function sensitivityMilesFareGrid(
