@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { CybercabFleetApp } from "@/components/cybercab-fleet-app";
+import { CybercabFleetWatchCard } from "@/components/cybercab-fleet-watch-card";
 import { FaqSection } from "@/components/faq-section";
 import { JsonLd } from "@/components/json-ld";
+import { SignupForm } from "@/components/signup-form";
 import {
   cybercabFleetFaqs,
   CYBERCAB_FLEET_PATH,
@@ -95,7 +97,16 @@ export default function CybercabFleetPage() {
       </noscript>
       <p className="sr-only">{summary}</p>
 
-      <CybercabFleetApp />
+      <CybercabFleetApp
+        afterSources={
+          <>
+            <CybercabFleetWatchCard />
+            <div className="cf-signup">
+              <SignupForm />
+            </div>
+          </>
+        }
+      />
 
       <section className="cf-band cf-cream">
         <div className="cf-wrap">

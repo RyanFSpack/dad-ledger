@@ -22,10 +22,13 @@ import {
   annualFleetNet,
   fleetWaterfall,
   formatFleetUsd,
+  hasFleetParams,
+  mergeFleetSearchParams,
   monthlyLoanPayment,
   resetToEp32Base,
   roundDisplay,
   sensitivityMilesFareGrid,
+  sensitivityTornado,
   snapshotFleet,
   toggleDestinationFee,
 } from "@/lib/cybercab-fleet";
@@ -394,5 +397,102 @@ describe("cybercab fleet page wiring", () => {
     expect(css).not.toContain(".cf-door");
     expect(config).toContain("minimumCacheTTL: 2678400");
     expect(config).toContain('formats: ["image/webp"]');
+  });
+});
+
+describe("cybercab fleet v3 state and bugs", () => {
+  it("treats only calculator keys as a shared fleet URL", () => {
+    expect(hasFleetParams("")).toBe(false);
+    expect(hasFleetParams("?utm_source=youtube&utm_medium=description")).toBe(
+      false,
+    );
+    expect(hasFleetParams("?ref=ep32&fbclid=abc&gclid=xyz")).toBe(false);
+    expect(hasFleetParams("?v=1&preset=base")).toBe(true);
+    expect(hasFleetParams("utm_source=youtube&cars=5")).toBe(true);
+  });
+
+  it("preserves attribution params when merging calculator state", () => {
+    const merged = mergeFleetSearchParams(
+      "?utm_source=youtube&utm_medium=description&ref=ep32&fbclid=abc&gclid=xyz&cars=9",
+      defaultFleetInputs({ cars: 3, paidMilesPerDay: 80 }),
+    );
+    const params = new URLSearchParams(merged.slice(1));
+    expect(params.get("utm_source")).toBe("youtube");
+    expect(params.get("utm_medium")).toBe("description");
+    expect(params.get("ref")).toBe("ep32");
+    expect(params.get("fbclid")).toBe("abc");
+    expect(params.get("gclid")).toBe("xyz");
+    expect(params.get("cars")).toBe("3");
+    expect(params.get("miles")).toBe("80");
+    expect(params.get("v")).toBe("1");
+  });
+
+  it("perturbs rides-mode paid miles from rides times miles, not the unused miles field", () => {
+    const rides = defaultFleetInputs({
+      rideMode: "rides",
+      ridesPerDay: 10,
+      milesPerRide: 5,
+      paidMilesPerDay: 100,
+    });
+    const fromRides = sensitivityTornado(rides).find(
+      (row) => row.id === "paidMilesPerDay",
+    );
+    const fromMiles = sensitivityTornado(
+      defaultFleetInputs({
+        rideMode: "miles",
+        paidMilesPerDay: 50,
+      }),
+    ).find((row) => row.id === "paidMilesPerDay");
+    expect(fromRides).toEqual(fromMiles);
+    expect(fromRides?.low).not.toBe(
+      sensitivityTornado(
+        defaultFleetInputs({ rideMode: "miles", paidMilesPerDay: 100 }),
+      ).find((row) => row.id === "paidMilesPerDay")?.low,
+    );
+  });
+
+  it("keeps Ep32 Base defaults after the v3 wiring", () => {
+    const snap = snapshotFleet();
+    expect(snap.inputs.price).toBe(29_990);
+    expect(snap.inputs.downPaymentPct).toBe(0);
+    expect(snap.inputs.purchaseMode).toBe("financed");
+    expect(roundDisplay(snap.fleet.netCashFlow / 12, 0)).toBe(2_013);
+    expect(roundDisplay(snap.payback.fullCostMonths ?? 0, 1)).toBe(12.3);
+    expect(roundDisplay(snap.breakEven.paidMilesPerDay ?? 0, 1)).toBe(45.7);
+    const cash = snapshotFleet({ purchaseMode: "cash" });
+    expect(roundDisplay(cash.payback.fullCostMonths ?? 0, 1)).toBe(11.5);
+  });
+
+  it("guards storage, share cancel, active styles, and conversion hooks in source", () => {
+    const app = readSrc("src/components/cybercab-fleet-app.tsx");
+    const css = readSrc("src/app/tools/cybercab-fleet/cybercab-fleet.css");
+    const page = readSrc("src/app/tools/cybercab-fleet/page.tsx");
+    const watch = readSrc("src/components/cybercab-fleet-watch-card.tsx");
+    const copy = readSrc("src/data/cybercab-fleet.ts");
+    expect(app).toContain("safeStorageGet");
+    expect(app).toContain("safeStorageSet");
+    expect(app).toContain("safeStorageRemove");
+    expect(app).toContain("AbortError");
+    expect(app).toContain("hasFleetParams");
+    expect(app).toContain("mergeFleetSearchParams");
+    expect(app).toContain("window.location.hash");
+    expect(app).toContain('key={`fare-${col}`}');
+    expect(app).toContain('key={`mile-${row}`}');
+    expect(app).toContain('role="region"');
+    expect(app).toContain("aria-controls");
+    expect(app).toContain('role="tabpanel"');
+    expect(css).toContain('.cf-chip[aria-checked="true"]');
+    expect(css).toContain('.cf-tab[aria-selected="true"]');
+    expect(css).toContain(".cf-hero .cf-quiet");
+    expect(page).toContain("SignupForm");
+    expect(page).toContain("CybercabFleetWatchCard");
+    expect(page).toContain("FLEET_DISCLAIMER");
+    expect(page).toContain("FLEET_PAGE_DISCLAIMER");
+    expect(watch).toContain("FLEET_WATCH_CARD_TITLE");
+    expect(copy).toContain("Watch Ryan test these numbers");
+    expect(copy).toContain("utm_campaign=cybercab-fleet");
+    expect(copy).toContain("maxresdefault.jpg");
+    expect(page).not.toContain("email alert");
+    expect(app).not.toContain("dadkitcheck.com");
   });
 });

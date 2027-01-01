@@ -83,6 +83,20 @@ export const FLEET_DESTINATION_TOGGLE = "Add the $1,390 destination fee";
 export const FLEET_ILLUSTRATION_CAPTION =
   "Original illustration of a gold two-door Cybercab. Not a Tesla image.";
 
+export const FLEET_ODOMETER_LABEL = "Estimated net";
+export const FLEET_WATCH_CARD_TITLE = "Watch Ryan test these numbers";
+export const FLEET_WATCH_CARD_HREF =
+  "https://www.youtube.com/watch?v=e9bYNmHOjzQ&utm_source=dadledger&utm_medium=calculator&utm_campaign=cybercab-fleet";
+export const FLEET_WATCH_CARD_THUMB =
+  "https://i.ytimg.com/vi/e9bYNmHOjzQ/maxresdefault.jpg";
+export const FLEET_EP32_VIDEO_TITLE =
+  "Could a Cybercab Fleet Replace a Dad's Paycheck?";
+export const FLEET_STRESS_TESLA = "Tesla takes 50%";
+export const FLEET_STRESS_INSURANCE = "Insurance 2×";
+export const FLEET_STRESS_OFFLINE = "3 weeks offline";
+export const FLEET_STRESS_FARES = "Fares drop 25%";
+export const FLEET_STRESS_LABEL = "Stress test";
+
 export const FLEET_DISTRIBUTION_CARD = "Try these numbers with your own fleet →";
 export const FLEET_HOME_CARD_TITLE = "Cybercab Fleet Calculator";
 export const FLEET_HOME_CARD_LINK = "Open the Cybercab Fleet Calculator →";

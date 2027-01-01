@@ -8,6 +8,8 @@ import {
   useRef,
   useState,
   type ChangeEvent,
+  type KeyboardEvent,
+  type ReactNode,
 } from "react";
 import Link from "next/link";
 import { CybercabPhoto } from "@/components/cybercab-photo";
@@ -22,6 +24,7 @@ import {
   FLEET_FIRST_BUYER_EXTRAS,
   FLEET_INCLUDE_PAYCHECK,
   FLEET_NO_VALUE_LEFT,
+  FLEET_ODOMETER_LABEL,
   FLEET_PAUSE_MOTION,
   FLEET_PRESETS,
   FLEET_QUICK_PICKS,
@@ -33,6 +36,11 @@ import {
   FLEET_SEND_BUDDY,
   FLEET_SET_FLEET,
   FLEET_SOURCES,
+  FLEET_STRESS_FARES,
+  FLEET_STRESS_INSURANCE,
+  FLEET_STRESS_LABEL,
+  FLEET_STRESS_OFFLINE,
+  FLEET_STRESS_TESLA,
   type FleetInputs,
 } from "@/data/cybercab-fleet";
 import {
@@ -42,11 +50,12 @@ import {
   buildFleetPlanSummary,
   decodeFleetSearchParams,
   defaultFleetInputs,
-  encodeFleetSearchParams,
   fleetSharePath,
   fleetWaterfall,
   formatFleetPct,
   formatFleetUsd,
+  hasFleetParams,
+  mergeFleetSearchParams,
   presetComparison,
   resetToEp32Base,
   rideMilesPerDayUncapped,
@@ -56,9 +65,74 @@ import {
   sensitivityTornado,
   snapshotFleet,
   toggleDestinationFee,
+  type FleetMonthRow,
+  type FleetWaterfallStep,
 } from "@/lib/cybercab-fleet";
 
 type InsightTab = "money" | "payback" | "paycheck" | "sensitivity";
+type StressId = "tesla" | "insurance" | "offline" | "fares";
+
+const INSIGHT_TABS: Array<[InsightTab, string]> = [
+  ["money", "Where the money goes"],
+  ["payback", "Payback timeline"],
+  ["paycheck", "Replace your paycheck"],
+  ["sensitivity", "Sensitivity"],
+];
+
+const PRESET_IDS = ["conservative", "base", "optimistic"] as const;
+
+function safeStorageGet(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function safeStorageSet(key: string, value: string) {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    // Private mode and blocked storage should not crash the calculator.
+  }
+}
+
+function safeStorageRemove(key: string) {
+  try {
+    window.localStorage.removeItem(key);
+  } catch {
+    // Private mode and blocked storage should not crash the calculator.
+  }
+}
+
+function isAbortError(error: unknown): boolean {
+  return error instanceof DOMException && error.name === "AbortError";
+}
+
+function moveRovingIndex(
+  event: KeyboardEvent<HTMLButtonElement>,
+  length: number,
+  index: number,
+): number | null {
+  switch (event.key) {
+    case "ArrowRight":
+    case "ArrowDown":
+      event.preventDefault();
+      return (index + 1) % length;
+    case "ArrowLeft":
+    case "ArrowUp":
+      event.preventDefault();
+      return (index - 1 + length) % length;
+    case "Home":
+      event.preventDefault();
+      return 0;
+    case "End":
+      event.preventDefault();
+      return length - 1;
+    default:
+      return null;
+  }
+}
 
 function downloadText(filename: string, text: string, type: string) {
   const blob = new Blob([text], { type });
@@ -190,6 +264,165 @@ function drawReceiptPng({
   link.click();
 }
 
+function PaybackCurve({
+  schedule,
+  horizonMonths,
+  scrubMonth,
+  fullCostMonths,
+}: {
+  schedule: FleetMonthRow[];
+  horizonMonths: number;
+  scrubMonth: number;
+  fullCostMonths: number | null;
+}) {
+  const points = schedule.filter((row) => row.month <= horizonMonths);
+  if (points.length < 2) {
+    return null;
+  }
+  const width = 640;
+  const height = 220;
+  const padX = 16;
+  const padY = 16;
+  const values = points.map((row) => row.cumulativePosition);
+  const minVal = Math.min(0, ...values);
+  const maxVal = Math.max(0, ...values);
+  const span = Math.max(maxVal - minVal, 1);
+  const xFor = (month: number) =>
+    padX + (month / Math.max(horizonMonths, 1)) * (width - padX * 2);
+  const yFor = (value: number) =>
+    padY + ((maxVal - value) / span) * (height - padY * 2);
+  const zeroY = yFor(0);
+  const line = points
+    .map(
+      (row, index) =>
+        `${index === 0 ? "M" : "L"} ${xFor(row.month).toFixed(1)} ${yFor(row.cumulativePosition).toFixed(1)}`,
+    )
+    .join(" ");
+  const area = `${line} L ${xFor(points[points.length - 1]?.month ?? 0).toFixed(1)} ${zeroY.toFixed(1)} L ${xFor(points[0]?.month ?? 0).toFixed(1)} ${zeroY.toFixed(1)} Z`;
+  const breakEven =
+    fullCostMonths === null
+      ? null
+      : points.reduce((best, row) =>
+          Math.abs(row.month - fullCostMonths) < Math.abs(best.month - fullCostMonths)
+            ? row
+            : best,
+        );
+  const scrub = points.find((row) => row.month === scrubMonth) ?? points[0];
+
+  return (
+    <svg
+      className="cf-chart"
+      viewBox={`0 0 ${width} ${height}`}
+      role="img"
+      aria-label="Cumulative cash position over the planning horizon"
+    >
+      <line
+        x1={padX}
+        x2={width - padX}
+        y1={zeroY}
+        y2={zeroY}
+        stroke="#c4bba8"
+        strokeDasharray="4 4"
+      />
+      <path d={area} fill="rgba(11, 19, 43, 0.12)" />
+      <path d={line} fill="none" stroke="#0b132b" strokeWidth="2.5" />
+      {breakEven ? (
+        <circle
+          cx={xFor(breakEven.month)}
+          cy={yFor(breakEven.cumulativePosition)}
+          r="5"
+          fill="#d4af37"
+          stroke="#0b132b"
+          strokeWidth="1.5"
+        />
+      ) : null}
+      {scrub ? (
+        <line
+          x1={xFor(scrub.month)}
+          x2={xFor(scrub.month)}
+          y1={padY}
+          y2={height - padY}
+          stroke="#8a6d1f"
+          strokeWidth="1.5"
+        />
+      ) : null}
+    </svg>
+  );
+}
+
+function WaterfallChart({ steps }: { steps: FleetWaterfallStep[] }) {
+  const values = steps.flatMap((step) => [step.start, step.end, 0]);
+  const minVal = Math.min(0, ...values);
+  const maxVal = Math.max(0, ...values);
+  const span = Math.max(maxVal - minVal, 1);
+  return (
+    <div className="cf-waterfall mt-4">
+      {steps.map((step) => {
+        const left = (Math.min(step.start, step.end) - minVal) / span;
+        const width = Math.abs(step.end - step.start) / span;
+        return (
+          <div key={step.id} className="cf-bar-row">
+            <span>{step.label}</span>
+            <div className="cf-fall">
+              <span
+                className={step.amount < 0 ? "is-cost" : ""}
+                style={{
+                  left: `${Math.max(0, left) * 100}%`,
+                  width: `${Math.max(2, width * 100)}%`,
+                }}
+              />
+            </div>
+            <span className="cf-num">{formatFleetUsd(step.amount)}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function TornadoChart({
+  rows,
+}: {
+  rows: Array<{ id: string; label: string; low: number; high: number }>;
+}) {
+  const maxAbs = Math.max(
+    1,
+    ...rows.flatMap((row) => [Math.abs(row.low), Math.abs(row.high)]),
+  );
+  return (
+    <div className="cf-tornado">
+      {rows.map((row) => {
+        const lowWidth = (Math.abs(row.low) / maxAbs) * 50;
+        const highWidth = (Math.abs(row.high) / maxAbs) * 50;
+        return (
+          <div key={row.id} className="cf-tornado-row">
+            <span>{row.label}</span>
+            <div className="cf-tornado-track" aria-hidden="true">
+              <span
+                className="is-low"
+                style={{
+                  right: "50%",
+                  width: `${lowWidth}%`,
+                }}
+              />
+              <span
+                className="is-high"
+                style={{
+                  left: "50%",
+                  width: `${highWidth}%`,
+                }}
+              />
+            </div>
+            <span className="cf-num">
+              {formatFleetUsd(row.low)} to {formatFleetUsd(row.high)}
+            </span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 function carSizeToken(count: number): "1" | "2" | "few" | "grid" {
   if (count <= 1) return "1";
   if (count === 2) return "2";
@@ -214,7 +447,11 @@ function carPhotoSizes(token: "1" | "2" | "few" | "grid"): string {
   }
 }
 
-export function CybercabFleetApp() {
+export function CybercabFleetApp({
+  afterSources,
+}: {
+  afterSources?: ReactNode;
+}) {
   const [inputs, setInputs] = useState<FleetInputs>(defaultFleetInputs);
   const deferredInputs = useDeferredValue(inputs);
   const [period, setPeriod] = useState<"month" | "year">("month");
@@ -231,9 +468,22 @@ export function CybercabFleetApp() {
   const [gridSize, setGridSize] = useState<3 | 5>(5);
   const [liveText, setLiveText] = useState("");
   const liveId = useId();
+  const tabBaseId = useId();
   const roadRef = useRef<HTMLDivElement>(null);
+  const resultStripRef = useRef<HTMLDivElement>(null);
+  const exportRef = useRef<HTMLDivElement>(null);
+  const presetRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const timers = useRef<number[]>([]);
   const hydrated = useRef(false);
+  const stressBackup = useRef<Partial<Record<StressId, number>>>({});
+  const [stressOn, setStressOn] = useState<Record<StressId, boolean>>({
+    tesla: false,
+    insurance: false,
+    offline: false,
+    fares: false,
+  });
+  const [stripInView, setStripInView] = useState(true);
 
   const snapshot = useMemo(() => snapshotFleet(inputs), [inputs]);
   const insightInputs = tab === "money" ? inputs : deferredInputs;
@@ -302,8 +552,8 @@ export function CybercabFleetApp() {
     hydrated.current = true;
     const frame = window.requestAnimationFrame(() => {
       const fromUrl = decodeFleetSearchParams(window.location.search);
-      const stored = window.localStorage.getItem(FLEET_REMEMBER_STORAGE_KEY);
-      if (window.location.search) {
+      const stored = safeStorageGet(FLEET_REMEMBER_STORAGE_KEY);
+      if (hasFleetParams(window.location.search)) {
         setInputs(fromUrl);
       } else if (stored) {
         try {
@@ -324,16 +574,13 @@ export function CybercabFleetApp() {
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      const query = encodeFleetSearchParams(inputs).toString();
-      const next = query
-        ? `${CYBERCAB_FLEET_PATH}?${query}`
-        : CYBERCAB_FLEET_PATH;
+      const next = `${CYBERCAB_FLEET_PATH}${mergeFleetSearchParams(
+        window.location.search,
+        inputs,
+      )}${window.location.hash}`;
       window.history.replaceState(null, "", next);
       if (remember) {
-        window.localStorage.setItem(
-          FLEET_REMEMBER_STORAGE_KEY,
-          JSON.stringify(inputs),
-        );
+        safeStorageSet(FLEET_REMEMBER_STORAGE_KEY, JSON.stringify(inputs));
       }
     }, 250);
     return () => window.clearTimeout(timer);
@@ -367,6 +614,41 @@ export function CybercabFleetApp() {
     setInputs((current) => sanitizeFleetInputs({ ...current, ...patch }));
   }
 
+  useEffect(() => {
+    const node = resultStripRef.current;
+    if (!node) {
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      setStripInView(Boolean(entry?.isIntersecting));
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!exportOpen) {
+      return;
+    }
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setExportOpen(false);
+      }
+    };
+    const onPointer = (event: PointerEvent) => {
+      const node = exportRef.current;
+      if (node && event.target instanceof Node && !node.contains(event.target)) {
+        setExportOpen(false);
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointer);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointer);
+    };
+  }, [exportOpen]);
+
   function sequenceDoors(index: number) {
     if (reduced || paused || !roadActive) {
       return;
@@ -390,7 +672,58 @@ export function CybercabFleetApp() {
     const previous = inputs.cars;
     update({ cars: clamped });
     if (clamped > previous) {
-      sequenceDoors(clamped - 1);
+      sequenceDoors(Math.min(clamped - 1, 4));
+    }
+  }
+
+  function toggleStress(id: StressId) {
+    const turningOn = !stressOn[id];
+    setStressOn((current) => ({ ...current, [id]: turningOn }));
+    switch (id) {
+      case "tesla":
+        if (turningOn) {
+          stressBackup.current.tesla = inputs.teslaShare;
+          update({ teslaShare: 0.5 });
+        } else {
+          update({ teslaShare: stressBackup.current.tesla ?? inputs.teslaShare });
+        }
+        return;
+      case "insurance":
+        if (turningOn) {
+          stressBackup.current.insurance = inputs.insuranceAnnual;
+          update({ insuranceAnnual: inputs.insuranceAnnual * 2 });
+        } else {
+          update({
+            insuranceAnnual:
+              stressBackup.current.insurance ?? inputs.insuranceAnnual,
+          });
+        }
+        return;
+      case "offline":
+        if (turningOn) {
+          stressBackup.current.offline = inputs.operatingDays;
+          update({ operatingDays: Math.max(0, inputs.operatingDays - 21) });
+        } else {
+          update({
+            operatingDays: stressBackup.current.offline ?? inputs.operatingDays,
+          });
+        }
+        return;
+      case "fares":
+        if (turningOn) {
+          stressBackup.current.fares = inputs.farePerPaidMile;
+          update({ farePerPaidMile: inputs.farePerPaidMile * 0.75 });
+        } else {
+          update({
+            farePerPaidMile:
+              stressBackup.current.fares ?? inputs.farePerPaidMile,
+          });
+        }
+        return;
+      default: {
+        const exhaustive: never = id;
+        return exhaustive;
+      }
     }
   }
 
@@ -408,11 +741,17 @@ export function CybercabFleetApp() {
         setToast("Shared.");
         return;
       }
-    } catch {
-      // Fall through to copy.
+    } catch (error) {
+      if (isAbortError(error)) {
+        return;
+      }
     }
-    await navigator.clipboard.writeText(url);
-    setToast("Link copied.");
+    try {
+      await navigator.clipboard.writeText(url);
+      setToast("Link copied.");
+    } catch {
+      setToast("Copy failed. Copy the URL from the address bar.");
+    }
   }
 
   const visibleCars = inputs.cars;
@@ -426,10 +765,6 @@ export function CybercabFleetApp() {
   const rideUncapped = rideMilesPerDayUncapped(inputs);
   const rideCapped =
     inputs.rideMode === "rides" && rideUncapped > FLEET_RANGES.paidMilesPerDay.max;
-  const waterfallMax = Math.max(
-    ...waterfall.map((step) => Math.max(Math.abs(step.start), Math.abs(step.end))),
-    1,
-  );
   const paycheckCoverage =
     snapshot.paycheck.meterRatio === null
       ? "—"
@@ -442,12 +777,15 @@ export function CybercabFleetApp() {
           <div>
             <div
               ref={roadRef}
-              className={`cf-road ${roadMoving ? "is-moving" : ""}`}
-              role="img"
-              aria-label={`${visibleCars} illustrated Cybercab${visibleCars === 1 ? "" : "s"}`}
+              className={`cf-road cf-garage ${roadMoving ? "is-moving" : ""}`}
+              role="region"
+              aria-label={`Cybercab fleet garage showing ${shownCars} of ${inputs.cars} cars`}
             >
               <div className="cf-road-lane" />
-              <div className={visibleCars > 5 ? "cf-fleet-grid" : "cf-fleet-row"}>
+              <div
+                className={visibleCars > 5 ? "cf-fleet-grid" : "cf-fleet-row"}
+                data-count={shownCars}
+              >
                 {Array.from({ length: shownCars }, (_, index) => (
                   <button
                     key={index}
@@ -456,7 +794,8 @@ export function CybercabFleetApp() {
                       index === shownCars - 1 && !reduced ? "is-enter" : ""
                     }`}
                     data-size={sizeToken}
-                    aria-label={`Cybercab ${index + 1}, doors ${doorOpen[index] ? "open" : "closed"}`}
+                    aria-pressed={Boolean(doorOpen[index])}
+                    aria-label={`Toggle butterfly doors on Cybercab ${index + 1}`}
                     onClick={() =>
                       setDoorOpen((current) => ({
                         ...current,
@@ -477,6 +816,17 @@ export function CybercabFleetApp() {
                     +{extraCars}
                   </p>
                 ) : null}
+              </div>
+              <div className="cf-result-strip" ref={resultStripRef}>
+                <strong className="cf-num">
+                  {formatFleetUsd(snapshot.fleet.headlineNet / 12)} / mo
+                </strong>
+                <span>
+                  {inputs.preset === "custom"
+                    ? FLEET_CUSTOM_LABEL
+                    : FLEET_PRESETS[inputs.preset].label}{" "}
+                  · {snapshot.payback.fullCostLabel}
+                </span>
               </div>
             </div>
 
@@ -527,14 +877,49 @@ export function CybercabFleetApp() {
               role="radiogroup"
               aria-label="Scenario preset"
             >
-              {(["conservative", "base", "optimistic"] as const).map((id) => (
+              {PRESET_IDS.map((id, index) => (
                 <button
                   key={id}
+                  ref={(node) => {
+                    presetRefs.current[index] = node;
+                  }}
                   type="button"
                   className="cf-chip"
                   role="radio"
                   aria-checked={inputs.preset === id}
-                  onClick={() => setInputs(applyPreset(inputs, id))}
+                  tabIndex={
+                    inputs.preset === id ||
+                    (inputs.preset === "custom" && index === 0)
+                      ? 0
+                      : -1
+                  }
+                  onClick={() => {
+                    setStressOn({
+                      tesla: false,
+                      insurance: false,
+                      offline: false,
+                      fares: false,
+                    });
+                    setInputs(applyPreset(inputs, id));
+                  }}
+                  onKeyDown={(event) => {
+                    const next = moveRovingIndex(event, PRESET_IDS.length, index);
+                    if (next === null) {
+                      return;
+                    }
+                    const nextId = PRESET_IDS[next];
+                    if (!nextId) {
+                      return;
+                    }
+                    setStressOn({
+                      tesla: false,
+                      insurance: false,
+                      offline: false,
+                      fares: false,
+                    });
+                    setInputs(applyPreset(inputs, nextId));
+                    presetRefs.current[next]?.focus();
+                  }}
                 >
                   {FLEET_PRESETS[id].label}
                 </button>
@@ -545,7 +930,15 @@ export function CybercabFleetApp() {
               <button
                 type="button"
                 className="cf-chip"
-                onClick={() => setInputs(resetToEp32Base())}
+                onClick={() => {
+                  setStressOn({
+                    tesla: false,
+                    insurance: false,
+                    offline: false,
+                    fares: false,
+                  });
+                  setInputs(resetToEp32Base());
+                }}
               >
                 {FLEET_RESET_LABEL}
               </button>
@@ -582,6 +975,7 @@ export function CybercabFleetApp() {
               max={FLEET_RANGES.paidMilesPerDay.max}
               step={1}
               value={inputs.paidMilesPerDay}
+              unit="miles/day"
               onChange={(value) =>
                 update({ rideMode: "miles", paidMilesPerDay: value })
               }
@@ -593,6 +987,7 @@ export function CybercabFleetApp() {
               max={FLEET_RANGES.farePerPaidMile.max}
               step={0.01}
               value={inputs.farePerPaidMile}
+              unit="$"
               onChange={(value) => update({ farePerPaidMile: value })}
             />
             <SliderField
@@ -602,6 +997,7 @@ export function CybercabFleetApp() {
               max={100}
               step={1}
               value={roundDisplay(inputs.teslaShare * 100, 0)}
+              unit="%"
               onChange={(value) => update({ teslaShare: value / 100 })}
             />
             <SliderField
@@ -611,8 +1007,33 @@ export function CybercabFleetApp() {
               max={FLEET_RANGES.insuranceAnnual.max}
               step={50}
               value={inputs.insuranceAnnual}
+              unit="$"
               onChange={(value) => update({ insuranceAnnual: value })}
             />
+
+            <div className="cf-stress">
+              <p className="cf-caption text-sm">{FLEET_STRESS_LABEL}</p>
+              <div className="cf-picks mt-2">
+                {(
+                  [
+                    ["tesla", FLEET_STRESS_TESLA],
+                    ["insurance", FLEET_STRESS_INSURANCE],
+                    ["offline", FLEET_STRESS_OFFLINE],
+                    ["fares", FLEET_STRESS_FARES],
+                  ] as const
+                ).map(([id, label]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    className="cf-chip"
+                    aria-pressed={stressOn[id]}
+                    onClick={() => toggleStress(id)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
 
             <details className="cf-card mt-4">
               <summary className="cursor-pointer font-semibold">
@@ -890,6 +1311,8 @@ export function CybercabFleetApp() {
               >
                 Per car
               </button>
+            </div>
+            <div className="cf-period-toggle mt-2">
               <button
                 type="button"
                 className="cf-chip"
@@ -910,7 +1333,14 @@ export function CybercabFleetApp() {
             <p className="sr-only" id={liveId} aria-live="polite">
               {liveText}
             </p>
-            <div className="mt-3">
+            <p className="cf-eyebrow mt-3">
+              {FLEET_ODOMETER_LABEL} · {scope === "fleet" ? "fleet" : "per car"} ·{" "}
+              {period === "month" ? "per month" : "per year"}
+              {inputs.taxEnabled
+                ? ` · after ${Math.round(inputs.taxRate * 100)}% tax reserve`
+                : " · before income tax"}
+            </p>
+            <div>
               <Odometer value={headline} reduced={reduced || paused} />
             </div>
             <div className="cf-kpis">
@@ -956,11 +1386,12 @@ export function CybercabFleetApp() {
             >
               {FLEET_SEND_BUDDY}
             </button>
-            <div className="cf-export mt-2">
+            <div className="cf-export mt-2" ref={exportRef}>
               <button
                 type="button"
                 className="cf-btn cf-btn-ghost"
                 aria-expanded={exportOpen}
+                aria-haspopup="true"
                 onClick={() => setExportOpen((value) => !value)}
               >
                 Export
@@ -1019,7 +1450,7 @@ export function CybercabFleetApp() {
                   const on = event.target.checked;
                   setRemember(on);
                   if (!on) {
-                    window.localStorage.removeItem(FLEET_REMEMBER_STORAGE_KEY);
+                    safeStorageRemove(FLEET_REMEMBER_STORAGE_KEY);
                   }
                 }}
               />
@@ -1035,21 +1466,32 @@ export function CybercabFleetApp() {
       <section className="cf-band" aria-label="Insights">
         <div className="cf-wrap">
           <div className="cf-tabs" role="tablist" aria-label="Insights">
-            {(
-              [
-                ["money", "Where the money goes"],
-                ["payback", "Payback timeline"],
-                ["paycheck", "Replace your paycheck"],
-                ["sensitivity", "Sensitivity"],
-              ] as const
-            ).map(([id, label]) => (
+            {INSIGHT_TABS.map(([id, label], index) => (
               <button
                 key={id}
+                ref={(node) => {
+                  tabRefs.current[index] = node;
+                }}
                 type="button"
-                className="cf-chip"
+                id={`${tabBaseId}-${id}`}
+                className="cf-chip cf-tab"
                 role="tab"
                 aria-selected={tab === id}
+                aria-controls={`${tabBaseId}-${id}-panel`}
+                tabIndex={tab === id ? 0 : -1}
                 onClick={() => setTab(id)}
+                onKeyDown={(event) => {
+                  const next = moveRovingIndex(event, INSIGHT_TABS.length, index);
+                  if (next === null) {
+                    return;
+                  }
+                  const nextTab = INSIGHT_TABS[next];
+                  if (!nextTab) {
+                    return;
+                  }
+                  setTab(nextTab[0]);
+                  tabRefs.current[next]?.focus();
+                }}
               >
                 {label}
               </button>
@@ -1057,34 +1499,28 @@ export function CybercabFleetApp() {
           </div>
 
           {tab === "money" ? (
-            <div className="cf-waterfall mt-4">
-              {waterfall.map((step) => {
-                const left =
-                  (Math.min(step.start, step.end) + waterfallMax) /
-                  (waterfallMax * 2);
-                const width =
-                  Math.abs(step.end - step.start) / (waterfallMax * 2);
-                return (
-                  <div key={step.id} className="cf-bar-row">
-                    <span>{step.label}</span>
-                    <div className="cf-fall">
-                      <span
-                        className={step.amount < 0 ? "is-cost" : ""}
-                        style={{
-                          left: `${Math.max(0, left) * 100}%`,
-                          width: `${Math.max(2, width * 100)}%`,
-                        }}
-                      />
-                    </div>
-                    <span className="cf-num">{formatFleetUsd(step.amount)}</span>
-                  </div>
-                );
-              })}
+            <div
+              role="tabpanel"
+              id={`${tabBaseId}-money-panel`}
+              aria-labelledby={`${tabBaseId}-money`}
+            >
+              <WaterfallChart steps={waterfall} />
             </div>
           ) : null}
 
           {tab === "payback" ? (
-            <div className="mt-4">
+            <div
+              className="mt-4"
+              role="tabpanel"
+              id={`${tabBaseId}-payback-panel`}
+              aria-labelledby={`${tabBaseId}-payback`}
+            >
+              <PaybackCurve
+                schedule={snapshot.schedule}
+                horizonMonths={inputs.horizonYears * 12}
+                scrubMonth={scrubMonth}
+                fullCostMonths={snapshot.payback.fullCostMonths}
+              />
               <label className="cf-field">
                 Month {scrubMonth}
                 <input
@@ -1104,7 +1540,12 @@ export function CybercabFleetApp() {
           ) : null}
 
           {tab === "paycheck" ? (
-            <div className="mt-4">
+            <div
+              className="mt-4"
+              role="tabpanel"
+              id={`${tabBaseId}-paycheck-panel`}
+              aria-labelledby={`${tabBaseId}-paycheck`}
+            >
               <label className="cf-field">
                 Paycheck to replace
                 <input
@@ -1164,7 +1605,12 @@ export function CybercabFleetApp() {
           ) : null}
 
           {tab === "sensitivity" && grid ? (
-            <div className="mt-4">
+            <div
+              className="mt-4"
+              role="tabpanel"
+              id={`${tabBaseId}-sensitivity-panel`}
+              aria-labelledby={`${tabBaseId}-sensitivity`}
+            >
               <div className="grid gap-3 sm:grid-cols-3">
                 {comparison.map((row) => (
                   <article key={row.id} className="cf-card">
@@ -1187,18 +1633,20 @@ export function CybercabFleetApp() {
                   </caption>
                   <thead>
                     <tr>
-                      <th>Miles \ Fare</th>
-                      {grid.fareAxis.map((fare) => (
-                        <th key={fare}>{formatFleetUsd(fare, 2)}</th>
+                      <th scope="col">Miles \ Fare</th>
+                      {grid.fareAxis.map((fare, col) => (
+                        <th key={`fare-${col}`} scope="col">
+                          {formatFleetUsd(fare, 2)}
+                        </th>
                       ))}
                     </tr>
                   </thead>
                   <tbody>
                     {grid.milesAxis.map((miles, row) => (
-                      <tr key={miles}>
-                        <th>{roundDisplay(miles, 0)}</th>
+                      <tr key={`mile-${row}`}>
+                        <th scope="row">{roundDisplay(miles, 0)}</th>
                         {grid.cells[row]?.map((net, col) => (
-                          <td key={`${miles}-${grid.fareAxis[col]}`} className="cf-num">
+                          <td key={`cell-${row}-${col}`} className="cf-num">
                             {formatFleetUsd(net)}
                           </td>
                         ))}
@@ -1207,14 +1655,7 @@ export function CybercabFleetApp() {
                   </tbody>
                 </table>
               </div>
-              <ol className="mt-4 space-y-1 text-sm">
-                {tornado.map((row) => (
-                  <li key={row.id}>
-                    {row.label}: {formatFleetUsd(row.low)} to{" "}
-                    {formatFleetUsd(row.high)}
-                  </li>
-                ))}
-              </ol>
+              <TornadoChart rows={tornado} />
             </div>
           ) : null}
         </div>
@@ -1252,10 +1693,11 @@ export function CybercabFleetApp() {
               Rate &amp; Bill Check
             </Link>
           </p>
+          {afterSources}
         </div>
       </section>
 
-      <div className="cf-sticky-bar">
+      <div className={`cf-sticky-bar ${stripInView ? "" : "is-needed"}`.trim()}>
         <p className="cf-num">
           Net / mo {formatFleetUsd(snapshot.fleet.headlineNet / 12)}
         </p>
@@ -1274,6 +1716,7 @@ function SliderField({
   max,
   step,
   value,
+  unit,
   onChange,
 }: {
   id: string;
@@ -1282,8 +1725,10 @@ function SliderField({
   max: number;
   step: number;
   value: number;
+  unit?: string;
   onChange: (value: number) => void;
 }) {
+  const unitSuffix = unit ? ` ${unit}` : "";
   return (
     <div className="cf-field">
       <label htmlFor={id}>{label}</label>
@@ -1295,10 +1740,11 @@ function SliderField({
           max={max}
           step={step}
           value={value}
+          aria-label={`${label}${unitSuffix}`}
           onChange={(event) => onChange(Number(event.target.value))}
         />
         <input
-          aria-label={`${label} value`}
+          aria-label={`${label} value${unitSuffix}`}
           type="number"
           min={min}
           max={max}

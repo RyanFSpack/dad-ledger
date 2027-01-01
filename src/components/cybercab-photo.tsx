@@ -20,7 +20,7 @@ export function CybercabPhoto({
 }: CybercabPhotoProps) {
   return (
     <span
-      className={`cf-car-stack ${doorsOpen ? "is-doors-open" : ""}`.trim()}
+      className={`cf-car-photo-wrap cf-car-stack ${doorsOpen ? "is-doors-open" : ""}`.trim()}
       aria-hidden={hero ? undefined : true}
     >
       <Image
