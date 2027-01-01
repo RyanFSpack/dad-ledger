@@ -1182,6 +1182,38 @@ export function fleetSharePath(inputs: FleetInputs): string {
   return query ? `${CYBERCAB_FLEET_PATH}?${query}` : CYBERCAB_FLEET_PATH;
 }
 
+const CALCULATOR_PARAM_KEYS = new Set<string>(Object.values(URL_KEYS));
+
+export function hasFleetParams(search: string): boolean {
+  const params = new URLSearchParams(
+    search.startsWith("?") ? search.slice(1) : search,
+  );
+  for (const key of params.keys()) {
+    if (CALCULATOR_PARAM_KEYS.has(key)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+export function mergeFleetSearchParams(
+  currentSearch: string,
+  inputs: FleetInputs,
+): string {
+  const merged = new URLSearchParams(
+    currentSearch.startsWith("?") ? currentSearch.slice(1) : currentSearch,
+  );
+  for (const key of CALCULATOR_PARAM_KEYS) {
+    merged.delete(key);
+  }
+  const next = encodeFleetSearchParams(inputs);
+  next.forEach((value, key) => {
+    merged.set(key, value);
+  });
+  const qs = merged.toString();
+  return qs ? `?${qs}` : "";
+}
+
 function readNumber(params: URLSearchParams, key: string): number | undefined {
   const raw = params.get(key);
   if (raw === null || raw.trim() === "") {
@@ -1517,7 +1549,10 @@ export function sensitivityTornado(inputs: FleetInputs): Array<{
 
   return fields
     .map((field) => {
-      const current = Number(inputs[field.id]);
+      const current =
+        field.id === "paidMilesPerDay"
+          ? paidMilesPerDayFromInputs(inputs)
+          : Number(inputs[field.id]);
       const lowInputs = sanitizeFleetInputs({
         ...inputs,
         rideMode: field.id === "paidMilesPerDay" ? "miles" : inputs.rideMode,
