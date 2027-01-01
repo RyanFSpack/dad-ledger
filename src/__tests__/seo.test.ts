@@ -225,6 +225,9 @@ describe("SEO and AEO helpers", () => {
         "https://www.dadledger.com/tools/compounding-clock",
       );
       expect(file).toContain(
+        "https://www.dadledger.com/tools/cybercab-fleet",
+      );
+      expect(file).toContain(
         "https://www.dadledger.com/spacex-shares-trump-accounts",
       );
       expect(file).toContain("Ryan Fields-Spack");

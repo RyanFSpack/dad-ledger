@@ -5,6 +5,7 @@ import { Breadcrumbs } from "@/components/breadcrumbs";
 import { FaqSection } from "@/components/faq-section";
 import { JsonLd } from "@/components/json-ld";
 import { PageIntro } from "@/components/page-intro";
+import { CYBERCAB_FLEET_PATH } from "@/data/cybercab-fleet";
 import { toolsFaqs } from "@/data/page-faqs";
 import { SAVINGS_YIELD_CALCULATOR_PATH } from "@/data/spacex-trump-accounts";
 import { COMPOUNDING_CLOCK_PATH } from "@/lib/compounding-clock";
@@ -73,6 +74,22 @@ export default function ToolsPage() {
           <p className="mt-4">
             <Link className="text-link" href={COMPOUNDING_CLOCK_PATH}>
               Open the Compounding &amp; Trump Account Clock
+            </Link>
+          </p>
+        </li>
+        <li className="rounded-2xl border border-line bg-white p-6">
+          <h2 className="text-2xl font-semibold tracking-tight">
+            <Link className="text-link" href={CYBERCAB_FLEET_PATH}>
+              Cybercab Fleet Calculator
+            </Link>
+          </h2>
+          <p className="mt-3 text-ink-soft">
+            Free Cybercab fleet calculator. See how 1 to 25 cars could earn, what
+            they cost, and how many it could take to replace a paycheck.
+          </p>
+          <p className="mt-4">
+            <Link className="text-link" href={CYBERCAB_FLEET_PATH}>
+              Open the Cybercab Fleet Calculator
             </Link>
           </p>
         </li>

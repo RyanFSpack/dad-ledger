@@ -110,7 +110,7 @@ The skill isn't guessing. It's watching the signals and updating your view as th
 
 That's how the Bank of Dad thinks. Stay curious, stay calm, and prepare your family before the crowd notices. You don't have to buy a Cybercab to benefit.
 
-If you're wondering what owning these cars could mean as a business, read [Could a Cybercab Fleet Replace a Dad's Paycheck?](https://www.dadledger.com/blog/cybercab-fleet-business-for-dads), which walks through illustrative 1, 5, and 10 Cybercab fleet math. For the longer view on your kids' future, the [Compounding & Trump Account Clock](https://www.dadledger.com/tools/compounding-clock) shows illustrative growth under different starting ages and saving habits.
+If you're wondering what owning these cars could mean as a business, read [Could a Cybercab Fleet Replace a Dad's Paycheck?](https://www.dadledger.com/blog/cybercab-fleet-business-for-dads), which walks through illustrative 1, 5, and 10 Cybercab fleet math. You can also [try these numbers with your own fleet](/tools/cybercab-fleet). For the longer view on your kids' future, the [Compounding & Trump Account Clock](https://www.dadledger.com/tools/compounding-clock) shows illustrative growth under different starting ages and saving habits.
 
 ## Frequently asked questions
 
@@ -139,6 +139,7 @@ Learn how these systems work, encourage your kids' curiosity about robotics and 
 
 - [Could a Cybercab Fleet Replace a Dad's Paycheck? The 1, 5, and 10 Cybercab Math, and the Fine Print That Decides It](https://www.dadledger.com/blog/cybercab-fleet-business-for-dads)
 - [Compounding & Trump Account Clock for Kids](https://www.dadledger.com/tools/compounding-clock)
+- [Cybercab Fleet Calculator](https://www.dadledger.com/tools/cybercab-fleet)
 
 ## Sources
 
