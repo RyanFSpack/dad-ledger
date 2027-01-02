@@ -27,6 +27,136 @@ export type EpisodeDetails = {
 
 // Keyed by YouTube video id (e.g. "dQw4w9WgXcQ").
 export const episodeDetails: Record<string, EpisodeDetails> = {
+  F_G7bxlDMbA: {
+    directAnswer:
+      "Starting Monday, January 4, 2027, banks and credit unions that enroll can use FedNow, the Federal Reserve's instant payment service, for the U.S. part of certain international payments. FedNow already moves money between participating banks and credit unions within seconds, around the clock. The new cross-border feature is optional for financial institutions, so your banking app may look exactly the same that day. Before January 4, 2027, ask your bank one question: Can I both send and receive instant payments through FedNow?",
+    keyNumbers: [
+      {
+        label: "FedNow launch",
+        value: "July 20, 2023",
+        note: "35 early-adopting banks and credit unions, plus the U.S. Treasury's Bureau of the Fiscal Service",
+      },
+      {
+        label: "Live participating institutions",
+        value: "2,039",
+        note: "As of December 28, 2026",
+      },
+      {
+        label: "Network transaction limit",
+        value: "$10 million",
+        note: "Financial institutions can set lower limits",
+      },
+      {
+        label: "2027 pricing effective",
+        value: "January 1, 2027",
+        note: "Bank participation fee of $25 per routing number per month discounted to $0 in 2027; $0.045 per payment origination",
+      },
+      {
+        label: "Cross-border rule effective",
+        value: "Monday, January 4, 2027",
+        note: "FedNow carries the U.S. part; correspondent banks carry the international part",
+      },
+      {
+        label: "Cross-border participation",
+        value: "Optional until at least 2028",
+        note: "Institutions must enroll",
+      },
+    ],
+    asOf: "2026-12-31",
+    sources: [
+      {
+        label:
+          "Federal Reserve Financial Services, FedNow participants and service providers, list updated December 28, 2026",
+        url: "https://www.frbservices.org/financial-services/fednow/organizations",
+      },
+      {
+        label:
+          "Federal Register, Vol. 91, No. 232, December 4, 2026, Regulation J final rule, effective January 4, 2027",
+        url: "https://www.govinfo.gov/content/pkg/FR-2026-12-04/pdf/2026-24698.pdf",
+      },
+      {
+        label:
+          "Federal Reserve Financial Services, December 4, 2026, FedNow Service enables cross-border transaction capabilities",
+        url: "https://www.frbservices.org/news/press-releases/fednow-enables-cross-border-capabilities/",
+      },
+      {
+        label:
+          "Federal Reserve Board, July 20, 2023, announcement that the FedNow Service is live",
+        url: "https://www.federalreserve.gov/newsevents/pressreleases/other20230720a.htm",
+      },
+      {
+        label: "Federal Reserve Financial Services, About the FedNow Service",
+        url: "https://www.frbservices.org/financial-services/fednow/about.html",
+      },
+      {
+        label:
+          "Federal Reserve Financial Services, FedNow live participants list, December 28, 2026",
+        url: "https://www.frbservices.org/wp-content/uploads/fednow-live-participants-122826.xlsx",
+      },
+      {
+        label:
+          "Federal Reserve Financial Services, September 9, 2025, FedNow transaction limit increase",
+        url: "https://www.frbservices.org/news/press-releases/090525-fednow-transaction-limit-increase/",
+      },
+      {
+        label:
+          "Federal Reserve Board, December 1, 2026, final amendments to subpart C of Regulation J (Docket R-1891)",
+        url: "https://www.federalreserve.gov/newsevents/pressreleases/files/other20261201a1.pdf",
+      },
+      {
+        label:
+          "Federal Reserve Financial Services Fed360, November 19, 2026, 2027 fees and payment modernization efforts",
+        url: "https://www.frbservices.org/news/fed360/issues/2027-federal-reserve-financial-services-fees-payment-modernization-efforts",
+      },
+      {
+        label:
+          "Federal Reserve Financial Services, FedNow Service 2027 Fee Schedule, effective January 1, 2027",
+        url: "https://www.frbservices.org/resources/service-fees/fednow-2027/",
+      },
+      {
+        label:
+          "FedNow Explorer, Unlock instant payment use cases with the FedNow Service",
+        url: "https://explore.fednow.org/resources/unlock-instant-payment-use-cases-with-the-fednow-service.pdf",
+      },
+      {
+        label:
+          "Federal Reserve Financial Services, What is ISO 20022 and why does it matter?",
+        url: "https://www.frbservices.org/financial-services/fednow-service/iso-20022-why-does-it-matter/",
+      },
+      {
+        label: "FedNow Explorer, Guide to Liquidity Management Transfers",
+        url: "https://explore.fednow.org/resources/fednow-liquidity-management-transfers-guide.pdf",
+      },
+      {
+        label:
+          "Federal Reserve Board FAQ, Is the FedNow Service replacing cash? Is it a central bank digital currency?",
+        url: "https://www.federalreserve.gov/faqs/is-fednow-replacing-cash-is-it-a-central-bank-digital-currency.htm",
+      },
+      {
+        label:
+          "Federal Reserve Banks, Summary of Changes to Operating Circular 8, effective January 4, 2027",
+        url: "https://www.frbservices.org/wp-content/uploads/010427-summary-of-changes.pdf",
+      },
+      {
+        label: "Ripple Payments Payout Network Guide",
+        url: "https://ripple.com/reports/Ripple-Payments-Payout-Network-Guide.pdf",
+      },
+      {
+        label: "Bank for International Settlements, May 27, 2026, Project Agorá",
+        url: "https://www.bis.org/media-releases/20260527-project-agora-shows-how-tokenisation-can-improve-wholesale-cross-border-payments-work-will",
+      },
+      {
+        label:
+          "Federal Reserve Vice Chair for Supervision Michelle Bowman, May 5, 2026, A Coordinated Approach to Consumer Fraud Protection",
+        url: "https://www.federalreserve.gov/newsevents/speech/bowman20260505a.htm",
+      },
+      {
+        label:
+          "Federal Reserve Financial Services, Payment Fraud Mitigation resource center",
+        url: "https://www.frbservices.org/resources/resource-centers/fraud-mitigation-resource-center/payment/",
+      },
+    ],
+  },
   "bddvoJ-Thk8": {
     directAnswer:
       'On Tuesday, December 29, 2026, Marques Brownlee (MKBHD) posted an eight-minute walkthrough of his Tesla Cybercab, a car with no steering wheel and no pedals. His caption called it "The state of the third privately owned Cybercab," six days after Tesla delivered the first private Cybercab to Matt Holm in Austin on December 23, 2026. Brownlee called the car "a fascinating glimpse into the future" and "a very obviously buggy, not really ready for regular people type of product." For a dad, that\'s a reason to watch closely, not a reason to rush out and buy.',
